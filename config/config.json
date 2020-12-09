@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "athena-customizations-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaCustomizations/AthenaCustomizationsWebPart.js",
+          "manifest": "./src/webparts/athenaCustomizations/AthenaCustomizationsWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "AthenaCustomizationsWebPartStrings": "lib/webparts/athenaCustomizations/loc/{locale}.js"
+  }
+}
