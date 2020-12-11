@@ -48,6 +48,6 @@ steps:
 - task: PublishPipelineArtifact@1
   inputs:
     targetPath: '$(build.artifactstagingdirectory)/drop'
-    artifact: 'sppkg package'
+    artifact: 'athena-cust-artifact'
     publishLocation: 'pipeline'
   displayName: 'Publish artifact'
