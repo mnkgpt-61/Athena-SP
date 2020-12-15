@@ -5,6 +5,8 @@
     "id": "fc9a1beb-702a-46a3-9d45-72d26dcae6c7",
     "version": "1.0.0.1",
     "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": true,
     "developer": {
       "name": "",
       "websiteUrl": "",
