@@ -45,10 +45,16 @@ export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<I
           },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: strings.GroupNameContent,
               groupFields: [
+                PropertyPaneTextField('title', {
+                  label: strings.FieldNameTitle
+                }),
+                PropertyPaneTextField('subTitle', {
+                  label: strings.FieldNameSubTitle
+                }),
                 PropertyPaneTextField('description', {
-                  label: strings.DescriptionFieldLabel
+                  label: strings.FieldNameDescription
                 })
               ]
             }
