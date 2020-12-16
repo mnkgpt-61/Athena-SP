@@ -1,5 +1,5 @@
 export interface IAthenaCustomizationsProps {
-  title: string;
   subTitle: string;
+  title: string;
   description: string;
 }

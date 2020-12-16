@@ -12,6 +12,8 @@ import AthenaCustomizations from './components/AthenaCustomizations';
 import { IAthenaCustomizationsProps } from './components/IAthenaCustomizationsProps';
 
 export interface IAthenaCustomizationsWebPartProps {
+  title: string;
+  subTitle: string;
   description: string;
 }
 
