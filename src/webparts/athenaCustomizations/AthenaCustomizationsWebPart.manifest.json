@@ -18,8 +18,7 @@
   "supportedHosts": ["SharePointWebPart"],
 
   "preconfiguredEntries": [{
-    "groupId":  "527c3829-538b-4026-bbf9-c7e84f1ef2ad",
-    "group": { "default": "ATHENA" },
+    "groupId":  "cf066440-0614-43d6-98ae-0b31cf14c7c3",
     "title": { "default": "ATHENA Dummy" },
     "description": { "default": "For demonstrating Build and Release Pipelines" },
     "officeFabricIconFontName": "Page",
