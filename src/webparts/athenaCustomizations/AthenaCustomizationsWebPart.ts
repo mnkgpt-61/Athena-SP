@@ -21,6 +21,8 @@ export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<I
     const element: React.ReactElement<IAthenaCustomizationsProps> = React.createElement(
       AthenaCustomizations,
       {
+        title: this.properties.title,
+        subTitle: this.properties.subTitle,
         description: this.properties.description
       }
     );
