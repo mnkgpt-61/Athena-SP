@@ -43,6 +43,12 @@ steps:
       $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
       Write-Host "-> done"
 
+- task: PowerShell@2
+  displayName: 'Set SharePoint App version'
+  enabled: true
+  inputs:
+    filePath: '$(Build.SourcesDirectory)/BuildPipelineUpdateManifestVersion.ps1'
+
 - task: Npm@1
   displayName: 'Install npm modules'
   inputs:
