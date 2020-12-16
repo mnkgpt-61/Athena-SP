@@ -48,6 +48,7 @@ steps:
   enabled: true
   inputs:
     filePath: '$(Build.SourcesDirectory)/BuildPipelineUpdateManifestVersion.ps1'
+    arguments: '-BuildNumber "$(Build.BuildNumber)" -ManifestConfigFile "$(Build.SourcesDirectory)\config\package-solution.json"'
 
 - task: Npm@1
   displayName: 'Install npm modules'
