@@ -26,7 +26,7 @@ steps:
       Write-Host "-> Current package version [$($manifest.solution.version)]"
       Write-Host "-> Current build number [$(Build.BuildId)]"
       $bidarray= "$($manifest.solution.version)".Split(".")
-      $bidarray[$bidarray.Length-1] = $(Build.BuildId)
+      $bidarray[$bidarray.Length-2] = $(Build.BuildId)
       $manifest.solution.version = [System.String]::Join(".",$bidarray)
       Write-Host "-> Updated package version [$($manifest.solution.version)]"
       $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
