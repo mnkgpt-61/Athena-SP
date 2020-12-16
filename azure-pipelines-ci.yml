@@ -18,7 +18,7 @@ steps:
 
 - task: PowerShell@2
   displayName: 'Set SharePoint App version number x.x.[day of year].[rev.]'
-  enabled: true
+  enabled: false
   inputs:
     targetType: 'inline'
     script: |
