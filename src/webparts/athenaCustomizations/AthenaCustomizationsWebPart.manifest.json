@@ -18,10 +18,10 @@
   "supportedHosts": ["SharePointWebPart"],
 
   "preconfiguredEntries": [{
-    "groupId": "5c03119e-3074-46fd-976b-c60198311f70", // Other
-    "group": { "default": "Other" },
-    "title": { "default": "ATHENA Dummy WebPart" },
-    "description": { "default": "WebPart only for demonstrating Build and Release Pipelines work" },
+    "groupId":  "527c3829-538b-4026-bbf9-c7e84f1ef2ad",
+    "group": { "default": "ATHENA" },
+    "title": { "default": "ATHENA Dummy" },
+    "description": { "default": "For demonstrating Build and Release Pipelines" },
     "officeFabricIconFontName": "Page",
     "properties": {
       "description": "ATHENA Dummy WebPart"
