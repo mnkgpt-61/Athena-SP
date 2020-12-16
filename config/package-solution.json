@@ -3,7 +3,7 @@
   "solution": {
     "name": "athena-customizations-client-side-solution",
     "id": "fc9a1beb-702a-46a3-9d45-72d26dcae6c7",
-    "version": "1.0.0.1",
+    "version": "1.0.0.2",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
