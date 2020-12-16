@@ -9,8 +9,10 @@
 
   .row {
     @include ms-Grid-row;
-    @include ms-fontColor-white;
-    background-color: $ms-color-themeDark;
+    //@include ms-fontColor-white;
+    //background-color:  $ms-color-themeDark;
+    color: RGB(39,37,31);
+    background-color: #FFCAD4;
     padding: 20px;
   }
 
@@ -24,17 +26,17 @@
 
   .title {
     @include ms-font-xl;
-    @include ms-fontColor-white;
+    //@include ms-fontColor-white;
   }
 
   .subTitle {
     @include ms-font-l;
-    @include ms-fontColor-white;
+    //@include ms-fontColor-white;
   }
 
   .description {
-    @include ms-font-l;
-    @include ms-fontColor-white;
+    @include ms-font-m;
+    //@include ms-fontColor-white;
   }
 
   .button {
@@ -44,9 +46,10 @@
 
     // Primary Button
     min-width: 80px;
-    background-color: $ms-color-themePrimary;
+    background-color: RGB(242, 164, 178);
     border-color: $ms-color-themePrimary;
-    color: $ms-color-white;
+    // color: $ms-color-white;
+    color: RGB(39,37,31);
 
     // Basic Button
     outline: transparent;
