@@ -27,7 +27,7 @@ steps:
       Write-Host "-> Current package version [$($manifest.solution.version)]"
       Write-Host "-> Current build number [$(Build.BuildId)]"
       $bidarray= "$($manifest.solution.version)".Split(".")
-      $bidarray[$bidarray.Length-2] = $(Year:yy)$(DayOfYear)
+      $bidarray[$bidarray.Length-2] = $(Year:yy)+$(DayOfYear)
       $bidarray[$bidarray.Length-3] = $(Rev:r)
       $manifest.solution.version = [System.String]::Join(".",$bidarray)
       Write-Host "-> Updated package version [$($manifest.solution.version)]"
