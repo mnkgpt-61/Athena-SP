@@ -4,6 +4,9 @@
   "alias": "AthenaCustomizationsWebPart",
   "componentType": "WebPart",
 
+  //Enable themed background and theme colors
+  "supportsThemeVariants": true,
+
   // The "*" signifies that the version should be taken from the package.json
   "version": "*",
   "manifestVersion": 2,
@@ -15,13 +18,12 @@
   "supportedHosts": ["SharePointWebPart"],
 
   "preconfiguredEntries": [{
-    "groupId": "5c03119e-3074-46fd-976b-c60198311f70", // Other
-    "group": { "default": "Other" },
-    "title": { "default": "ATHENA Customizations" },
-    "description": { "default": "Custom WebParts for the BI Portal &#39;ATHENA&#39;" },
-    "officeFabricIconFontName": "Page",
+    "groupId":  "cf066440-0614-43d6-98ae-0b31cf14c7c3",
+    "title": { "default": "ATHENA Dummy" },
+    "description": { "default": "For demonstrating Build and Release Pipelines" },
+    "officeFabricIconFontName": "Emoji2",
     "properties": {
-      "description": "ATHENA Customizations"
+      "description": "ATHENA Dummy WebPart"
     }
   }]
 }

@@ -12,42 +12,49 @@ pool:
 steps:
 
 - task: NodeTool@0
+  displayName: 'Install Node.js'
   inputs:
     versionSpec: '10.13'
-  displayName: 'Install Node.js'
+
+- task: PowerShell@2
+  displayName: 'Set SharePoint App version'
+  enabled: true
+  inputs:
+    filePath: '$(Build.SourcesDirectory)/BuildPipelineUpdateManifestVersion.ps1'
+    arguments: '-BuildNumber "$(Build.BuildNumber)" -ManifestConfigFile "$(Build.SourcesDirectory)\config\package-solution.json"'
 
 - task: Npm@1
+  displayName: 'Install npm modules'
   inputs:
     command: 'install'
-  displayName: 'Install npm modules'
 
 - task: gulp@0
+  displayName: 'Gulp bundle'
   inputs:
     gulpFile: 'gulpfile.js'
     targets: 'bundle'
     arguments: '--ship'
     gulpjs: 'node_modules/gulp/bin/gulp.js'
     enableCodeCoverage: false
-  displayName: 'Gulp bundle'
 
 - task: gulp@0
+  displayName: 'Gulp package'
   inputs:
     gulpFile: 'gulpfile.js'
     targets: 'package-solution'
     arguments: '--ship'
     gulpjs: 'node_modules/gulp/bin/gulp.js'
     enableCodeCoverage: false
-  displayName: 'Gulp package'
 
 - task: CopyFiles@2
+  displayName: 'Copy files'
   inputs:
     Contents: 'sharepoint/solution/*.sppkg'
     TargetFolder: '$(build.artifactstagingdirectory)/drop'
-  displayName: 'Copy files'
 
 - task: PublishPipelineArtifact@1
+  displayName: 'Publish artifact'
   inputs:
     targetPath: '$(build.artifactstagingdirectory)/drop'
     artifact: 'athena-cust-artifact'
     publishLocation: 'pipeline'
-  displayName: 'Publish artifact'

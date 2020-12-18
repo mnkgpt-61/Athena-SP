@@ -10,9 +10,8 @@ export default class AthenaCustomizations extends React.Component<IAthenaCustomi
         <div className={ styles.container }>
           <div className={ styles.row }>
             <div className={ styles.column }>
-              <span className={ styles.title }>Hello! Welcome to SharePoint Online!</span>
-              <span className={ styles.title }>Test #1 Pipelines check.</span>
-              <p className={ styles.subTitle }>Customize SharePoint experiences using Web Parts.</p>
+              <span className={ styles.title }>{escape(this.props.title)}</span>
+              <p className={ styles.subTitle }>{escape(this.props.subTitle)}</p>
               <p className={ styles.description }>{escape(this.props.description)}</p>
               <a href="https://aka.ms/spfx" className={ styles.button }>
                 <span className={ styles.label }>Learn more</span>

@@ -12,6 +12,8 @@ import AthenaCustomizations from './components/AthenaCustomizations';
 import { IAthenaCustomizationsProps } from './components/IAthenaCustomizationsProps';
 
 export interface IAthenaCustomizationsWebPartProps {
+  title: string;
+  subTitle: string;
   description: string;
 }
 
@@ -21,6 +23,8 @@ export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<I
     const element: React.ReactElement<IAthenaCustomizationsProps> = React.createElement(
       AthenaCustomizations,
       {
+        title: this.properties.title,
+        subTitle: this.properties.subTitle,
         description: this.properties.description
       }
     );
@@ -45,10 +49,16 @@ export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<I
           },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: strings.GroupNameContent,
               groupFields: [
+                PropertyPaneTextField('title', {
+                  label: strings.FieldNameTitle
+                }),
+                PropertyPaneTextField('subTitle', {
+                  label: strings.FieldNameSubTitle
+                }),
                 PropertyPaneTextField('description', {
-                  label: strings.DescriptionFieldLabel
+                  label: strings.FieldNameDescription
                 })
               ]
             }
