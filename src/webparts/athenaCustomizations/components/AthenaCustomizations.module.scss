@@ -26,6 +26,7 @@
 
   .title {
     @include ms-font-xl;
+    font-weight: $ms-font-weight-semibold;
     //@include ms-fontColor-white;
   }
 
