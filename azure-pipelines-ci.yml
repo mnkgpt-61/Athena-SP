@@ -17,6 +17,7 @@ steps:
     versionSpec: '10.13'
 
 - task: PowerShell@2
+  displayName: 'Set SPFx manifest version according to BuildID'
   inputs:
     targetType: 'inline'
     script: |
@@ -33,13 +34,6 @@ steps:
       $manifest.solution.version = [System.String]::Join(".",$bidarray)
       Write-Host "-> Updated package version [$($manifest.solution.version)]"
       $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
-
-- task: PowerShell@2
-  displayName: 'Set SharePoint App version'
-  enabled: false
-  inputs:
-    filePath: '$(Build.SourcesDirectory)/BuildPipelineUpdateManifestVersion.ps1'
-    arguments: '-BuildNumber "$(Build.BuildNumber)" -ManifestConfigFile "$(Build.SourcesDirectory)\config\package-solution.json"'
 
 - task: Npm@1
   displayName: 'Install npm modules'
