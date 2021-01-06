@@ -17,19 +17,33 @@ steps:
     versionSpec: '10.13'
 
 - task: PowerShell@2
+  inputs:
+    targetType: 'inline'
+    script: |
+      # Write your PowerShell commands here.
+      Write-Host "Hello World"
+      Write-Host "Update Manifest version number with build id"
+      $manifest = (Get-Content "$(Build.SourcesDirectory)\config\package-solution.json" | ConvertFrom-Json)
+      Write-Host "-> Current package version [$($manifest.solution.version)]"
+      Write-Host "-> Current build id: [$(Build.BuildId)]"
+      Write-Host "-> Current build number: $(Build.BuildNumber)"
+
+- task: PowerShell@2
   displayName: 'Set SharePoint App version'
-  enabled: true
+  enabled: false
   inputs:
     filePath: '$(Build.SourcesDirectory)/BuildPipelineUpdateManifestVersion.ps1'
     arguments: '-BuildNumber "$(Build.BuildNumber)" -ManifestConfigFile "$(Build.SourcesDirectory)\config\package-solution.json"'
 
 - task: Npm@1
   displayName: 'Install npm modules'
+  enabled: false
   inputs:
     command: 'install'
 
 - task: gulp@0
   displayName: 'Gulp bundle'
+  enabled: false
   inputs:
     gulpFile: 'gulpfile.js'
     targets: 'bundle'
@@ -39,6 +53,7 @@ steps:
 
 - task: gulp@0
   displayName: 'Gulp package'
+  enabled: false
   inputs:
     gulpFile: 'gulpfile.js'
     targets: 'package-solution'
@@ -48,12 +63,14 @@ steps:
 
 - task: CopyFiles@2
   displayName: 'Copy files'
+  enabled: false
   inputs:
     Contents: 'sharepoint/solution/*.sppkg'
     TargetFolder: '$(build.artifactstagingdirectory)/drop'
 
 - task: PublishPipelineArtifact@1
   displayName: 'Publish artifact'
+  enabled: false
   inputs:
     targetPath: '$(build.artifactstagingdirectory)/drop'
     artifact: 'athena-cust-artifact'
