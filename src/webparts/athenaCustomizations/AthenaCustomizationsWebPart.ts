@@ -1,23 +1,19 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
-import {
-  IPropertyPaneConfiguration,
-  PropertyPaneTextField
-} from '@microsoft/sp-property-pane';
-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-
+import { IPropertyPaneConfiguration, PropertyPaneTextField } from '@microsoft/sp-property-pane';
 import * as strings from 'AthenaCustomizationsWebPartStrings';
 import AthenaCustomizations from './components/AthenaCustomizations';
 import { IAthenaCustomizationsProps } from './components/IAthenaCustomizationsProps';
+import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 
-export interface IAthenaCustomizationsWebPartProps {
+export interface IAthenaCustomizationsWebPartProps extends IAthenaBaseProperties {
   title: string;
   subTitle: string;
   description: string;
 }
 
-export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<IAthenaCustomizationsWebPartProps> {
+export default class AthenaCustomizationsWebPart extends AthenaBaseWebPart<IAthenaCustomizationsWebPartProps> {
 
   public render(): void {
     const element: React.ReactElement<IAthenaCustomizationsProps> = React.createElement(
@@ -36,6 +32,8 @@ export default class AthenaCustomizationsWebPart extends BaseClientSideWebPart<I
     ReactDom.unmountComponentAtNode(this.domElement);
   }
 
+  // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
+  // @ts-ignore
   protected get dataVersion(): Version {
     return Version.parse('1.0');
   }
