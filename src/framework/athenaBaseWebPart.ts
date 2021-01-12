@@ -61,4 +61,9 @@ export abstract class AthenaBaseWebPart<T extends IAthenaBaseProperties> extends
     public isWebViewHosted(): boolean {
         return BrowserUtilities.isWebViewHosted();
     }
+
+    // Check if webpart is opened in a mobile view
+    public isMobileView(): boolean {
+        return BrowserUtilities.isMobileWebView();
+    }
 }
