@@ -20,6 +20,7 @@
     "@types/applicationinsights-js": "^1.0.9",
     "applicationinsights-js": "^1.0.21",
     "office-ui-fabric-react": "6.214.0",
+    "powerbi-client": "^2.16.5",
     "react": "16.8.5",
     "react-dom": "16.8.5"
   },

@@ -5,6 +5,8 @@ import { escape } from '@microsoft/sp-lodash-subset';
 import styles from './AthenaPowerbiWebPart.module.scss';
 import * as strings from 'AthenaPowerbiWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
+// https://github.com/microsoft/PowerBI-JavaScript
+import * as pbi from 'powerbi-client';
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   description: string;
