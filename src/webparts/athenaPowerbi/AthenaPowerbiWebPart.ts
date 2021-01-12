@@ -10,6 +10,8 @@ import * as pbi from 'powerbi-client';
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   description: string;
+  workspaceId: string;
+  reportId: string;
 }
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
@@ -23,9 +25,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
               <span class="${styles.title}">Welcome to SharePoint!</span>
               <p class="${styles.subTitle}">Customize SharePoint experiences using Web Parts.</p>
               <p class="${styles.description}">${escape(this.properties.description)}</p>
-              <a href="https://aka.ms/spfx" class="${styles.button}">
-                <span class="${styles.label}">Learn more</span>
-              </a>
+              <p class="${styles.description}">${escape(this.properties.workspaceId)}</p>
+              <p class="${styles.description}">${escape(this.properties.reportId)}</p>
             </div>
           </div>
         </div>
@@ -51,6 +52,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
               groupFields: [
                 PropertyPaneTextField('description', {
                   label: strings.DescriptionFieldLabel
+                }),
+                PropertyPaneTextField('workspaceId', {
+                  label: strings.WorkspaceIdFieldLabel
+                }),
+                PropertyPaneTextField('reportId', {
+                  label: strings.ReportIdFieldLabel
                 })
               ]
             }

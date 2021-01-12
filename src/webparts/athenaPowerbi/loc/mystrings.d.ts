@@ -2,6 +2,8 @@ declare interface IAthenaPowerbiWebPartStrings {
   PropertyPaneDescription: string;
   BasicGroupName: string;
   DescriptionFieldLabel: string;
+  ReportIdFieldLabel: string;
+  WorkspaceIdFieldLabel: string;
 }
 
 declare module 'AthenaPowerbiWebPartStrings' {
