@@ -7,16 +7,83 @@ import * as strings from 'AthenaPowerbiWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 // https://github.com/microsoft/PowerBI-JavaScript
 import * as pbi from 'powerbi-client';
+import { PowerBiService } from '../../services/PowerBiService';
+import { PowerBiReport } from './../../models/PowerBiModels';
+import * as models from "powerbi-models";
+
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   description: string;
   workspaceId: string;
   reportId: string;
+  reportHeight: boolean;
+  showPageTabs: boolean;
 }
+
+var config : any;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
 
   public render(): void {
+    if (typeof window !== "undefined") {
+      // browser code
+    
+    
+
+    if (!this.renderedOnce) {
+      this.domElement.style.margin = "0px";
+      this.domElement.style.padding = "0px";
+    }
+
+    this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Calling Power BI Service API to get report info');
+
+    PowerBiService.GetReport(this.context.serviceScope, this.properties.workspaceId, this.properties.reportId).then((report: PowerBiReport) => {
+
+      this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+      this.domElement.style.height = this.properties.reportHeight + "px";
+      
+      if (this.isMobileView()){
+          config = {
+            type: 'report',
+            tokenType: models.TokenType.Aad,
+            accessToken: report.accessToken,
+            embedUrl: report.embedUrl,
+            id: report.id,
+            permissions: models.Permissions.All,
+            pageName: "ReportSectioneb8c865100f8508cc533",
+            settings: {
+              panes: {
+                filters: {
+                  visible: false
+                }
+              },
+              layoutType: models.LayoutType.MobilePortrait
+            }
+        };
+      }
+      else{
+        config = {
+          type: 'report',
+          id: report.id,
+          embedUrl: report.embedUrl,
+          accessToken: report.accessToken,
+          tokenType: models.TokenType.Aad,
+          permissions: models.Permissions.All,
+          viewMode: models.ViewMode.View,
+          settings: {
+            filterPaneEnabled: false,
+            navContentPaneEnabled: this.properties.showPageTabs,
+          }
+        };
+      }
+      
+      window.powerbi.reset(this.domElement);
+      window.powerbi.embed(this.domElement, config);
+
+    });
+
+  }
+  /*
     this.domElement.innerHTML = `
       <div class="${styles.athenaPowerbi}">
         <div class="${styles.container}">
@@ -31,6 +98,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
           </div>
         </div>
       </div>`;
+    */
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
