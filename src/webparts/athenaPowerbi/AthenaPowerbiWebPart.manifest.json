@@ -27,7 +27,7 @@
       "description": {
         "default": "athena-powerbi description"
       },
-      "officeFabricIconFontName": "Page",
+      "officeFabricIconFontName": "PowerBILogo",
       "properties": {
         "description": "athena-powerbi",
         "workspaceId": "415804e1-e08e-4db4-8048-47012aad479a",
