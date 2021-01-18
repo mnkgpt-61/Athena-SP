@@ -6,7 +6,7 @@ import styles from './AthenaPowerbiWebPart.module.scss';
 import * as strings from 'AthenaPowerbiWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 // https://github.com/microsoft/PowerBI-JavaScript
-import * as pbi from 'powerbi-client';
+import * as pbi from "powerbi-client";
 import { PowerBiService } from '../../services/PowerBiService';
 import { PowerBiReport } from './../../models/PowerBiModels';
 import * as models from "powerbi-models";
@@ -22,23 +22,38 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
 
 var config : any;
 
+
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
+  private powerbi: pbi.service.Service;
+
+  constructor() {
+    super();
+    this.powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+}
 
   public render(): void {
-    if (typeof window !== "undefined") {
-      // browser code
+    console.log("process starting");  
+    /*
+    const powerbi = new pbi.service.Service(
+      pbi.factories.hpmFactory,
+      pbi.factories.wpmpFactory,
+      pbi.factories.routerFactory
+    );
     
-    
-
+  const container = document.getElementById("report-container");
+*/
     if (!this.renderedOnce) {
       this.domElement.style.margin = "0px";
       this.domElement.style.padding = "0px";
     }
-
+    console.log("loading report");  
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Calling Power BI Service API to get report info');
 
+   // PowerBiService.GetReport(this.context.serviceScope, this.properties.workspaceId, this.properties.reportId).then((report: PowerBiReport) => {
+    
     PowerBiService.GetReport(this.context.serviceScope, this.properties.workspaceId, this.properties.reportId).then((report: PowerBiReport) => {
-
+    
+      console.log("calling PowerBI API");  
       this.context.statusRenderer.clearLoadingIndicator(this.domElement);
       this.domElement.style.height = this.properties.reportHeight + "px";
       
@@ -76,13 +91,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
           }
         };
       }
-      
-      window.powerbi.reset(this.domElement);
-      window.powerbi.embed(this.domElement, config);
-
+      console.log("access token:" +JSON.stringify(report.accessToken) )
+      console.log("Config" + JSON.stringify(config));
+     // window.powerbi = powerbi;
+     // powerbi.embed(this.domElement, config);
+      //window.powerbi.reset(this.domElement);
+      this.powerbi.embed(this.domElement, config);
     });
 
-  }
   /*
     this.domElement.innerHTML = `
       <div class="${styles.athenaPowerbi}">
