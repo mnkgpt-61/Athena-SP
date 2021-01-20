@@ -31,6 +31,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
   public render(): void {
     console.log("process starting");
 
+    if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
+      console.log("This is mobile");
+    }
+    else{
+       console.log("Not mobile");
+    }
+
     if (!this.renderedOnce) {
       this.domElement.style.margin = "0px";
       this.domElement.style.padding = "0px";
