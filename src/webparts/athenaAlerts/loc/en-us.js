@@ -1,7 +1,9 @@
 define([], function() {
   return {
-    "PropertyPaneDescription": "Alerts Web Part",
-    "BasicGroupName": "Properties",
-    "descriptionLabel": "Description"
+    "PropertyPaneDescription": "Properties",
+    "BasicGroupName": "General Properties",
+    "redirectUrlLabel": "Redirect url",
+    "listNameLabel": "Alerts datalist title",
+    "listItemsCountLabel": "Number of alerts to show"
   }
 });

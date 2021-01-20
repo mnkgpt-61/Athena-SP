@@ -1,6 +1,7 @@
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
+  PropertyPaneSlider,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -10,16 +11,27 @@ import styles from './AthenaAlertsWebPart.module.scss';
 import * as strings from 'AthenaAlertsWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
+import { baseElementEvents } from 'office-ui-fabric-react';
 
 export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
-  description: string;
+  redirectUrl: string;
   listName: string;
   listItemsCount: number;
 }
 
-export default class AthenaAlertsWebPart extends BaseClientSideWebPart<IAthenaAlertsWebPartProps> {
+export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
   // public render(): void {
   public async render(): Promise<void> {
+
+    console.log("USERAGENT: " + navigator.userAgent);
+    console.log("Is Mobile: " + this.isMobileView());
+    console.log("t1: " + /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/.test(navigator.userAgent));
+    console.log("t2: " + /(Android ).*; wv/.test(navigator.userAgent));
+    console.log("t3: " + /(Android ).* Version\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
+    console.log("t4: " + /(Windows ).*; WebView\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
+    console.log("t5: " + /(Windows ).*; MSAppHost\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
+    console.log("t6: " + /[?&]env=MobileWebView/.test(location.search));
+
     this.renderListAsync();
   }
 
@@ -37,7 +49,7 @@ export default class AthenaAlertsWebPart extends BaseClientSideWebPart<IAthenaAl
   }
 
   private async getListData(): Promise<any> {
-    return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/?$select=AlertsCategory,Title,AlertsEnabled&$top=' + this.properties.listItemsCount + '&$orderBy=Id desc&$filter=AlertsEnabled eq 1', SPHttpClient.configurations.v1)
+    return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + escape(this.properties.listName) + '\')/Items/?$select=AlertsCategory,Title,AlertsEnabled&$top=' + this.properties.listItemsCount + '&$orderBy=Id desc&$filter=AlertsEnabled eq 1', SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         return response.json();
       });
@@ -50,11 +62,14 @@ export default class AthenaAlertsWebPart extends BaseClientSideWebPart<IAthenaAl
       var count = 0;
       while (count < items.length) {
         let className = items[count].AlertsCategory == "Critical" ? styles.alertCritical : styles.alertInfo;
+        let classNameLink = items[count].AlertsCategory == "Critical" ? styles.alertCriticalLink : styles.alertInfoLink;
+        let linkUrl = this.properties.redirectUrl && this.properties.redirectUrl.length > 0 ? this.properties.redirectUrl : "#";
+
         html = html + `
           <div class="${styles.row}">
             <div class="${styles.column} ${className}">
-              <span class="${styles.spanLabel}">${items[count].AlertsCategory}</span>
-              <span class="${styles.spanText}">${items[count].Title}</span>
+              <span class="${styles.spanLabel}">${escape(items[count].AlertsCategory)}: </span>
+              <span class="${styles.spanText}"><a href="${escape(linkUrl)}" class="${classNameLink}">${escape(items[count].Title)}</a></span>
             </div>
           </div>
           `;
@@ -78,15 +93,22 @@ export default class AthenaAlertsWebPart extends BaseClientSideWebPart<IAthenaAl
     return {
       pages: [
         {
-          header: {
-            description: strings.PropertyPaneDescription
-          },
           groups: [
             {
               groupName: strings.BasicGroupName,
               groupFields: [
-                PropertyPaneTextField('description', {
-                  label: strings.descriptionLabel
+                PropertyPaneTextField('redirectUrl', {
+                  label: strings.redirectUrlLabel
+                }),
+                PropertyPaneTextField('listName', {
+                  label: strings.listNameLabel
+                }),
+                PropertyPaneSlider('listItemsCount', {
+                  min: 1,
+                  max: 10,
+                  step: 1,
+                  label: strings.listItemsCountLabel,
+                  disabled: !(this.properties.listName && this.properties.listName.length > 0)
                 })
               ]
             }

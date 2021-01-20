@@ -1,7 +1,9 @@
 declare interface IAthenaAlertsWebPartStrings {
   PropertyPaneDescription: string;
   BasicGroupName: string;
-  descriptionLabel: string;
+  redirectUrlLabel: string;
+  listNameLabel: string;
+  listItemsCountLabel: string;
 }
 
 declare module 'AthenaAlertsWebPartStrings' {

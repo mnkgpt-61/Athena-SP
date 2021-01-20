@@ -1,4 +1,4 @@
-@import '~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss';
+@import "~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss";
 
 .athenaAlerts {
   .container {
@@ -22,42 +22,39 @@
     @include ms-xlPush2;
     @include ms-lgPush1;
     // background-color: $ms-color-themeDark;
-    overflow:hidden;
-    font-family: "Segoe UI WestEuropean","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;
-    width:100%;
-    height:32px;
+    overflow: hidden;
+    font-family: "Segoe UI WestEuropean", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue",
+      sans-serif;
+    width: 100%;
+    height: 32px;
     margin: 0px 0px 0px 0px;
-    padding-right: 16px;
+    padding-right: 8px;
     padding-bottom: 0px;
-    padding-top:8px;
-    padding-left:16px;
+    padding-top: 4px;
+    padding-left: 8px;
     position: static;
   }
 
   .spanLabel {
-    font-size:16px;
-    font-weight:800;
+    font-size: 16px;
+    font-weight: 800;
   }
 
   .spanText {
-    font-size:16px;
-    font-weight:400;
-    margin-left:8px;
+    font-size: 16px;
+    font-weight: 400;
+    margin-left: 8px;
   }
 
   .alertCritical {
     width: 100%;
-    // background-color: #004578;
-    // color: #F7FFF4 !important;
-
-    background-color: $ms-color-neutralPrimary;
+    background-color: $ms-color-themePrimary;
     color: $ms-color-neutralLighter !important;
   }
 
   .alertCriticalLink {
     text-decoration: none;
     cursor: pointer;
-
     &:link {
       text-decoration: none;
       color: $ms-color-neutralLighter !important;
@@ -66,12 +63,10 @@
       text-decoration: none;
       color: $ms-color-neutralLighter !important;
     }
-
     &:hover {
       text-decoration: underline;
       color: $ms-color-neutralLighter !important;
     }
-
     &:active {
       text-decoration: none;
       color: $ms-color-neutralLighter !important;
@@ -80,10 +75,7 @@
 
   .alertInfo {
     width: 100%;
-    // background-color: #6C6864;
-    // color: #c7e0f4 !important;
-
-    background-color: $ms-color-themePrimary;
+    background-color: $ms-color-neutralPrimary;
     color: $ms-color-neutralLighter !important;
   }
 
@@ -94,7 +86,7 @@
     &:link {
       text-decoration: none;
       color: $ms-color-neutralLighter !important;
-    } 
+    }
     &:visited {
       text-decoration: none;
       color: $ms-color-neutralLighter !important;
@@ -138,7 +130,8 @@
     // Basic Button
     outline: transparent;
     position: relative;
-    font-family: "Segoe UI WestEuropean","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;
+    font-family: "Segoe UI WestEuropean", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue",
+      sans-serif;
     -webkit-font-smoothing: antialiased;
     font-size: $ms-font-size-m;
     font-weight: $ms-font-weight-regular;

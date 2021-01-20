@@ -21,7 +21,7 @@
     "description": { "default": "Web Part displaying alerts from alerts data list" },
     "officeFabricIconFontName": "UserWarning",
     "properties": {
-      "description": "some description",
+      "redirectUrl": "#",
       "listName": "Alertslist",
       "listItemsCount": 1
     }
