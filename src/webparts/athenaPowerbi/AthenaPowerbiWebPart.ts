@@ -48,7 +48,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
           this.context.statusRenderer.clearLoadingIndicator(this.domElement);
           this.domElement.style.height = this.properties.reportHeight + "px";
 
-          if (this.isMobileView()) {
+          if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
             config = {
               type: 'report',
               tokenType: models.TokenType.Aad,
