@@ -22,14 +22,11 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
 }
 
 var config: any;
-var aadTokenProvider: any;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
-  private powerbiobj: any;
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
 
   public render(): void {
-    console.log("process starting");
 
     if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
       console.log("This is mobile");
@@ -42,7 +39,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
       this.domElement.style.margin = "0px";
       this.domElement.style.padding = "0px";
     }
-    console.log("loading report");
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Retrieving PowerBI Report');
     const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
     this.context.aadTokenProviderFactory
@@ -51,7 +47,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return tokenProvider.getToken(AthenaPowerbiWebPart.powerbiApiResourceId);
       }).then((accessToken: string): void => {
         PowerBiService.GetReport(this.context.serviceScope, this.properties.workspaceId, this.properties.reportId).then((report: PowerBiReport) => {
-          console.log("calling PowerBI API");
           this.context.statusRenderer.clearLoadingIndicator(this.domElement);
           this.domElement.style.height = this.properties.reportHeight + "px";
 
