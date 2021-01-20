@@ -20,18 +20,7 @@ export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
 }
 
 export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
-  // public render(): void {
   public async render(): Promise<void> {
-
-    console.log("USERAGENT: " + navigator.userAgent);
-    console.log("Is Mobile: " + this.isMobileView());
-    console.log("t1: " + /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/.test(navigator.userAgent));
-    console.log("t2: " + /(Android ).*; wv/.test(navigator.userAgent));
-    console.log("t3: " + /(Android ).* Version\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
-    console.log("t4: " + /(Windows ).*; WebView\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
-    console.log("t5: " + /(Windows ).*; MSAppHost\/((?:(\d+)\.)?(?:(\d+)\.)?(?:(\d+)\.\d+))/.test(navigator.userAgent));
-    console.log("t6: " + /[?&]env=MobileWebView/.test(location.search));
-
     this.renderListAsync();
   }
 
