@@ -1,7 +1,6 @@
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration, PropertyPaneTextField } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
-
 import styles from './AthenaPowerbiWebPart.module.scss';
 import * as strings from 'AthenaPowerbiWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
@@ -19,20 +18,22 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   reportId: string;
   reportHeight: boolean;
   showPageTabs: boolean;
+  showFiltering: boolean
 }
 
 var config: any;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
+
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
 
   public render(): void {
 
     if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
-      console.log("This is mobile");
+      console.log("Mobile device");
     }
     else{
-       console.log("Not mobile");
+       console.log("Not mobile device");
     }
 
     if (!this.renderedOnce) {
@@ -58,11 +59,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
               embedUrl: report.embedUrl,
               id: report.id,
               permissions: models.Permissions.All,
-              pageName: "ReportSectioneb8c865100f8508cc533",
               settings: {
                 panes: {
                   filters: {
-                    visible: false
+                    visible: this.properties.showFiltering
                   }
                 },
                 layoutType: models.LayoutType.MobilePortrait
@@ -79,7 +79,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
               permissions: models.Permissions.All,
               viewMode: models.ViewMode.View,
               settings: {
-                filterPaneEnabled: false,
+                filterPaneEnabled: this.properties.showFiltering,
                 navContentPaneEnabled: this.properties.showPageTabs,
               }
             };
@@ -116,6 +116,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
                 PropertyPaneTextField('reportId', {
                   label: strings.ReportIdFieldLabel
+                }),
+                PropertyPaneToggle('showPageTabs', {
+                  label: 'Show Page Tabs',
+                  onText: 'Yes',
+                  offText: 'No'
+                }),
+                PropertyPaneToggle('showFiltering', {
+                  label: 'Show Filtering',
+                  onText: 'Yes',
+                  offText: 'No'
+                }),
+                PropertyPaneSlider("reportHeight", {
+                  label: "Report Height",
+                  min: 100,
+                  max: 1000
                 })
               ]
             }
