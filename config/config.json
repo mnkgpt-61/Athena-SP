@@ -9,10 +9,19 @@
           "manifest": "./src/webparts/athenaCustomizations/AthenaCustomizationsWebPart.manifest.json"
         }
       ]
+    },
+    "athena-powerbi-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaPowerbi/AthenaPowerbiWebPart.js",
+          "manifest": "./src/webparts/athenaPowerbi/AthenaPowerbiWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
   "localizedResources": {
-    "AthenaCustomizationsWebPartStrings": "lib/webparts/athenaCustomizations/loc/{locale}.js"
+    "AthenaCustomizationsWebPartStrings": "lib/webparts/athenaCustomizations/loc/{locale}.js",
+    "AthenaPowerbiWebPartStrings": "lib/webparts/athenaPowerbi/loc/{locale}.js"
   }
 }

@@ -1,7 +1,61 @@
 'use strict';
-
+const gulp = require('gulp');
 const build = require('@microsoft/sp-build-web');
+const webpack = require('webpack');
+const path = require('path');
+const bundleAnalyzer = require('webpack-bundle-analyzer');
 
+var isProduction = false;
+if (process.argv.indexOf('--production') > -1 || process.argv.indexOf('--ship') > -1) {
+    isProduction = true;
+}
+
+if (isProduction) {
+    console.log("Webpack: Building production code");
+    build.configureWebpack.mergeConfig({
+       additionalConfiguration: (generatedConfiguration) => {
+        const lastDirName = path.basename(__dirname);
+        const dropPath = path.join(__dirname, 'temp', 'stats');
+        generatedConfiguration.plugins.push(
+                new webpack.DefinePlugin({ 'process.env': { 'NODE_ENV': JSON.stringify('production') } })
+            );
+            generatedConfiguration.plugins.push(
+                new webpack.BannerPlugin({ banner: "Athena WebParts" })
+            );
+            generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
+                openAnalyzer: false,
+                analyzerMode: 'static',
+                reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
+                generateStatsFile: true,
+                statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
+                logLevel: 'error'
+            }));
+            return generatedConfiguration;
+        }
+    });
+}
+else {
+    console.log("Webpack: Building development code");
+    build.configureWebpack.mergeConfig({
+        additionalConfiguration: (generatedConfiguration) => {
+            const lastDirName = path.basename(__dirname);
+            const dropPath = path.join(__dirname, 'temp', 'stats');
+            generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
+                openAnalyzer: false,
+                analyzerMode: 'static',
+                reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
+                generateStatsFile: true,
+                statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
+                logLevel: 'error'
+            }));
+            generatedConfiguration.plugins.push(
+                new webpack.BannerPlugin({ banner: "Athena WebParts" })
+            );
+            return generatedConfiguration;
+        }
+    });
+
+}
+build
 build.addSuppression(`Warning - [sass] The local CSS class 'ms-Grid' is not camelCase and will not be type-safe.`);
-
-build.initialize(require('gulp'));
+build.initialize(gulp);
