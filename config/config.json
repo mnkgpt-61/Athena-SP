@@ -17,11 +17,20 @@
           "manifest": "./src/webparts/athenaPowerbi/AthenaPowerbiWebPart.manifest.json"
         }
       ]
+    },
+    "athena-alerts-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaAlerts/AthenaAlertsWebPart.js",
+          "manifest": "./src/webparts/athenaAlerts/AthenaAlertsWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
   "localizedResources": {
     "AthenaCustomizationsWebPartStrings": "lib/webparts/athenaCustomizations/loc/{locale}.js",
-    "AthenaPowerbiWebPartStrings": "lib/webparts/athenaPowerbi/loc/{locale}.js"
+    "AthenaPowerbiWebPartStrings": "lib/webparts/athenaPowerbi/loc/{locale}.js",
+    "AthenaAlertsWebPartStrings": "lib/webparts/athenaAlerts/loc/{locale}.js"
   }
 }
