@@ -18,7 +18,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   reportId: string;
   reportHeight: boolean;
   showPageTabs: boolean;
-  showFiltering: boolean
+  showFiltering: boolean;
 }
 
 var config: any;
