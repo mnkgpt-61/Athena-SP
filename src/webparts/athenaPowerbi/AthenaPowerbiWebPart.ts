@@ -108,9 +108,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             {
               groupName: strings.BasicGroupName,
               groupFields: [
-                PropertyPaneTextField('description', {
-                  label: strings.DescriptionFieldLabel
-                }),
                 PropertyPaneTextField('workspaceId', {
                   label: strings.WorkspaceIdFieldLabel
                 }),
