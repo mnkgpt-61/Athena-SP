@@ -19,17 +19,17 @@
     {
       "groupId": "5c03119e-3074-46fd-976b-c60198311f70", // Other
       "group": {
-        "default": "Other"
+        "default": "Configure embedding"
       },
       "title": {
-        "default": "athena-powerbi"
+        "default": "ATHENA PowerBI Report"
       },
       "description": {
-        "default": "athena-powerbi description"
+        "default": "Embedded PowerBI Report. Reference the source report here and configure the size of the embedding. You need access to the report in PowerBI to be able to see it as embedded."
       },
       "officeFabricIconFontName": "PowerBILogo",
       "properties": {
-        "description": "athena-powerbi",
+        "description": "Embedded PowerBI Report. Reference the source report here and configure the size of the embedding. You need access to the report in PowerBI to be able to see it as embedded.",
         "workspaceId": "415804e1-e08e-4db4-8048-47012aad479a",
         "reportId": "a12ee127-96e0-40e7-88f5-406080a7014f",
         "reportHeight": 480,
