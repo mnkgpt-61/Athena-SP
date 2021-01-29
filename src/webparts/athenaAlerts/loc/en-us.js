@@ -4,6 +4,8 @@ define([], function() {
     "BasicGroupName": "General Properties",
     "redirectUrlLabel": "All alerts page link",
     "listNameLabel": "Alerts datalist title",
-    "listItemsCountLabel": "Number of alerts to show"
+    "listItemsCountLabel": "Number of alerts to show",
+    "bgColorCriticalLabel": "Critical message background color",
+    "bgColorInformationLabel": "Informational message background color"
   }
 });
