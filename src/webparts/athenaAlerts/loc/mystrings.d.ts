@@ -4,6 +4,8 @@ declare interface IAthenaAlertsWebPartStrings {
   redirectUrlLabel: string;
   listNameLabel: string;
   listItemsCountLabel: string;
+  bgColorCriticalLabel: string;
+  bgColorInformationLabel: string;
 }
 
 declare module 'AthenaAlertsWebPartStrings' {

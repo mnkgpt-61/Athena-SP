@@ -17,6 +17,8 @@ export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
   redirectUrl: string;
   listName: string;
   listItemsCount: number;
+  bgColorCritical: string;
+  bgColorInformation: string;
 }
 
 export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
@@ -50,13 +52,15 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
       let html = "";
       var count = 0;
       while (count < items.length) {
-        let className = items[count].AlertsCategory == "Critical" ? styles.alertCritical : styles.alertInfo;
-        let classNameLink = items[count].AlertsCategory == "Critical" ? styles.alertCriticalLink : styles.alertInfoLink;
-        let linkUrl = this.properties.redirectUrl && this.properties.redirectUrl.length > 0 ? this.properties.redirectUrl : "#";
+        let className: string = items[count].AlertsCategory == "Critical" ? styles.alertCritical : styles.alertInfo;
+        let bgColor: string = items[count].AlertsCategory == "Critical" ? this.properties.bgColorCritical : this.properties.bgColorInformation;
+        bgColor = bgColor === undefined ? "#6c6864" : bgColor;
+        let classNameLink: string = items[count].AlertsCategory == "Critical" ? styles.alertCriticalLink : styles.alertInfoLink;
+        let linkUrl: string = this.properties.redirectUrl && this.properties.redirectUrl.length > 0 ? this.properties.redirectUrl : "#";
 
         html = html + `
           <div class="${styles.row}">
-            <div class="${styles.column} ${className}">
+            <div class="${styles.column} ${className}" style="background-color:${bgColor}">
               <span class="${styles.spanLabel}">${escape(items[count].AlertsCategory)}: </span>
               <span class="${styles.spanText}"><a href="${escape(linkUrl)}" class="${classNameLink}">${escape(items[count].Title)}</a></span>
             </div>
@@ -98,6 +102,12 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                   step: 1,
                   label: strings.listItemsCountLabel,
                   disabled: !(this.properties.listName && this.properties.listName.length > 0)
+                }),
+                PropertyPaneTextField('bgColorCritical', {
+                  label: strings.bgColorCriticalLabel
+                }),
+                PropertyPaneTextField('bgColorInformation', {
+                  label: strings.bgColorInformationLabel
                 })
               ]
             }
