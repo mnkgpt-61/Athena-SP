@@ -130,4 +130,13 @@ export class Utilities {
         }
         return items;
     }
+
+    public static TrimRightString(sourceString: string, searchString: string): string {
+        let ares = sourceString;
+        if (searchString !== undefined && searchString.length > 0 && sourceString !== undefined && sourceString.length > searchString.length && sourceString.substring(sourceString.length - searchString.length) === searchString) {
+            ares = sourceString.substring(0, sourceString.length - searchString.length);
+        }
+        return ares;
+    }
+
 }
