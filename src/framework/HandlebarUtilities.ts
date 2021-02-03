@@ -1,4 +1,3 @@
-// import { Utilities } from '../../asialibcore/sp/Utilities';
 import { WebPartContext } from '@microsoft/sp-webpart-base';
 // import * as moment from 'moment-mini';
 
@@ -14,20 +13,20 @@ export default class HandlebarUtilities {
         handlebars.registerHelper('encode', (obj: any) => {
             return encodeURIComponent(obj.get_uri());
         });
-        handlebars.registerHelper('equal', HandlebarUtilities.registerEqualHelper);
-        handlebars.registerHelper('timeformat', HandlebarUtilities.formatTimeHelper);
-        handlebars.registerHelper('iconclass', HandlebarUtilities.iconClassHelper);
-        handlebars.registerHelper('delvePropertyValue', HandlebarUtilities.delvePropertyValueHelper);
-        handlebars.registerHelper('userpicture', HandlebarUtilities.userPictureHelper);
-        handlebars.registerHelper('userProfileUrl', HandlebarUtilities.userProfileUrlHelper);
-        handlebars.registerHelper('carouselClass', HandlebarUtilities.carouselClassHelper);
-        handlebars.registerHelper('userPresence', HandlebarUtilities.userPresenceHelper);
-        handlebars.registerHelper('trimContent', HandlebarUtilities.trimContentHelper);
-        handlebars.registerHelper('equalValue', HandlebarUtilities.registerEqualValueHelper);
-        handlebars.registerHelper('loaderImage', HandlebarUtilities.loaderImageHelper);
+        // handlebars.registerHelper('equal', HandlebarUtilities.registerEqualHelper);
+        // handlebars.registerHelper('timeformat', HandlebarUtilities.formatTimeHelper);
+        // handlebars.registerHelper('iconclass', HandlebarUtilities.iconClassHelper);
+        // handlebars.registerHelper('delvePropertyValue', HandlebarUtilities.delvePropertyValueHelper);
+        // handlebars.registerHelper('userpicture', HandlebarUtilities.userPictureHelper);
+        // handlebars.registerHelper('userProfileUrl', HandlebarUtilities.userProfileUrlHelper);
+        // handlebars.registerHelper('carouselClass', HandlebarUtilities.carouselClassHelper);
+        // handlebars.registerHelper('userPresence', HandlebarUtilities.userPresenceHelper);
+        // handlebars.registerHelper('trimContent', HandlebarUtilities.trimContentHelper);
+        // handlebars.registerHelper('equalValue', HandlebarUtilities.registerEqualValueHelper);
+        // handlebars.registerHelper('loaderImage', HandlebarUtilities.loaderImageHelper);
         handlebars.registerHelper('toJSON', HandlebarUtilities.toJSON);
-        handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
-        handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
+        // handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
+        // handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
 
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
         // handlebars.registerHelper('repeat', HandlebarUtilities.repeatHelper);
