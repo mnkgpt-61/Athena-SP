@@ -18,14 +18,17 @@ define([], function () {
     "OrderDescLabel": "Descending",
     "filterGroupName": "Filtering Options",
     "FilterParameterButtonLabel": "Select filter parameters",
-    "FieldManagedProperty": "Managed Property",
+    "FieldColumnNameLabel": "List Column",
     "FieldCondition": "Condition",
-    "FieldConditionEqual": "Equals",
-    "FieldConditionNotEqual": "Doesn't equal",
-    "FieldConditionBeginsWith": "Begins With",
-    "FieldConditionContains": "Contains",
-    "FieldSearchValue": "Enter search value",
+    "FieldConditionEQ": "=",
+    "FieldConditionNE": "<>",
+    "FieldConditionGT": ">",
+    "FieldConditionGE": ">=",
+    "FieldConditionLT": "<",
+    "FieldConditionLE": "<=",
+    "FieldFilterValue": "Enter filter value",
     "FieldOpeartor": "Operator",
-    "FilterByFieldLabel": "Filter Items"
+    "FilterByFieldLabel": "Filter Items",
+    "ErrorLoadingListData": "An error occurred while loading list data"
   }
 });

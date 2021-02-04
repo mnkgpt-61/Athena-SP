@@ -18,15 +18,19 @@ declare interface IAthenaListRollupWebPartStrings {
   filterGroupName: string;
 
   FilterParameterButtonLabel: string;
-  FieldManagedProperty: string;
+  FieldColumnNameLabel: string;
   FieldCondition: string;
-  FieldConditionEqual: string;
-  FieldConditionNotEqual: string;
-  FieldConditionBeginsWith: string;
-  FieldConditionContains: string;
-  FieldSearchValue: string;
+  FieldConditionEQ: string;
+  FieldConditionNE: string;
+  FieldConditionGT: string;
+  FieldConditionGE: string;
+  FieldConditionLT: string;
+  FieldConditionLE: string;
+  FieldFilterValue: string;
   FieldOpeartor: string;
   FilterByFieldLabel: string;
+
+  ErrorLoadingListData: string;
 }
 
 declare module 'AthenaListRollupWebPartStrings' {

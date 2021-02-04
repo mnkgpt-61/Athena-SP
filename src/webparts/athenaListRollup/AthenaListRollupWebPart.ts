@@ -1,27 +1,31 @@
-import { Guid, Version } from '@microsoft/sp-core-library';
+//  Microsoft Imports
+import { Version } from '@microsoft/sp-core-library';
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { escape } from '@microsoft/sp-lodash-subset';
+
+//  Project Imports
 import styles from './AthenaListRollupWebPart.module.scss';
 import * as strings from 'AthenaListRollupWebPartStrings';
-import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
-import HandlebarUtilities from '../../framework/HandlebarUtilities';
 import * as ListService from '../../services/ListService';
 import { Utilities } from '../../framework/Utilities';
-import { IColumnModel } from '../../models/IColumnModel';
+import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
+
+// PNP Imports
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
+
+// Generic Imports
 import * as React from 'react';
-import * as ReactDOM from 'react-dom';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
   listId: string;
   columnNames: string[];
-  orderByToggle: string;
+  orderByToggle: boolean;
   orderByColumn: string;
-  orderByAscToggle: string;
-  filterByToggle: string;
+  orderByDirection: string;
+  filterByToggle: boolean;
   filterByCollectionData: any[];
   itemCount: string;
 }
@@ -37,13 +41,90 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
   private defaultTemplateKeyValue: string = "KEY_HEADERTEXT_TEMPLATE";
   private _orderByDirectionOptions: IPropertyPaneDropdownOption[] = [{ key: "asc", text: strings.OrderAscLabel }, { key: "desc", text: strings.OrderDescLabel }];
+  public readonly query = { selectQuery: "", expandQuery: "", filterQuery: "", orderQuery: "" };
+  public readonly queryColNames = { Array: [] as string[] };
+  private _templateFolder: string = "SiteAssets/templates/ListTemplates";
 
   public async render(): Promise<void> {
-    this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
-    this.transformString({ "name": "John Doe", "title": "Something" }, "<div>Name: {{name}} - Title: {{title}}</div>").then((value: string) => {
-      this.context.statusRenderer.clearLoadingIndicator(this.domElement);
-      this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
+    if (this.properties.listName && this.properties.listName.length > 0 && this.properties.templateName && this.properties.templateName.length > 0 && this.properties.templateName !== this.defaultTemplateKeyValue) {
+      this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
+      const data = this.getListData()
+        .then((listdata: any) => {
+          // console.log("DATA: [" + typeof listdata + "] -> " + JSON.stringify(listdata));
+          this.transformTemplate(listdata.value, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
+            .then((value: string) => {
+              this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+              this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
+            })
+            .catch((err) => {
+              console.error("ERROR Transforming handlebar template: " + err);
+              this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+              this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+            });
+        })
+        .catch((err) => {
+          console.error("ERROR loading list data: " + err);
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+        });
+    }
+    else {
+      this.transformString({ "name": "John Doe", "title": "Something" }, "<div>Name: {{name}} - Title: {{title}}</div>")
+        .then((value: string) => {
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
+        })
+        .catch((err) => {
+          console.error("ERROR Transforming handlebar template: " + err);
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+        });
+    }
+  }
+
+  private getListData(): Promise<any> {
+    this.query.orderQuery = (this.properties.orderByToggle && this.properties.orderByToggle.toString() === "true") ? "&$orderby=" + this.properties.orderByColumn + (this.properties.orderByDirection == "asc" ? "" : " desc") : "";
+
+    this.query.expandQuery = '&$expand=';
+    this.query.expandQuery = this.properties.columnNames.indexOf("Created By") > -1 ? this.query.expandQuery + "Author," : this.query.expandQuery;
+    this.query.expandQuery = this.properties.columnNames.indexOf("Modified By") > -1 ? this.query.expandQuery + "Editor," : this.query.expandQuery;
+    this.query.expandQuery = this.properties.columnNames.indexOf("Attachments") > -1 ? this.query.expandQuery + "AttachmentFiles," : this.query.expandQuery;
+    this.query.expandQuery = this.query.expandQuery.slice(0, -1);
+    this.query.expandQuery = this.query.expandQuery !== "&$expand" ? this.query.expandQuery : "";
+
+    this.query.selectQuery = '?$select=';
+    this.properties.columnNames.forEach((columnName) => {
+      columnName = columnName == "Attachments" ? "AttachmentFiles" : columnName;
+      this.query.selectQuery += `${columnName},`;
     });
+    this.query.selectQuery = this.query.selectQuery.slice(0, -1);
+
+    this.query.filterQuery = '';
+    if (this.properties.filterByToggle && this.properties.filterByToggle.toString() === "true") {
+      let lastOperator = null;
+      let operator = null;
+      if (this.properties.filterByCollectionData !== undefined && this.properties.filterByCollectionData.length > 0) {
+        this.query.filterQuery = '&$filter=';
+        for (let i = 0; i < this.properties.filterByCollectionData.length; i++) {
+          operator = (this.properties.filterByCollectionData[i].operator === undefined || this.properties.filterByCollectionData[i].operator === null) ? " or " : this.properties.filterByCollectionData[i].operator;
+          lastOperator = (lastOperator === undefined || lastOperator === null) ? "" : lastOperator;
+          this.query.filterQuery = this.query.filterQuery + lastOperator + this.properties.filterByCollectionData[i].columnNameProperty + this.properties.filterByCollectionData[i].condition + this.properties.filterByCollectionData[i].valueFilterCondition;
+          lastOperator = operator;
+        }
+      }
+    }
+    let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+    console.log("DATA URL: " + url);
+    return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
+      .then((response: SPHttpClientResponse) => {
+        if (response.status !== 200) {
+          throw "Error loading list data [" + response.status + "]";
+        }
+        return response.json();
+      })
+      .catch((err) => {
+        throw "Error loading list data [" + err + "]";
+      });
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
@@ -69,8 +150,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         console.log("Loaded lists - FIRST");
         this._listOptions = lists;
         this._listOptionsDisabled = false;
-        this.context.propertyPane.refresh();
         this._columnOptions = [];
+        this.context.propertyPane.refresh();
 
         if (this.properties.listName) {
           if (this.properties.listName !== this.defaultListKeyValue) {
@@ -79,9 +160,9 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 console.log("Loaded columns - FIRST");
                 columns.columnInternalNames.push(
                   { key: "Created", value: "Created" },
-                  { key: "Created By", value: "Author" },
+                  { key: "Created By", value: "Author/Title" },
                   { key: "Modified", value: "Modified" },
-                  { key: "Modified By", value: "Editor" },
+                  { key: "Modified By", value: "Editor/Title" },
                   { key: "ID", value: "ID" }
                 );
 
@@ -122,7 +203,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.render();
       });
 
-    this.dataService.getFilesFromFolder(strings.ddlSelectTemplateDefaultLabel, this.defaultTemplateKeyValue, siteurl, siterelativeurl + "/SiteAssets/templates")
+    this.dataService.getFilesFromFolder(strings.ddlSelectTemplateDefaultLabel, this.defaultTemplateKeyValue, this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + "/" + this._templateFolder)
       .then((templates: IPropertyPaneDropdownOption[]) => {
         console.log("Loading templates");
         this._templateOptions = templates;
@@ -152,6 +233,12 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       });
 
       if (newValue !== this.defaultListKeyValue) {
+        this.properties.columnNames = [];
+        this.properties.orderByToggle = false;
+        this.properties.orderByColumn = undefined;
+        this.properties.orderByDirection = "asc";
+        this.properties.filterByToggle = false;
+        this.properties.filterByCollectionData = undefined;
         this._columnOptions = [];
 
         console.log("LIST: [" + this.properties.listName + "] [" + this.properties.listId + "]");
@@ -192,6 +279,17 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       }
     }
     else if (propertyPath === 'orderByToggle') {
+      if (newValue === true) {
+        this.properties.orderByColumn = "ID";
+        this.properties.orderByDirection = "asc";
+      }
+      this.context.propertyPane.refresh();
+      this.render();
+    }
+    else if (propertyPath === 'filterByToggle') {
+      if (newValue === true) {
+        this.properties.filterByCollectionData = undefined;
+      }
       this.context.propertyPane.refresh();
       this.render();
     }
@@ -237,14 +335,14 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 PropertyPaneDropdown('orderByColumn', {
                   label: strings.ddlSelectOrderByDefaultLabel,
                   options: this._columnOptions,
-                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle.toString() === "true")),
-                  selectedKey: this.properties.orderByToggle
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle === true)),
+                  selectedKey: this.properties.orderByColumn
                 }),
-                PropertyPaneDropdown('orderByAscToggle', {
+                PropertyPaneDropdown('orderByDirection', {
                   label: strings.ddlSelectOrderDirectionDefaultLabel,
                   options: this._orderByDirectionOptions,
-                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle.toString() === "true")),
-                  selectedKey: this.properties.orderByToggle !== undefined ? this.properties.orderByAscToggle : "asc"
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle === true)),
+                  selectedKey: this.properties.orderByDirection !== undefined ? this.properties.orderByDirection : "asc"
                 }),
                 PropertyPaneToggle('filterByToggle', {
                   label: strings.FilterByFieldLabel,
@@ -256,11 +354,11 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   panelHeader: strings.FilterParameterButtonLabel,
                   manageBtnLabel: strings.FilterParameterButtonLabel,
                   value: this.properties.filterByCollectionData,
-                  disabled: this._columnOptionsDisabled || !((this.properties.filterByToggle !== undefined && this.properties.filterByToggle.toString() === "true")),
+                  disabled: this._columnOptionsDisabled || !((this.properties.filterByToggle !== undefined && this.properties.filterByToggle === true)),
                   fields: [
                     {
-                      id: "managedProperty",
-                      title: strings.FieldManagedProperty,
+                      id: "columnNameProperty",
+                      title: strings.FieldColumnNameLabel,
                       type: CustomCollectionFieldType.custom,
                       onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
                         return (
@@ -291,27 +389,35 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                       type: CustomCollectionFieldType.dropdown,
                       options: [
                         {
-                          key: "=",
-                          text: strings.FieldConditionEqual
+                          key: " eq ",
+                          text: strings.FieldConditionEQ
                         },
                         {
-                          key: "<>",
-                          text: strings.FieldConditionNotEqual
+                          key: " ne ",
+                          text: strings.FieldConditionNE
                         },
                         {
-                          key: "*",
-                          text: strings.FieldConditionBeginsWith
+                          key: " gt ",
+                          text: strings.FieldConditionGT
                         },
                         {
-                          key: ":",
-                          text: strings.FieldConditionContains
+                          key: " ge ",
+                          text: strings.FieldConditionGE
+                        },
+                        {
+                          key: " lt ",
+                          text: strings.FieldConditionLT
+                        },
+                        {
+                          key: " le ",
+                          text: strings.FieldConditionLE
                         }
                       ],
                       required: true
                     },
                     {
-                      id: "valueManagedProperty",
-                      title: strings.FieldSearchValue,
+                      id: "valueFilterCondition",
+                      title: strings.FieldFilterValue,
                       type: CustomCollectionFieldType.string,
                       required: true
                     },
@@ -325,15 +431,15 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                           text: ""
                         },
                         {
-                          key: "AND",
+                          key: " and ",
                           text: "AND"
                         },
                         {
-                          key: "OR",
+                          key: " or ",
                           text: "OR"
                         },
                         {
-                          key: "NOT",
+                          key: " not ",
                           text: "NOT"
                         }
                       ],

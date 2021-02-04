@@ -168,35 +168,34 @@ export class Utilities {
         return '';
     }
 
-      /*
-   * Returns the Current Site relative Url
-   *      "/sites/somesite/Pages/Home.aspx"
-   * Note: 'https://contoso.sharepoint.com/' will return an empty string
-   */
-  public static getCurrentSiteRelativeCollectionUrl(): string {
-    if (window && "location" in window && "protocol" in window.location && "pathname" in window.location && "host" in window.location) {
-        let siteURL = "";
-        const pathname = window.location.pathname;
-        const sitesmanagedPath = "/sites/";
-        const teamsmanagedPath = "/teams/";
-        if (pathname.indexOf(sitesmanagedPath) >= 0) {
-            if (pathname.indexOf("/", sitesmanagedPath.length) > 1) {
-                siteURL += pathname.substring(0, pathname.indexOf("/", sitesmanagedPath.length));
-            } else {
-                siteURL += pathname;
-            }
-        } else {
-            if (pathname.indexOf(teamsmanagedPath) >= 0) {
-                if (pathname.indexOf("/", teamsmanagedPath.length) > 1) {
-                    siteURL += pathname.substring(0, pathname.indexOf("/", teamsmanagedPath.length));
+    /*
+ * Returns the Current Site relative Url
+ *      "/sites/somesite/Pages/Home.aspx"
+ * Note: 'https://contoso.sharepoint.com/' will return an empty string
+ */
+    public static getCurrentSiteRelativeCollectionUrl(): string {
+        if (window && "location" in window && "protocol" in window.location && "pathname" in window.location && "host" in window.location) {
+            let siteURL = "";
+            const pathname = window.location.pathname;
+            const sitesmanagedPath = "/sites/";
+            const teamsmanagedPath = "/teams/";
+            if (pathname.indexOf(sitesmanagedPath) >= 0) {
+                if (pathname.indexOf("/", sitesmanagedPath.length) > 1) {
+                    siteURL += pathname.substring(0, pathname.indexOf("/", sitesmanagedPath.length));
                 } else {
                     siteURL += pathname;
                 }
+            } else {
+                if (pathname.indexOf(teamsmanagedPath) >= 0) {
+                    if (pathname.indexOf("/", teamsmanagedPath.length) > 1) {
+                        siteURL += pathname.substring(0, pathname.indexOf("/", teamsmanagedPath.length));
+                    } else {
+                        siteURL += pathname;
+                    }
+                }
             }
+            return siteURL;
         }
-        return siteURL;
+        return '';
     }
-    return '';
-}
-
 }

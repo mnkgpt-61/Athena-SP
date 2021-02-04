@@ -6,31 +6,26 @@ import { WebPartContext } from '@microsoft/sp-webpart-base';
 export default class HandlebarUtilities {
 
     public static registerHelpers(handlebars: any): void {
-        if (handlebars.deejsHelpersRegistered) {
+        if (handlebars.HelpersRegistered) {
             return;
         }
         handlebars.registerHelper('imgrendition', HandlebarUtilities.imageRenditionHelper);
         handlebars.registerHelper('encode', (obj: any) => {
             return encodeURIComponent(obj.get_uri());
         });
-        // handlebars.registerHelper('equal', HandlebarUtilities.registerEqualHelper);
-        // handlebars.registerHelper('timeformat', HandlebarUtilities.formatTimeHelper);
-        // handlebars.registerHelper('iconclass', HandlebarUtilities.iconClassHelper);
-        // handlebars.registerHelper('delvePropertyValue', HandlebarUtilities.delvePropertyValueHelper);
-        // handlebars.registerHelper('userpicture', HandlebarUtilities.userPictureHelper);
-        // handlebars.registerHelper('userProfileUrl', HandlebarUtilities.userProfileUrlHelper);
-        // handlebars.registerHelper('carouselClass', HandlebarUtilities.carouselClassHelper);
-        // handlebars.registerHelper('userPresence', HandlebarUtilities.userPresenceHelper);
-        // handlebars.registerHelper('trimContent', HandlebarUtilities.trimContentHelper);
-        // handlebars.registerHelper('equalValue', HandlebarUtilities.registerEqualValueHelper);
-        // handlebars.registerHelper('loaderImage', HandlebarUtilities.loaderImageHelper);
+        handlebars.registerHelper('equal', HandlebarUtilities.registerEqualHelper);
+        handlebars.registerHelper('timeformat', HandlebarUtilities.formatTimeHelper);
+        handlebars.registerHelper('iconclass', HandlebarUtilities.iconClassHelper);
+        handlebars.registerHelper('userpicture', HandlebarUtilities.userPictureHelper);
+        handlebars.registerHelper('userProfileUrl', HandlebarUtilities.userProfileUrlHelper);
+        handlebars.registerHelper('userPresence', HandlebarUtilities.userPresenceHelper);
+        handlebars.registerHelper('trimContent', HandlebarUtilities.trimContentHelper);
+        handlebars.registerHelper('loaderImage', HandlebarUtilities.loaderImageHelper);
         handlebars.registerHelper('toJSON', HandlebarUtilities.toJSON);
-        // handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
-        // handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
+        handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
+        handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
 
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
-        // handlebars.registerHelper('repeat', HandlebarUtilities.repeatHelper);
-        // handlebars.registerHelper('convertToNumber', HandlebarUtilities.convertToNumberHelper);
 
         handlebars.registerHelper({
             eq: (v1: any, v2: any) => v1 === v2,
@@ -46,7 +41,7 @@ export default class HandlebarUtilities {
                 return Array.prototype.slice.call(arguments, 0, -1).some(Boolean);
             }
         });
-        handlebars.deejsHelpersRegistered = true;
+        handlebars.HelpersRegistered = true;
     }
 
     public static loaderImageHelper(): string {
@@ -100,19 +95,7 @@ export default class HandlebarUtilities {
         }
         return time;
     }
-    public static delvePropertyValueHelper(props: { Name: string, Value: string }[], property: string): string {
-        var value: string = '';
-        if (props === undefined || props === null || props.length === 0 || property === '') {
-            value = '';
-        } else {
-            for (var iCnt = 0; iCnt < props.length - 1; iCnt++) {
-                if (props[iCnt].Name.toLowerCase() === property.toLowerCase()) {
-                    value = props[iCnt].Value;
-                }
-            }
-        }
-        return value;
-    }
+
     public static iconClassHelper(obj: string): string {
         var iconclass: string = '';
         if (obj !== undefined && obj !== null && obj.length > 0) {
@@ -164,14 +147,6 @@ export default class HandlebarUtilities {
             return '/_layouts/15/UserPhoto.aspx?size=s&userName=' + obj.replace('i:0#.f|membership|', '');
         }
     }
-    public static carouselClassHelper(obj: string): string {
-        if (obj !== undefined && obj !== null && obj.length > 0) {
-            const CarouselConfig = JSON.parse(obj);
-            return CarouselConfig['CarouselClass'];
-        } else {
-            return '';
-        }
-    }
     public static userPresenceHelper(context: WebPartContext, obj: string): string {
         if (obj === undefined || obj === null || obj.length === 0) {
             return context.pageContext.user.loginName;
@@ -180,24 +155,6 @@ export default class HandlebarUtilities {
         }
     }
 
-    // public static convertToNumberHelper(content: string): number {
-    //     if (content === undefined || content === null || content.length === 0) {
-    //         return 0;
-    //     } else {
-    //         if (Utilities.isNumber(content)) {
-    //             return Math.floor(Number(content));
-    //         } else {
-    //             return 0;
-    //         }
-    //     }
-    // }
-    public static registerEqualValueHelper(lvalue: any, rvalue: any): boolean {
-        if (lvalue === rvalue) {
-            return true;
-        } else {
-            return false;
-        }
-    }
     public static trimContentHelper(content: string, length: number): string {
         if (content === undefined || content === null || content.length === 0) {
             return '';
@@ -205,45 +162,6 @@ export default class HandlebarUtilities {
             return (content.length > length) ? content.substr(0, length - 3) + '...' : content;
         }
     }
-    // public static repeatHelper(n: any, options: any) {
-    //     var hasNumber = Utilities.isNumber(n);
-    //     if (typeof (n) === 'undefined') {
-    //         throw 'n is not defined';
-    //     }
-    //     if (!hasNumber) {
-    //         options = n;
-    //     }
-
-    //     if (options && options.count) {
-    //         n = options.count;
-    //         hasNumber = true;
-    //     }
-
-    //     n = Number(n);
-
-    //     if (hasNumber) {
-    //         return block(options);
-    //     } else {
-    //         return options.inverse(options);
-    //     }
-
-    //     function block(opts: any) {
-    //         opts = opts || {};
-    //         var str = '';
-
-    //         const hash = opts.hash || {};
-    //         hash.start = hash.start || 0;
-
-    //         for (var i = hash.start; i < n + hash.start; i++) {
-    //             hash.index = i;
-    //             hash.first = (i === 0);
-    //             hash.last = (i === n + hash.start - 1);
-
-    //             str += opts.fn(opts, { data: hash });
-    //         }
-    //         return str;
-    //     }
-    // }
 
     public static isMemberOfHelper(obj: any, operator, value: any, options: any) {
         if (obj != undefined && obj != null && obj.length > 0 && value != undefined) {
