@@ -10,11 +10,20 @@ import * as ListService from '../../services/ListService';
 import { Utilities } from '../../framework/Utilities';
 import { IColumnModel } from '../../models/IColumnModel';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
+import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
+import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
   listId: string;
   columnNames: string[];
+  orderByToggle: string;
+  orderByColumn: string;
+  orderByAscToggle: string;
+  filterByToggle: string;
+  filterByCollectionData: any[];
+  itemCount: string;
 }
 
 export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<IAthenaListRollupWebPartProps> {
@@ -26,8 +35,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private _templateOptions: IPropertyPaneDropdownOption[];
   private _templateOptionsDisabled: boolean = true;
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
-  private defaultColumnKeyValue: string = "KEY_HEADERTEXT_COLUMN";
   private defaultTemplateKeyValue: string = "KEY_HEADERTEXT_TEMPLATE";
+  private _orderByDirectionOptions: IPropertyPaneDropdownOption[] = [{ key: "asc", text: strings.OrderAscLabel }, { key: "desc", text: strings.OrderDescLabel }];
 
   public async render(): Promise<void> {
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
@@ -50,8 +59,10 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     this._listOptionsDisabled = true;
     this._columnOptionsDisabled = true;
     this._templateOptionsDisabled = true;
+    if (this.properties.itemCount === undefined) {
+      this.properties.itemCount = "5";
+    }
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, strings.LoadingMessage);
-
     this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
     this.dataService.getListNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "")
       .then((lists: IPropertyPaneDropdownOption[]) => {
@@ -180,12 +191,14 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.render();
       }
     }
+    else if (propertyPath === 'orderByToggle') {
+      this.context.propertyPane.refresh();
+      this.render();
+    }
     else {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
     }
   }
-
-
 
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
@@ -204,6 +217,12 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   disabled: this._listOptionsDisabled,
                   selectedKey: (this.properties.listId && this.properties.listId.length > 0 ? this.properties.listId : this.defaultListKeyValue)
                 }),
+                PropertyPaneSlider('itemCount', {
+                  min: 0,
+                  max: 100,
+                  step: 5,
+                  label: strings.itemCountLabel
+                }),
                 PropertyFieldMultiSelect('columnNames', {
                   key: 'columnNames',
                   label: "Select Columns",
@@ -211,6 +230,116 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   selectedKeys: this.properties.columnNames,
                   disabled: this._columnOptionsDisabled
                 }),
+                PropertyPaneToggle('orderByToggle', {
+                  label: strings.OrderByFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyPaneDropdown('orderByColumn', {
+                  label: strings.ddlSelectOrderByDefaultLabel,
+                  options: this._columnOptions,
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle.toString() === "true")),
+                  selectedKey: this.properties.orderByToggle
+                }),
+                PropertyPaneDropdown('orderByAscToggle', {
+                  label: strings.ddlSelectOrderDirectionDefaultLabel,
+                  options: this._orderByDirectionOptions,
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle.toString() === "true")),
+                  selectedKey: this.properties.orderByToggle !== undefined ? this.properties.orderByAscToggle : "asc"
+                }),
+                PropertyPaneToggle('filterByToggle', {
+                  label: strings.FilterByFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyFieldCollectionData("filterByCollectionData", {
+                  key: "filterByQuery",
+                  label: "",
+                  panelHeader: strings.FilterParameterButtonLabel,
+                  manageBtnLabel: strings.FilterParameterButtonLabel,
+                  value: this.properties.filterByCollectionData,
+                  disabled: this._columnOptionsDisabled || !((this.properties.filterByToggle !== undefined && this.properties.filterByToggle.toString() === "true")),
+                  fields: [
+                    {
+                      id: "managedProperty",
+                      title: strings.FieldManagedProperty,
+                      type: CustomCollectionFieldType.custom,
+                      onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
+                        return (
+                          React.createElement("div", { className: styles.fieldCollectionDiv },
+                            React.createElement("input", {
+                              id: "custom", type: "text", className: styles.fieldCollectionInput, list: "optionList", name: "custom", key: itemId, value: value, onChange: (event: React.FormEvent<HTMLInputElement>) => {
+                                if (event.currentTarget.value === "error") {
+                                  onError(field.id, "Value shouldn't be equal to error");
+                                } else {
+                                  onError(field.id, "");
+                                }
+                                onUpdate(field.id, event.currentTarget.value);
+                              }
+                            }),
+                            React.createElement("datalist", { id: "optionList" },
+                              this._columnOptions.map((element) => {
+                                return React.createElement("option", { key: element.key, value: element.text });
+                              })
+                            )
+                          )
+                        );
+                      },
+                      required: true
+                    },
+                    {
+                      id: "condition",
+                      title: strings.FieldCondition,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: "=",
+                          text: strings.FieldConditionEqual
+                        },
+                        {
+                          key: "<>",
+                          text: strings.FieldConditionNotEqual
+                        },
+                        {
+                          key: "*",
+                          text: strings.FieldConditionBeginsWith
+                        },
+                        {
+                          key: ":",
+                          text: strings.FieldConditionContains
+                        }
+                      ],
+                      required: true
+                    },
+                    {
+                      id: "valueManagedProperty",
+                      title: strings.FieldSearchValue,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "operator",
+                      title: strings.FieldOpeartor,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: "",
+                          text: ""
+                        },
+                        {
+                          key: "AND",
+                          text: "AND"
+                        },
+                        {
+                          key: "OR",
+                          text: "OR"
+                        },
+                        {
+                          key: "NOT",
+                          text: "NOT"
+                        }
+                      ],
+                    },
+                  ]
+                })
               ]
             },
             {

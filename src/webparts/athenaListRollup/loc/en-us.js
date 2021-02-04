@@ -1,7 +1,8 @@
-define([], function() {
+define([], function () {
   return {
     "PropertyPaneDescription": "Description",
     "listGroupName": "List Configuration",
+    "itemCountLabel": "Number of items to retrieve",
     "templateGroupName": "Template Configuration",
     "DescriptionFieldLabel": "Description Field",
     "listNameFieldLabel": "Select List",
@@ -9,6 +10,22 @@ define([], function() {
     "ddlSelectListDefaultLabel": "Select List",
     "ddlSelectTemplateDefaultLabel": "Select Template",
     "ddlSelectColumnsDefaultLabel": "Select Column(s)",
-    "LoadingMessage": "Loading..."
+    "LoadingMessage": "Loading...",
+    "OrderByFieldLabel": "Sorting List Items",
+    "ddlSelectOrderByDefaultLabel": "Sort Field",
+    "ddlSelectOrderDirectionDefaultLabel": "Sorting Direction",
+    "OrderAscLabel": "Ascending",
+    "OrderDescLabel": "Descending",
+    "filterGroupName": "Filtering Options",
+    "FilterParameterButtonLabel": "Select filter parameters",
+    "FieldManagedProperty": "Managed Property",
+    "FieldCondition": "Condition",
+    "FieldConditionEqual": "Equals",
+    "FieldConditionNotEqual": "Doesn't equal",
+    "FieldConditionBeginsWith": "Begins With",
+    "FieldConditionContains": "Contains",
+    "FieldSearchValue": "Enter search value",
+    "FieldOpeartor": "Operator",
+    "FilterByFieldLabel": "Filter Items"
   }
 });
