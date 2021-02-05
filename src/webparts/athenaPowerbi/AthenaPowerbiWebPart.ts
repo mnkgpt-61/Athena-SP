@@ -40,6 +40,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
       this.domElement.style.margin = "0px";
       this.domElement.style.padding = "0px";
     }
+    
+    const containerId: string = "PowerBIContainer_" + this.instanceId;
+    this.domElement.innerHTML = `
+      <div class="${styles.athenapowerbi}">
+        <div id="${containerId}">test</div>
+      </div>`;
+    const iFrameContainer = document.getElementById(containerId);
+
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Retrieving PowerBI Report');
     const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
     this.context.aadTokenProviderFactory
@@ -85,8 +93,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             };
           }
           console.log("Config" + JSON.stringify(config));
-          powerbi.reset(this.domElement);
-          powerbi.embed(this.domElement, config);
+          powerbi.reset(iFrameContainer);
+          powerbi.embed(iFrameContainer, config);
         });
       });
   }
