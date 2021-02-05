@@ -177,7 +177,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                   }),
                 PropertyPaneSlider("reportHeight", {
                   label: "Report Height",
-                  min: 100,
+                  min: 1,
                   max: 1080,
                   disabled: displayScalaDisabled
                 })
