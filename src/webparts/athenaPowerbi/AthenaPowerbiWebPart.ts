@@ -39,12 +39,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     windowWidth = window.innerWidth;
     wideScreenHeight = Number((windowWidth/16*9).toFixed(0));
     squareScreenHeight = Number((windowWidth/4*5).toFixed(0));
-
-    window.addEventListener("resize", function(){console.log('resize!');
-      windowWidth= window.innerWidth;
-
-      wideScreenHeight = Number((windowWidth/16*9).toFixed(0));
-    }, true);
     
     // Selecting either Mobile Device or Desktop 
     if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
