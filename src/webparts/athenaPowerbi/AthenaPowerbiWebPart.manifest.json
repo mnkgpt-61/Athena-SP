@@ -30,11 +30,13 @@
       "officeFabricIconFontName": "PowerBILogo",
       "properties": {
         "description": "Embedded PowerBI Report. Reference the source report here and configure the size of the embedding. You need access to the report in PowerBI to be able to see it as embedded.",
-        "workspaceId": "415804e1-e08e-4db4-8048-47012aad479a",
-        "reportId": "a12ee127-96e0-40e7-88f5-406080a7014f",
-        "reportHeight": 480,
+        "workspaceId": "",
+        "reportId": "",
+        "reportHeight": 1080,
+        "reportWidth": 1920,
         "showPageTabs": true,
-        "showFiltering": true
+        "showFiltering": true,
+        "phoneHeight": 667
       }
     }
   ]
