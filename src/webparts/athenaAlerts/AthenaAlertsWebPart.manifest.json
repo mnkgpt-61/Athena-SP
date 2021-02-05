@@ -24,8 +24,8 @@
       "redirectUrl": "#",
       "listName": "Alertslist",
       "listItemsCount": 1,
-      "bgColorCritical": "#004578",
-      "bgColorInformation": "#6c6864"
+      "bgColorCritical": "#A80000",
+      "bgColorInformation": "#004578"
     }
   }]
 }
