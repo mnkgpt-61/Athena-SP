@@ -38,8 +38,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
   public render(): void {
     windowWidth = window.innerWidth;
     wideScreenHeight = Number((windowWidth/16*9).toFixed(0));
-    squareScreenHeight = Number((windowWidth/4*5).toFixed(0));
+    squareScreenHeight = Number((windowWidth/4*3).toFixed(0));
     
+    //Initially set the heigh property to be disabled
+    displayScalaDisabled = true;
+
     // Selecting either Mobile Device or Desktop 
     if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
       console.log("Mobile device");
@@ -54,10 +57,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
     
     const containerId: string = "PowerBIContainer_" + this.instanceId;
-    this.domElement.innerHTML = `
-      <div class="${styles.athenapowerbi}">
-        <div id="${containerId}">test</div>
-      </div>`;
+    this.domElement.innerHTML = `<div id="${containerId}" class="${styles.athenapowerbi}"></div>`;
     const iFrameContainer = document.getElementById(containerId);
 
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Retrieving PowerBI Report');
@@ -173,13 +173,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     label: "Select a display ratio",
                     options: [
                       { key: '1', text: '16:9'},
-                      { key: '2', text: '4:5' },
+                      { key: '2', text: '4:3' },
                       { key: '3', text: 'Custom' }
                     ],
                     selectedKey: '1',                  
                   }),
                 PropertyPaneSlider("reportHeight", {
-                  label: "Report Height",
+                  label: "Report Height (If 'Custom' us selected)",
                   min: 1,
                   max: 1080,
                   disabled: displayScalaDisabled
