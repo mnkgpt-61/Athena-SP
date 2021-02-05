@@ -1,5 +1,5 @@
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider,PropertyPaneDropdown, IPropertyPaneDropdownOption, } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
 import styles from './AthenaPowerbiWebPart.module.scss';
 import * as strings from 'AthenaPowerbiWebPartStrings';
@@ -11,37 +11,55 @@ import * as pbi from "powerbi-client";
 
 import { PowerBiReport } from './../../models/PowerBiModels';
 import { PowerBiService } from './../../services/PowerBiService';
+import { render } from 'react-dom';
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
   description: string;
   workspaceId: string;
   reportId: string;
   reportHeight: boolean;
+  reportWidth: boolean;
   showPageTabs: boolean;
-  showFiltering: boolean
+  showFiltering: boolean;
+  aspectRatio: string;
+  phoneHeight: boolean;
 }
 
 var config: any;
+var windowWidth: number;
+var wideScreenHeight : number;
+var squareScreenHeight : number;
+var displayScalaDisabled: boolean;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
 
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
 
   public render(): void {
+    windowWidth = window.innerWidth;
+    wideScreenHeight = Number((windowWidth/16*9).toFixed(0));
+    squareScreenHeight = Number((windowWidth/4*5).toFixed(0));
 
+    window.addEventListener("resize", function(){console.log('resize!');
+      windowWidth= window.innerWidth;
+
+      wideScreenHeight = Number((windowWidth/16*9).toFixed(0));
+    }, true);
+    
     if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
       console.log("Mobile device");
     }
     else{
        console.log("Not mobile device");
     }
-
+   
     if (!this.renderedOnce) {
       this.domElement.style.margin = "0px";
       this.domElement.style.padding = "0px";
     }
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, 'Retrieving PowerBI Report');
     const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+    
     this.context.aadTokenProviderFactory
       .getTokenProvider()
       .then((tokenProvider: any): Promise<string> => {
@@ -49,7 +67,30 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
       }).then((accessToken: string): void => {
         PowerBiService.GetReport(this.context.serviceScope, this.properties.workspaceId, this.properties.reportId).then((report: PowerBiReport) => {
           this.context.statusRenderer.clearLoadingIndicator(this.domElement);
-          this.domElement.style.height = this.properties.reportHeight + "px";
+          this.domElement.style.height = wideScreenHeight + "px";
+          
+          if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
+            this.domElement.style.height = this.properties.phoneHeight + "px";
+          }
+          else {
+            switch(this.properties.aspectRatio) {
+              case "1":
+                displayScalaDisabled = true;
+                this.context.propertyPane.refresh();
+                this.domElement.style.height = wideScreenHeight + "px";
+                break;
+              case "2":
+                  displayScalaDisabled = true;
+                  this.context.propertyPane.refresh();
+                  this.domElement.style.height = squareScreenHeight + "px";
+                  break;
+              case "3":
+                displayScalaDisabled = false;
+                this.context.propertyPane.refresh();
+                this.domElement.style.height = this.properties.reportHeight + "px";
+                break;
+            } 
+          }
 
           if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
             config = {
@@ -124,10 +165,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                   onText: 'Yes',
                   offText: 'No'
                 }),
+                PropertyPaneDropdown(
+                  "aspectRatio", {
+                    label: "Select a display ratio",
+                    options: [
+                      { key: '1', text: '16:9'},
+                      { key: '2', text: '4:5' },
+                      { key: '3', text: 'Custom' }
+                    ],
+                    selectedKey: '1',                  
+                  }),
                 PropertyPaneSlider("reportHeight", {
                   label: "Report Height",
                   min: 100,
-                  max: 1000
+                  max: 1080,
+                  disabled: displayScalaDisabled
                 })
               ]
             }
