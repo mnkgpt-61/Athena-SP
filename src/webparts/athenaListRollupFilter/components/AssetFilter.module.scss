@@ -1,0 +1,195 @@
+@import "~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss";
+
+@media screen and (max-width: 900px) {
+  .yourSelectionFilter {
+    width: 80% !important;
+  }
+}
+@media screen and (max-width: 654px) {
+  .yourSelectionFilter {
+    width: 100% !important;
+    margin-top: 10px !important;
+    clear: both;
+  }
+}
+
+.filterResultsPanel {
+  :global {
+    .ms-Panel-header {
+      margin: 0;
+      position: absolute;
+      top: 10px;
+      padding-left: 5%;
+      @media screen and (min-width: 642px) and (max-width: 1365px) {
+        padding-left: 2%;
+      }
+      @media screen and (min-width: 640px) and (max-width: 641px) {
+        padding-left: 9%;
+      }
+      @media screen and (max-width: 639px) {
+        padding-left: 4%;
+      }
+      .ms-Panel-headerText {
+        font-weight: 400;
+        font-size: 20px;
+        line-height: 1;
+      }
+    }
+    .ms-Panel-navigation {
+      .ms-Panel-closeButton {
+        @media screen and (min-width: 1025px) {
+          margin-right: 8%;
+        }
+        @media screen and (max-width: 1024px) {
+          margin-right: 1%;
+        }
+      }
+    }
+  }
+}
+.yourSelectionContainer {
+  /* padding: 0.1%; */
+  /* margin-bottom: 20px; */
+  .enabledArrow {
+    i {
+      color: black;
+    }
+  }
+  .disabledArrow {
+    i {
+      color: lightgray;
+    }
+  }  
+  .yourSelectionContainerDiv {
+    min-height: 30px;
+    .yourSelectionHeader {
+      font-size: 20px;
+      display: inline;
+    }
+    .filtersButton {
+      text-transform: uppercase;
+      border: 2px solid;
+      border-color: "[theme: themePrimary]";
+      border-radius: 4px;
+      color: "[theme: themePrimary]";
+      padding: 5px 15px;
+      font-weight: 600;
+      background-color: transparent;
+      height: 30px;
+      float: right;
+    }
+    .yourSelectionFilter {
+      width: 85%;
+      .yourSelection {
+        background-color: white;
+        .yourSelectedItemBoxOuter {
+          display: inline-block;
+          position: relative;
+          margin-right: 7px;
+          border-radius: 3px;
+          background-color: $ms-color-neutralLight;
+          .yourSelectedItemBox {
+            float: left;
+            width: 100%;
+            padding: 2px 26px 2px 0;
+            .yourSelectedItem {
+              text-align: center;
+              display: inline-block;
+              font-size: 13px;
+              margin: 1px;
+              padding: 2px 0px 2px 6px;
+            }
+            .closeButton {
+              font-size: 10px;
+              position: absolute;
+              top: 5px;
+              right: 7px;
+              color: black;
+              background-color: $ms-color-neutralTertiaryAlt;
+              padding: 2px 3px;
+              i {
+                cursor: pointer;
+              }
+            }
+          }
+        }
+        .seeAll {
+          text-transform: uppercase;
+          clear: both;
+          font-weight: 600;
+          color: "[theme: themePrimary]";
+          text-align: center;
+          cursor: pointer;
+        }
+      }
+      .yourSelectionLeftArrow {
+        width: 5%;
+        float: left;
+        text-align: left;
+        padding-top: 8px;
+        i {
+          cursor: pointer;
+        }
+      }
+      .yourSelectionRightArrow {
+        width: 5%;
+        float: right;
+        text-align: right;
+        padding-top: 7px;
+        i {
+          cursor: pointer;
+        }
+      }
+    }
+  }
+}
+
+.modalMainTable {
+  display: table;
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;  
+}
+
+.tableHeader{
+  display: table-header-group;
+  color: #666;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 50px;
+}
+
+.tablebody{
+  display: table-row-group;
+}
+
+.tableRow{
+  display: table-row;
+  line-height: 50px;
+}
+
+.tableBodyCell{
+  display: table-cell;
+  padding: 0 10px;
+  vertical-align: middle;
+}
+
+.modalPanelAction{
+  margin-top: 15px;
+  text-align: right;  
+}
+.errorMessage
+{
+  p {
+    font-size: 17px;
+    font-weight: 300;
+  }
+  ul {
+    padding-left: 15px;
+  }
+  li {
+    color: #a80000;
+  } ::marker {
+    color: #a80000;
+  }
+}
