@@ -74,12 +74,18 @@ export class ListService implements IListService {
   public getListColumnNames(listId: string, filterQuery: string = ""): Promise<IColumnModel> {
     try {
       this.columnObject.columnInternalNames = [];
+      let filter = "";
+      if (filterQuery && filterQuery.length > 0) {
+        filter = "&$filter=" + filterQuery;
+      }
 
-      return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + `/_api/web/lists(guid'` + escape(listId) + `')/fields?$select=Title,InternalName&$filter=${filterQuery}`, SPHttpClient.configurations.v1)
+      return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + `/_api/web/lists(guid'` + escape(listId) + `')/fields?$select=Title,EntityPropertyName,TypeAsString,LookupField&$filter=${filterQuery}`, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           return response.json().then((data) => {
             data.value = this._arrayHelper.sortByKey(data.value, 'Title');
-            data.value.forEach(column => { this.columnObject.columnInternalNames.push({ key: column.Title, value: column.InternalName }); });
+            data.value.forEach(column => {
+              this.columnObject.columnInternalNames.push({ key: column.Title, value: column.EntityPropertyName, istype: column.TypeAsString, lookupField: column.LookupField });
+            });
             return this.columnObject;
           });
         });
