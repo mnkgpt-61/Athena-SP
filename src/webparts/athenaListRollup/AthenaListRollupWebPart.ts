@@ -128,7 +128,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     }
 
     let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
-    // console.log("DATA URL: " + url);
     return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         if (response.status !== 200) {
@@ -259,7 +258,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.properties.filterByCollectionData = undefined;
         this._columnOptions = [];
 
-        console.log("LIST: [" + this.properties.listName + "] [" + this.properties.listId + "]");
         let dataService = new ListService.ListService(this.context, this.context.serviceScope);
         dataService.getListColumnNames(this.properties.listId, "Hidden eq false and ReadOnlyField eq false")
           .then((columns) => {
