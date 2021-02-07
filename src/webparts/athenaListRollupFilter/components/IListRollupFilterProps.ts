@@ -1,9 +1,9 @@
-export interface IAthenaListRollupFilterProps {
+export interface IListRollupFilterProps {
   // event: DynamicProperty<any>;
   // description: string;
   // eventUserFilterChange: DynamicProperty<any>;
   // searchText: DynamicProperty<any>;
-  generalCollectionData: any[];
-  generalFilterValuesCollection: any;
+  filterLists: any[];
+  filterListsOptions: any;
   onEventSelected: (event: any) => void;
 }

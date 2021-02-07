@@ -19,6 +19,8 @@ declare interface IAthenaListRollupFilterWebPartStrings {
   FilterOptionPanelOptionColumnLabel: string;
   FilterOptionPanelOptionFilterColumnLabel: string;
   FilterQueryRequiredMessage: string;
+
+  DropDownSelectLabel: string;
   TextYes: string;
   TextNo: string;
 }

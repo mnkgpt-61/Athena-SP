@@ -1,44 +1,37 @@
 @import "~office-ui-fabric-react/dist/sass/References.scss";
 
-.athenaListRollupFilter {
+.ListRollupFilter {
   .container {
-    max-width: 700px;
+    // max-width: 700px;
     margin: 0px auto;
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2), 0 25px 50px 0 rgba(0, 0, 0, 0.1);
+    // border: 0px 0px 0px 0px;
+    // padding: 0px 0px 0px 0px;
+    // box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2), 0 25px 50px 0 rgba(0, 0, 0, 0.1);
   }
 
   .row {
     @include ms-Grid-row;
-    @include ms-fontColor-white;
-    background-color: $ms-color-themeDark;
+    // @include ms-fontColor-themeDark;
+    background-color: $ms-color-white;
+    // margin: 0px auto;
+    // border: 0px 0px 0px 0px;
     padding: 20px;
   }
 
   .column {
     @include ms-Grid-col;
-    @include ms-lg10;
-    @include ms-xl8;
-    @include ms-xlPush2;
+    @include ms-sm5;
+    @include ms-lg4;
+    @include ms-xl2;
+    @include ms-xlPush1;
     @include ms-lgPush1;
+    // margin: 0px auto;
+    // border: 0px 0px 0px 0px;
+    // padding: 0px 0px 0px 0px;
   }
 
-  .title {
-    @include ms-font-xl;
-    @include ms-fontColor-white;
-  }
-
-  .subTitle {
-    @include ms-font-l;
-    @include ms-fontColor-white;
-  }
-
-  .description {
-    @include ms-font-l;
-    @include ms-fontColor-white;
-  }
-
-  .dropDownStyles {
-    width: 150;
+  .dropdownStyles {
+    width: 100%;
   }
 
   .button {

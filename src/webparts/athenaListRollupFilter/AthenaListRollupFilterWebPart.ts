@@ -2,6 +2,7 @@
 import { Version } from '@microsoft/sp-core-library';
 import { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
+import { JsomLoader } from '../../framework/JsomLoader';
 
 //Imports For Dynamic Data 
 import { IDynamicDataPropertyDefinition, IDynamicDataCallables } from '@microsoft/sp-dynamic-data';
@@ -18,19 +19,18 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 import styles from './AthenaListRollupFilterWebPart.module.scss';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
-import ManageFilterValues from './components/ManageFilterValues';
 
-import AthenaListRollupFilter from './components/AthenaListRollupFilter';
-import { IAthenaListRollupFilterProps } from './components/IAthenaListRollupFilterProps';
-import { JsomLoader } from '../../framework/JsomLoader';
+import ManageFilterOptions from './components/ManageFilterOptions';
+import ListRollupFilter from './components/ListRollupFilter';
+import { IListRollupFilterProps } from './components/IListRollupFilterProps';
 
 //
 export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
   eventUserFilterChange: DynamicProperty<any>;
   // searchText: DynamicProperty<any>;
-  generalCollectionData: any[];
-  generalFilterValuesCollection: any;
+  filterLists: any[];
+  filterListsOptions: any;
   selectedFilters: any;
 }
 
@@ -38,11 +38,11 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   private _selectedEvent: any;
 
   public render(): void {
-    const element: React.ReactElement<IAthenaListRollupFilterProps> = React.createElement(
-      AthenaListRollupFilter,
+    const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
+      ListRollupFilter,
       {
-        generalCollectionData: this.properties.generalCollectionData,
-        generalFilterValuesCollection: this.properties.generalFilterValuesCollection,
+        filterLists: this.properties.filterLists,
+        filterListsOptions: this.properties.filterListsOptions,
         onEventSelected: this._eventSelected
       }
     );
@@ -110,13 +110,13 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
             {
               groupName: strings.FilterGroupName,
               groupFields: [
-                PropertyFieldCollectionData("generalCollectionData", {
-                  key: "generalCollectionData",
+                PropertyFieldCollectionData("filterLists", {
+                  key: "filterLists",
                   label: "",
                   panelHeader: strings.PanelHeaderLabel,
                   panelDescription: strings.PanelDescriptionLabel,
                   manageBtnLabel: strings.FilterButton,
-                  value: this.properties.generalCollectionData,
+                  value: this.properties.filterLists,
                   fields: [
                     {
                       id: "FilterCatagory",
@@ -138,14 +138,14 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
                       type: CustomCollectionFieldType.custom,
                       onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
                         return (
-                          React.createElement(ManageFilterValues, {
+                          React.createElement(ManageFilterOptions, {
                             item,
                             field,
-                            generalFilterValuesCollection: this.properties.generalFilterValuesCollection,
+                            filterListsOptions: this.properties.filterListsOptions,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
-                              if (event.currentTarget.value != "" && event.currentTarget.value != null && this.properties.generalCollectionData) {
+                              if (event.currentTarget.value != "" && event.currentTarget.value != null && this.properties.filterLists) {
                                 let currentTarget = event.currentTarget;
                                 if (currentTarget == null) {
                                   onError(field.id, strings.FilterRequiredMessage);
@@ -171,8 +171,8 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   }
 
   //callback function from ManageFilterValues.tsx file
-  private callBackfromFilterModal = (generalFilterValuesCollection: any) => {
-    this.properties.generalFilterValuesCollection = generalFilterValuesCollection;
+  private callBackfromFilterModal = (filterListsOptions: any) => {
+    this.properties.filterListsOptions = filterListsOptions;
     this.render();
     this.context.propertyPane.refresh();
   }

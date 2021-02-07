@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField } from 'office-ui-fabric-react';
-import * as styles from './AssetFilter.module.scss';
+import * as styles from './ManageFilterOptions.module.scss';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
- 
+import { Guid } from '@microsoft/sp-core-library';
+
 const ThemeColorsFromWindow: any = (window as any).__themeState__.theme;
 const siteTheme: ITheme = createTheme({ palette: ThemeColorsFromWindow });
 const contentStyles = mergeStyleSets({
@@ -38,7 +39,7 @@ const contentStyles = mergeStyleSets({
 export interface IManagefilterOptionsProps {
     item: any;
     field: any;
-    generalfilterOptionsCollection: any;
+    filterListsOptions: any;
     callback: Function;
 }
 
@@ -54,9 +55,9 @@ export default class ManagefilterOptions extends React.Component<IManagefilterOp
         this.state = {
             isfilterOptionsModalOpen: false,
             isErrorCalloutVisible: false,
-            filterSectionCollection: (this.props.generalfilterOptionsCollection == undefined) ?
-                [{ filterCatagory: "", filterOption: "", filterQuery: "" }] : this.props.generalfilterOptionsCollection
+            filterSectionCollection: (this.props.filterListsOptions == undefined) ? [{ filterCatagory: "", filterOption: "", filterQuery: "", uniqueId: Guid.newGuid().toString() }] : this.props.filterListsOptions
         };
+
     }
 
     public componentDidMount = () => {
@@ -188,7 +189,7 @@ export default class ManagefilterOptions extends React.Component<IManagefilterOp
     //Method called to add filter row in modal
     private addClick = () => {
         this.setState(prevState => ({
-            filterSectionCollection: [...prevState.filterSectionCollection, { filterCatagory: "", filterOption: "", filterQuery: "" }]
+            filterSectionCollection: [...prevState.filterSectionCollection, { filterCatagory: "", filterOption: "", filterQuery: "", uniqueId: Guid.newGuid().toString() }]
         }));
     }
 

@@ -191,4 +191,4 @@ export class HandlebarsService implements IHandlebarsService {
 /**
  * Exported service key
  */
-export const handlebarsServiceKey: ServiceKey<IHandlebarsService> = ServiceKey.create<IHandlebarsService>('ATHENA:HandlebarsService', HandlebarsService);
+export const HandlebarsServiceKey: ServiceKey<IHandlebarsService> = ServiceKey.create<IHandlebarsService>('ATHENA:HandlebarsService', HandlebarsService);

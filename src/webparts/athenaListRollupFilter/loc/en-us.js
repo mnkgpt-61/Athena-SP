@@ -19,6 +19,7 @@ define([], function () {
     "FilterQueryRequiredMessage": "Filter Query is required",
     "FilterOptionPanelOptionColumnLabel": "Filter Label(s)",
     "FilterOptionPanelOptionFilterColumnLabel": "Filter(s)",
+    "DropDownSelectLabel": "Select..",
     "TextYes": "Yes",
     "TextNo": "No"
   }

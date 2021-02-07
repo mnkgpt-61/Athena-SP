@@ -1,5 +1,5 @@
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-import { IHandlebarsService, handlebarsServiceKey } from "../services/HandleBarsService";
+import { IHandlebarsService, HandlebarsServiceKey } from "../services/HandlebarsService";
 // import { IStorageEntityBaseService } from "../services/storageEntityBaseService";
 // import { AppInsights } from 'applicationinsights-js';
 import { BrowserUtilities } from './BrowserUtilities';
@@ -33,7 +33,7 @@ export abstract class AthenaBaseHandlebarWebPart<T extends IAthenaBaseHandlebarP
      */
     protected onInit(): Promise<void> {
         this.context.serviceScope.whenFinished(() => {
-            this.handlebarsService = this.context.serviceScope.consume(handlebarsServiceKey);
+            this.handlebarsService = this.context.serviceScope.consume(HandlebarsServiceKey);
             return super.onInit();
         });
         return super.onInit();
