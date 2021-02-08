@@ -33,6 +33,14 @@
           "manifest": "./src/webparts/athenaListRollup/AthenaListRollupWebPart.manifest.json"
         }
       ]
+    },
+    "athena-list-rollup-filter-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaListRollupFilter/AthenaListRollupFilterWebPart.js",
+          "manifest": "./src/webparts/athenaListRollupFilter/AthenaListRollupFilterWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -41,6 +49,7 @@
     "AthenaPowerbiWebPartStrings": "lib/webparts/athenaPowerbi/loc/{locale}.js",
     "AthenaAlertsWebPartStrings": "lib/webparts/athenaAlerts/loc/{locale}.js",
     "AthenaListRollupWebPartStrings": "lib/webparts/athenaListRollup/loc/{locale}.js",
-    "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js"
+    "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
+    "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js"
   }
 }
