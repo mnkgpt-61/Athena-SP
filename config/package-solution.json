@@ -23,6 +23,10 @@
       {
         "resource": "Power BI Service",
         "scope": "Dashboard.Read.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "User.ReadBasic.All"
       }
     ],
     "developer": {

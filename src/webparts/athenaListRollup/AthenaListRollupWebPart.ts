@@ -1,0 +1,489 @@
+//  Microsoft Imports
+import { Version } from '@microsoft/sp-core-library';
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
+import { escape } from '@microsoft/sp-lodash-subset';
+
+//  Project Imports
+import styles from './AthenaListRollupWebPart.module.scss';
+import * as strings from 'AthenaListRollupWebPartStrings';
+import * as ListService from '../../services/ListService';
+import { Utilities } from '../../framework/Utilities';
+import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
+
+// PNP Imports
+import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
+import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
+
+// Generic Imports
+import * as React from 'react';
+
+export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
+  listName: string;
+  listId: string;
+  columnNames: string[];
+  orderByToggle: boolean;
+  orderByColumn: string;
+  orderByDirection: string;
+  filterByToggle: boolean;
+  filterByCollectionData: any[];
+  itemCount: string;
+}
+
+export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<IAthenaListRollupWebPartProps> {
+  private _listOptions: IPropertyPaneDropdownOption[];
+  private _listOptionsDisabled: boolean = true;
+  private _columnOptions: IPropertyPaneDropdownOption[] = [];
+  private _columnOptionsDisabled: boolean = true;
+  private dataService: ListService.ListService;
+  private _templateOptions: IPropertyPaneDropdownOption[];
+  private _templateOptionsDisabled: boolean = true;
+  private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
+  private defaultTemplateKeyValue: string = "KEY_HEADERTEXT_TEMPLATE";
+  private _orderByDirectionOptions: IPropertyPaneDropdownOption[] = [{ key: "asc", text: strings.OrderAscLabel }, { key: "desc", text: strings.OrderDescLabel }];
+  public readonly query = { selectQuery: "", expandQuery: "", filterQuery: "", orderQuery: "" };
+  public readonly queryColNames = { Array: [] as string[] };
+  private _templateFolder: string = "SiteAssets/templates/ListTemplates";
+
+  public async render(): Promise<void> {
+    if (this.properties.listName && this.properties.listName.length > 0 && this.properties.templateName && this.properties.templateName.length > 0 && this.properties.templateName !== this.defaultTemplateKeyValue) {
+      this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
+      const data = this.getListData()
+        .then((listdata: any) => {
+          // console.log("DATA: " + JSON.stringify(listdata));
+          this.transformTemplate(listdata.value, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
+            .then((value: string) => {
+              this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+              this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
+            })
+            .catch((err) => {
+              console.error("ERROR Transforming handlebar template: " + err);
+              this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+              this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+            });
+        })
+        .catch((err) => {
+          console.error("ERROR loading list data: " + err);
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+        });
+    }
+    else {
+      this.transformString({ "name": "John Doe", "title": "Something" }, "<div>Name: {{name}} - Title: {{title}}</div>")
+        .then((value: string) => {
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
+        })
+        .catch((err) => {
+          console.error("ERROR Transforming handlebar template: " + err);
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
+        });
+    }
+  }
+
+  private getListData(): Promise<any> {
+    // Get column for orderby
+    this.query.orderQuery = (this.properties.orderByToggle && this.properties.orderByToggle.toString() === "true") ? "&$orderby=" + this.properties.orderByColumn + (this.properties.orderByDirection == "asc" ? "" : " desc") : "";
+
+    // Get columns to expand
+    this.query.expandQuery = '&$expand=';
+    let expandColumns: any[] = [];
+    this.properties.columnNames.forEach((columnName) => {
+      if (columnName.indexOf("/") > 0) {
+        expandColumns.push({ "n": columnName.split("/")[0] });
+      }
+    });
+    const expandColumnsDestinct = expandColumns.filter((column1, i, arr) => {
+      return arr.indexOf(arr.find(column2 => column2.n === column1.n)) === i;
+    });
+    expandColumnsDestinct.forEach((column) => {
+      this.query.expandQuery = this.query.expandQuery + column.n + ",";
+    });
+    this.query.expandQuery = this.query.expandQuery.slice(0, -1);
+    this.query.expandQuery = this.query.expandQuery !== "&$expand" ? this.query.expandQuery : "";
+
+    // Get columns to query
+    this.query.selectQuery = '?$select=';
+    this.properties.columnNames.forEach((columnName) => {
+      columnName = columnName == "Attachments" ? "AttachmentFiles" : columnName;
+      this.query.selectQuery += `${columnName},`;
+    });
+    this.query.selectQuery = this.query.selectQuery.slice(0, -1);
+
+    // Get filter statement
+    this.query.filterQuery = '';
+    if (this.properties.filterByToggle && this.properties.filterByToggle.toString() === "true") {
+      let lastOperator = null;
+      let operator = null;
+      if (this.properties.filterByCollectionData !== undefined && this.properties.filterByCollectionData.length > 0) {
+        this.query.filterQuery = '&$filter=';
+        for (let i = 0; i < this.properties.filterByCollectionData.length; i++) {
+          operator = (this.properties.filterByCollectionData[i].operator === undefined || this.properties.filterByCollectionData[i].operator === null) ? " or " : this.properties.filterByCollectionData[i].operator;
+          lastOperator = (lastOperator === undefined || lastOperator === null) ? "" : lastOperator;
+          this.query.filterQuery = this.query.filterQuery + lastOperator + this.properties.filterByCollectionData[i].columnNameProperty + this.properties.filterByCollectionData[i].condition + this.properties.filterByCollectionData[i].valueFilterCondition;
+          lastOperator = operator;
+        }
+      }
+    }
+
+    let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+    return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
+      .then((response: SPHttpClientResponse) => {
+        if (response.status !== 200) {
+          throw "Error loading list data [" + response.status + "]";
+        }
+        return response.json();
+      })
+      .catch((err) => {
+        throw "Error loading list data [" + err + "]";
+      });
+  }
+
+  // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
+  // @ts-ignore
+  protected get dataVersion(): Version {
+    return Version.parse('1.0');
+  }
+
+  //Triggered when the property pane is first opened
+  protected onPropertyPaneConfigurationStart(): void {
+    let siteurl: string = Utilities.getCurrentSiteCollectionUrl();
+    let siterelativeurl: string = Utilities.getCurrentSiteRelativeCollectionUrl();
+    this._listOptionsDisabled = true;
+    this._columnOptionsDisabled = true;
+    this._templateOptionsDisabled = true;
+    if (this.properties.itemCount === undefined) {
+      this.properties.itemCount = "5";
+    }
+    this.context.statusRenderer.displayLoadingIndicator(this.domElement, strings.LoadingMessage);
+    this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
+    this.dataService.getListNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "")
+      .then((lists: IPropertyPaneDropdownOption[]) => {
+        this._listOptions = lists;
+        this._listOptionsDisabled = false;
+        this._columnOptions = [];
+        this.context.propertyPane.refresh();
+
+        if (this.properties.listName) {
+          if (this.properties.listName !== this.defaultListKeyValue) {
+            this.dataService.getListColumnNames(this.properties.listId, "Hidden eq false and ReadOnlyField eq false")
+              .then((columns) => {
+                columns.columnInternalNames.push(
+                  { key: "Created", value: "Created", istype: "DateTime", lookupField: null },
+                  { key: "Created By", value: "Author", istype: "User", lookupField: null },
+                  { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
+                  { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
+                  { key: "ID", value: "ID", istype: "Counter", lookupField: null }
+                );
+                columns.columnInternalNames.map((column: any) => {
+                  if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
+                    this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
+                    this._columnOptions.push({ key: column.value + "/Name", text: column.key + " (Name)" });
+                  }
+                  else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
+                    this._columnOptions.push({ key: column.value + "/" + column.lookupField, text: column.key + " (" + column.lookupField + ")" });
+                  }
+                  else {
+                    this._columnOptions.push({ key: column.value, text: column.key });
+                  }
+                });
+                this._columnOptionsDisabled = false;
+                this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+                this.context.propertyPane.refresh();
+                this.render();
+              })
+              .catch((err) => {
+                console.error("ERROR loading list columns: " + JSON.stringify(err));
+                this.properties.columnNames = ["Title"];
+                this._columnOptionsDisabled = true;
+                this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+                this.context.propertyPane.refresh();
+                this.render();
+              });
+          }
+          else {
+            this.properties.columnNames = ["Title"];
+            this._columnOptionsDisabled = true;
+            this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+            this.context.propertyPane.refresh();
+            this.render();
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("ERROR loading listnames: " + JSON.stringify(err));
+        this.properties.columnNames = ["Title"];
+        this._columnOptionsDisabled = true;
+        this._listOptionsDisabled = true;
+        this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+        this.context.propertyPane.refresh();
+        this.render();
+      });
+
+    this.dataService.getFilesFromFolder(strings.ddlSelectTemplateDefaultLabel, this.defaultTemplateKeyValue, this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + "/" + this._templateFolder)
+      .then((templates: IPropertyPaneDropdownOption[]) => {
+        this._templateOptions = templates;
+        this._templateOptionsDisabled = false;
+        this.context.propertyPane.refresh();
+        this.render();
+      })
+      .catch((err) => {
+        console.error("ERROR loading templates: " + JSON.stringify(err));
+        this._templateOptionsDisabled = true;
+        this.context.propertyPane.refresh();
+        this.render();
+      });
+  }
+
+  //Triggered when a field is changed in the property pane
+  protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    console.log("PROPERTY CHANGE: " + propertyPath + " -> FROM: [" + oldValue + "] TO: [" + newValue + "]");
+    if (propertyPath === 'listId') {
+      super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+      this.properties.listName = "";
+      (this._listOptions).forEach(list => {
+        if (list.key == newValue) {
+          this.properties.listName = list.text;
+          return true;
+        }
+      });
+
+      if (newValue !== this.defaultListKeyValue) {
+        this.properties.columnNames = [];
+        this.properties.orderByToggle = false;
+        this.properties.orderByColumn = undefined;
+        this.properties.orderByDirection = "asc";
+        this.properties.filterByToggle = false;
+        this.properties.filterByCollectionData = undefined;
+        this._columnOptions = [];
+
+        let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+        dataService.getListColumnNames(this.properties.listId, "Hidden eq false and ReadOnlyField eq false")
+          .then((columns) => {
+            columns.columnInternalNames.push(
+              { key: "Created", value: "Created", istype: "DateTime", lookupField: null },
+              { key: "Created By", value: "Author", istype: "User", lookupField: null },
+              { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
+              { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
+              { key: "ID", value: "ID", istype: "Counter", lookupField: null }
+            );
+            columns.columnInternalNames.map((column: any) => {
+              if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
+                this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
+                this._columnOptions.push({ key: column.value + "/Name", text: column.key + " (Name)" });
+              }
+              else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
+                this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+              }
+              else {
+                this._columnOptions.push({ key: column.value, text: column.key });
+              }
+            });
+
+            this.properties.columnNames = ["Title"];
+            this._columnOptionsDisabled = false;
+            this.context.propertyPane.refresh();
+          })
+          .catch((err) => {
+            console.error("ERROR loading list columns: " + JSON.stringify(err));
+            this.properties.columnNames = ["Title"];
+            this._columnOptionsDisabled = true;
+            this.context.propertyPane.refresh();
+          });
+      }
+      else {
+        this._columnOptions = [];
+        this._columnOptionsDisabled = true;
+        this.properties.columnNames = ["Title"];
+        this.context.propertyPane.refresh();
+        this.render();
+      }
+    }
+    else if (propertyPath === 'orderByToggle') {
+      if (newValue === true) {
+        this.properties.orderByColumn = "ID";
+        this.properties.orderByDirection = "asc";
+      }
+      this.context.propertyPane.refresh();
+      this.render();
+    }
+    else if (propertyPath === 'filterByToggle') {
+      if (newValue === true) {
+        this.properties.filterByCollectionData = undefined;
+      }
+      this.context.propertyPane.refresh();
+      this.render();
+    }
+    else {
+      super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+    }
+  }
+
+  protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
+    return {
+      pages: [
+        {
+          header: {
+            description: strings.PropertyPaneDescription
+          },
+          groups: [
+            {
+              groupName: strings.listGroupName,
+              groupFields: [
+                PropertyPaneDropdown('listId', {
+                  label: strings.listNameFieldLabel,
+                  options: this._listOptions,
+                  disabled: this._listOptionsDisabled,
+                  selectedKey: (this.properties.listId && this.properties.listId.length > 0 ? this.properties.listId : this.defaultListKeyValue)
+                }),
+                PropertyPaneSlider('itemCount', {
+                  min: 0,
+                  max: 100,
+                  step: 5,
+                  label: strings.itemCountLabel
+                }),
+                PropertyFieldMultiSelect('columnNames', {
+                  key: 'columnNames',
+                  label: "Select Columns",
+                  options: this._columnOptions,
+                  selectedKeys: this.properties.columnNames,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyPaneToggle('orderByToggle', {
+                  label: strings.OrderByFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyPaneDropdown('orderByColumn', {
+                  label: strings.ddlSelectOrderByDefaultLabel,
+                  options: this._columnOptions,
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle === true)),
+                  selectedKey: this.properties.orderByColumn
+                }),
+                PropertyPaneDropdown('orderByDirection', {
+                  label: strings.ddlSelectOrderDirectionDefaultLabel,
+                  options: this._orderByDirectionOptions,
+                  disabled: this._columnOptionsDisabled || !((this.properties.orderByToggle !== undefined && this.properties.orderByToggle === true)),
+                  selectedKey: this.properties.orderByDirection !== undefined ? this.properties.orderByDirection : "asc"
+                }),
+                PropertyPaneToggle('filterByToggle', {
+                  label: strings.FilterByFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyFieldCollectionData("filterByCollectionData", {
+                  key: "filterByQuery",
+                  label: "",
+                  panelHeader: strings.FilterParameterButtonLabel,
+                  manageBtnLabel: strings.FilterParameterButtonLabel,
+                  value: this.properties.filterByCollectionData,
+                  disabled: this._columnOptionsDisabled || !((this.properties.filterByToggle !== undefined && this.properties.filterByToggle === true)),
+                  fields: [
+                    {
+                      id: "columnNameProperty",
+                      title: strings.FieldColumnNameLabel,
+                      type: CustomCollectionFieldType.custom,
+                      onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
+                        return (
+                          React.createElement("div", { className: styles.fieldCollectionDiv },
+                            React.createElement("input", {
+                              id: "custom", type: "text", className: styles.fieldCollectionInput, list: "optionList", name: "custom", key: itemId, value: value, onChange: (event: React.FormEvent<HTMLInputElement>) => {
+                                if (event.currentTarget.value === "error") {
+                                  onError(field.id, "Value shouldn't be equal to error");
+                                } else {
+                                  onError(field.id, "");
+                                }
+                                onUpdate(field.id, event.currentTarget.value);
+                              }
+                            }),
+                            React.createElement("datalist", { id: "optionList" },
+                              this._columnOptions.map((element) => {
+                                return React.createElement("option", { key: element.key, value: element.text });
+                              })
+                            )
+                          )
+                        );
+                      },
+                      required: true
+                    },
+                    {
+                      id: "condition",
+                      title: strings.FieldCondition,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: " eq ",
+                          text: strings.FieldConditionEQ
+                        },
+                        {
+                          key: " ne ",
+                          text: strings.FieldConditionNE
+                        },
+                        {
+                          key: " gt ",
+                          text: strings.FieldConditionGT
+                        },
+                        {
+                          key: " ge ",
+                          text: strings.FieldConditionGE
+                        },
+                        {
+                          key: " lt ",
+                          text: strings.FieldConditionLT
+                        },
+                        {
+                          key: " le ",
+                          text: strings.FieldConditionLE
+                        }
+                      ],
+                      required: true
+                    },
+                    {
+                      id: "valueFilterCondition",
+                      title: strings.FieldFilterValue,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "operator",
+                      title: strings.FieldOpeartor,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: "",
+                          text: ""
+                        },
+                        {
+                          key: " and ",
+                          text: "AND"
+                        },
+                        {
+                          key: " or ",
+                          text: "OR"
+                        },
+                        {
+                          key: " not ",
+                          text: "NOT"
+                        }
+                      ],
+                    },
+                  ]
+                })
+              ]
+            },
+            {
+              groupName: strings.templateGroupName,
+              groupFields: [
+                PropertyPaneDropdown('templateName', {
+                  label: strings.templateNameFieldLabel,
+                  options: this._templateOptions,
+                  disabled: this._templateOptionsDisabled,
+                  selectedKey: (this.properties.templateName && this.properties.templateName.length > 0 ? this.properties.templateName : this.defaultTemplateKeyValue)
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
+  }
+}

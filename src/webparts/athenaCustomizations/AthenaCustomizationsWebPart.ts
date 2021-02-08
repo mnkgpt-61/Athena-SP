@@ -6,14 +6,16 @@ import * as strings from 'AthenaCustomizationsWebPartStrings';
 import AthenaCustomizations from './components/AthenaCustomizations';
 import { IAthenaCustomizationsProps } from './components/IAthenaCustomizationsProps';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
+import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
+import HandlebarUtilities from '../../framework/HandlebarUtilities';
 
-export interface IAthenaCustomizationsWebPartProps extends IAthenaBaseProperties {
+export interface IAthenaCustomizationsWebPartProps extends IAthenaBaseHandlebarProperties {
   title: string;
   subTitle: string;
   description: string;
 }
 
-export default class AthenaCustomizationsWebPart extends AthenaBaseWebPart<IAthenaCustomizationsWebPartProps> {
+export default class AthenaCustomizationsWebPart extends AthenaBaseHandlebarWebPart<IAthenaCustomizationsWebPartProps> {
 
   public render(): void {
     const element: React.ReactElement<IAthenaCustomizationsProps> = React.createElement(
@@ -25,7 +27,12 @@ export default class AthenaCustomizationsWebPart extends AthenaBaseWebPart<IAthe
       }
     );
 
-    ReactDom.render(element, this.domElement);
+    // ReactDom.render(element, this.domElement);
+
+    this.domElement.innerHTML = '<img src="' + HandlebarUtilities.loaderImageHelper + '"></img>';
+    this.transformString({ "name": "John Doe", "title": "Something" }, "<div>Name: {{name}} - Title: {{title}}</div>").then((value: string) => {
+      this.domElement.innerHTML = value;
+    });
   }
 
   protected onDispose(): void {
@@ -57,6 +64,12 @@ export default class AthenaCustomizationsWebPart extends AthenaBaseWebPart<IAthe
                 }),
                 PropertyPaneTextField('description', {
                   label: strings.FieldNameDescription
+                }),
+                PropertyPaneTextField('templateFolder', {
+                  label: strings.templateFolder
+                }),
+                PropertyPaneTextField('templateName', {
+                  label: strings.templateName
                 })
               ]
             }

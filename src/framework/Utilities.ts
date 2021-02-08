@@ -130,4 +130,72 @@ export class Utilities {
         }
         return items;
     }
+
+    public static TrimRightString(sourceString: string, searchString: string): string {
+        let ares = sourceString;
+        if (searchString !== undefined && searchString.length > 0 && sourceString !== undefined && sourceString.length > searchString.length && sourceString.substring(sourceString.length - searchString.length) === searchString) {
+            ares = sourceString.substring(0, sourceString.length - searchString.length);
+        }
+        return ares;
+    }
+
+    /*
+     Returns the current site collection URL - e.g. "https://yourdomain.sharepoint.com/sites/somesite"
+     */
+    public static getCurrentSiteCollectionUrl(): string {
+        if (window && "location" in window && "protocol" in window.location && "pathname" in window.location && "host" in window.location) {
+            let siteURL = window.location.protocol + "//" + window.location.host;
+            const pathname = window.location.pathname;
+            const sitesmanagedPath = "/sites/";
+            const teamsmanagedPath = "/teams/";
+            if (pathname.indexOf(sitesmanagedPath) >= 0) {
+                if (pathname.indexOf("/", sitesmanagedPath.length) > 1) {
+                    siteURL += pathname.substring(0, pathname.indexOf("/", sitesmanagedPath.length));
+                } else {
+                    siteURL += pathname;
+                }
+            } else {
+                if (pathname.indexOf(teamsmanagedPath) >= 0) {
+                    if (pathname.indexOf("/", teamsmanagedPath.length) > 1) {
+                        siteURL += pathname.substring(0, pathname.indexOf("/", teamsmanagedPath.length));
+                    } else {
+                        siteURL += pathname;
+                    }
+                }
+            }
+            return siteURL;
+        }
+        return '';
+    }
+
+    /*
+ * Returns the Current Site relative Url
+ *      "/sites/somesite/Pages/Home.aspx"
+ * Note: 'https://contoso.sharepoint.com/' will return an empty string
+ */
+    public static getCurrentSiteRelativeCollectionUrl(): string {
+        if (window && "location" in window && "protocol" in window.location && "pathname" in window.location && "host" in window.location) {
+            let siteURL = "";
+            const pathname = window.location.pathname;
+            const sitesmanagedPath = "/sites/";
+            const teamsmanagedPath = "/teams/";
+            if (pathname.indexOf(sitesmanagedPath) >= 0) {
+                if (pathname.indexOf("/", sitesmanagedPath.length) > 1) {
+                    siteURL += pathname.substring(0, pathname.indexOf("/", sitesmanagedPath.length));
+                } else {
+                    siteURL += pathname;
+                }
+            } else {
+                if (pathname.indexOf(teamsmanagedPath) >= 0) {
+                    if (pathname.indexOf("/", teamsmanagedPath.length) > 1) {
+                        siteURL += pathname.substring(0, pathname.indexOf("/", teamsmanagedPath.length));
+                    } else {
+                        siteURL += pathname;
+                    }
+                }
+            }
+            return siteURL;
+        }
+        return '';
+    }
 }

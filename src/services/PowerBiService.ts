@@ -59,6 +59,12 @@ export class PowerBiService {
   }
 
   public static GetReport = (serviceScope: ServiceScope, workspaceId: string, reportId: string): Promise<PowerBiReport> => {
+    if(workspaceId=='') {
+      throw 'Error: WorspaceID not provided';
+    }
+    if(reportId=='') {
+      throw 'Error: ReportID not provided';
+    }
     let reportUrl = PowerBiService.workspacesUrl + workspaceId + "/reports/" + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
