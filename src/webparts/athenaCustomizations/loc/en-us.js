@@ -8,7 +8,9 @@ define([], function() {
     "FieldNameTitle": "Title",
     "FieldNameSubTitle": "Sub title",
     "FieldNameDescription": "Description",
+    "GroupNameButton": "Button",
 
-    "GroupNameButton": "Button"
+    "templateFolder": "Url to handlebar template folder",
+    "templateName": "name of handlebar (e.g. custom.hbs)"
   }
 });
