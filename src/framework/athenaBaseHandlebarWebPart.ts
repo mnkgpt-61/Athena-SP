@@ -1,5 +1,5 @@
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-import { IHandlebarsService, handlebarsServiceKey } from "../services/handleBarsService";
+import { IHandlebarsService, handlebarsServiceKey } from "../services/HandleBarsService";
 // import { IStorageEntityBaseService } from "../services/storageEntityBaseService";
 // import { AppInsights } from 'applicationinsights-js';
 import { BrowserUtilities } from './BrowserUtilities';
@@ -46,7 +46,7 @@ export abstract class AthenaBaseHandlebarWebPart<T extends IAthenaBaseHandlebarP
      */
     public transformTemplate(data: any, templateUrl?: string): Promise<string> {
         if (templateUrl === undefined) {
-            return this.handlebarsService.transformTemplate(Utilities.TrimRightString(this.properties.templateFolder.trim(), "/") + this.properties.templateName.trim(), data);
+            return this.handlebarsService.transformTemplate(Utilities.TrimRightString(this.properties.templateFolder, "/") + this.properties.templateName, data);
         }
         else
         {
