@@ -4,12 +4,18 @@ import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
 
+// Dynamic WebPart Connections
+import { DynamicProperty } from '@microsoft/sp-component-base';
+import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
+import { DynamicDataSharedDepth, PropertyPaneDynamicFieldSet, PropertyPaneDynamicField } from '@microsoft/sp-property-pane';
+
 //  Project Imports
 import styles from './AthenaListRollupWebPart.module.scss';
 import * as strings from 'AthenaListRollupWebPartStrings';
 import * as ListService from '../../services/ListService';
 import { Utilities } from '../../framework/Utilities';
 import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
+import { IFilterReturn } from '../../models/IFilterReturn';
 
 // PNP Imports
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
@@ -28,6 +34,7 @@ export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarPrope
   filterByToggle: boolean;
   filterByCollectionData: any[];
   itemCount: string;
+  userFilter: DynamicProperty<string>;
 }
 
 export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<IAthenaListRollupWebPartProps> {
@@ -44,6 +51,18 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   public readonly query = { selectQuery: "", expandQuery: "", filterQuery: "", orderQuery: "" };
   public readonly queryColNames = { Array: [] as string[] };
   private _templateFolder: string = "SiteAssets/templates/ListTemplates";
+
+  // private _onConfigure = (): void => {
+  //   this.context.propertyPane.open();
+  // }
+
+  protected get propertiesMetadata(): IWebPartPropertiesMetadata {
+    return {
+      'userFilter': {
+        dynamicPropertyType: 'object'
+      }
+    };
+  }
 
   public async render(): Promise<void> {
     if (this.properties.listName && this.properties.listName.length > 0 && this.properties.templateName && this.properties.templateName.length > 0 && this.properties.templateName !== this.defaultTemplateKeyValue) {
@@ -111,23 +130,62 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     });
     this.query.selectQuery = this.query.selectQuery.slice(0, -1);
 
+    // this.properties.userFilter.tryGetSource();
+
     // Get filter statement
-    this.query.filterQuery = '';
+    this.query.filterQuery = "";
+    let wpFilter: string = "";
     if (this.properties.filterByToggle && this.properties.filterByToggle.toString() === "true") {
+
       let lastOperator = null;
       let operator = null;
       if (this.properties.filterByCollectionData !== undefined && this.properties.filterByCollectionData.length > 0) {
-        this.query.filterQuery = '&$filter=';
         for (let i = 0; i < this.properties.filterByCollectionData.length; i++) {
           operator = (this.properties.filterByCollectionData[i].operator === undefined || this.properties.filterByCollectionData[i].operator === null) ? " or " : this.properties.filterByCollectionData[i].operator;
           lastOperator = (lastOperator === undefined || lastOperator === null) ? "" : lastOperator;
-          this.query.filterQuery = this.query.filterQuery + lastOperator + this.properties.filterByCollectionData[i].columnNameProperty + this.properties.filterByCollectionData[i].condition + this.properties.filterByCollectionData[i].valueFilterCondition;
+          wpFilter = wpFilter + lastOperator + this.properties.filterByCollectionData[i].columnNameProperty + this.properties.filterByCollectionData[i].condition + this.properties.filterByCollectionData[i].valueFilterCondition;
           lastOperator = operator;
         }
       }
     }
 
+    let userFilter: string = "";
+    let userFilterString: string = this.properties.userFilter.tryGetValue();
+    console.log("USER FILTER: " + userFilterString);
+    if (userFilterString !== undefined && userFilterString != null && userFilterString.length > 0) {
+      let userFilterArray: IFilterReturn = JSON.parse(userFilterString);
+      if (userFilterArray != undefined && userFilterArray != null && (userFilterArray.DropDownMulti.length > 0 || userFilterArray.DropDownSingle.length > 0)) {
+        userFilterArray.DropDownSingle.map((filter) => {
+          userFilter = userFilter.length > 0 ? userFilter + " and " + filter : filter;
+        });
+
+        userFilterArray.DropDownMulti.map((filter) => {
+          let mfilter: string = "";
+          filter.options.map((multioption) => {
+            mfilter = mfilter.length > 0 ? mfilter + " or " + multioption : multioption;
+          });
+          if (mfilter.length > 0 && userFilter.length > 0) {
+            userFilter =  userFilter + " and (" + mfilter + ")";
+          }
+          else if (mfilter.length > 0 && userFilter.length === 0) {
+            userFilter = "(" + mfilter + ")";
+          }
+        });
+      }
+    }
+
+    if (userFilter.length > 0 && wpFilter.length > 0) {
+      this.query.filterQuery = "&$filter=(" + userFilter + ") and (" + wpFilter + ")";
+    }
+    else if (userFilter.length > 0) {
+      this.query.filterQuery = "&$filter=" + userFilter;
+    }
+    else if (wpFilter.length > 0) {
+      this.query.filterQuery = "&$filter=" + wpFilter;
+    }
+
     let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+    console.log("ROLLUP URL: " + url);
     return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         if (response.status !== 200) {
@@ -340,7 +398,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 PropertyPaneSlider('itemCount', {
                   min: 0,
                   max: 100,
-                  step: 5,
+                  step: 1,
                   label: strings.itemCountLabel
                 }),
                 PropertyFieldMultiSelect('columnNames', {
@@ -480,7 +538,20 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   selectedKey: (this.properties.templateName && this.properties.templateName.length > 0 ? this.properties.templateName : this.defaultTemplateKeyValue)
                 })
               ]
-            }
+            },
+            {
+              groupName: strings.templateGroupName,
+              groupFields: [
+                PropertyPaneDynamicFieldSet({
+                  label: strings.UserFilterWebPartLabel,
+                  fields: [
+                    PropertyPaneDynamicField('userFilter', {
+                      label: strings.UserFilterWebPartText
+                    })
+                  ]
+                })
+              ]
+            },
           ]
         }
       ]

@@ -21,6 +21,8 @@ define([], function () {
     "FilterOptionPanelOptionFilterColumnLabel": "Filter(s)",
     "DropDownSelectLabel": "Select..",
     "TextYes": "Yes",
-    "TextNo": "No"
+    "TextNo": "No",
+    "UserFilterWebPartLabel": "Select Filter WebPart",
+    "UserFilterWebPartText": "Filter WebPart"
   }
 });

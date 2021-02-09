@@ -4,6 +4,7 @@ import { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
 import { JsomLoader } from '../../framework/JsomLoader';
 
+// https://docs.microsoft.com/en-us/sharepoint/dev/spfx/dynamic-data
 //Imports For Dynamic Data 
 import { IDynamicDataPropertyDefinition, IDynamicDataCallables } from '@microsoft/sp-dynamic-data';
 import { DynamicProperty } from '@microsoft/sp-component-base';
@@ -23,21 +24,59 @@ import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athena
 import ManageFilterOptions from './components/ManageFilterOptions';
 import ListRollupFilter from './components/ListRollupFilter';
 import { IListRollupFilterProps } from './components/IListRollupFilterProps';
+import { IFilterSelected } from '../../models/IFilterSelected';
 
 //
 export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
-  eventUserFilterChange: DynamicProperty<any>;
-  // searchText: DynamicProperty<any>;
+  eventFilterChange: DynamicProperty<any>;
   filterLists: any[];
   filterListsOptions: any;
   selectedFilters: any;
 }
 
 export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAthenaListRollupFilterWebPartProps> implements IDynamicDataCallables {
-  private _selectedEvent: any;
+  private _selectedEvent: string[];
+
+  // Event handler for selecting an event in the list
+  private _eventSelected = (eventFilterChange: string[]): void => {
+    this._selectedEvent = eventFilterChange;
+    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventFilterChange');
+  }
+
+  protected onInit(): Promise<void> {
+    // console.log("AthenaListRollupFilterWebPart: onInit()");
+    this.context.dynamicDataSourceManager.initializeSource(this);
+    return super.onInit();
+  }
+
+  // List of dynamic data properties returned by this dynamic data source
+  public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
+    // console.log("AthenaListRollupFilterWebPart: getPropertyDefinitions()");
+    return [
+      {
+        id: 'eventFilterChange',
+        title: 'Filter Changes'
+      }
+    ];
+  }
+
+  /**
+  * Return the current value of the specified dynamic data set
+  * @param propertyId ID of the dynamic data set to retrieve the value for
+  */
+  public getPropertyValue(propertyId: string): any {
+    // console.log("AthenaListRollupFilterWebPart: getPropertyValue() -> [" + propertyId + "]");
+    switch (propertyId) {
+      case 'eventFilterChange':
+        return JSON.stringify(this._selectedEvent);
+    }
+    console.error("WebPart Dynamic Data Property ID is not valid [" + propertyId + "]");
+    throw new Error("WebPart Dynamic Data Property ID is not valid [" + propertyId + "]");
+  }
 
   public render(): void {
+    // console.log("AthenaListRollupFilterWebPart: render()");
     const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
       ListRollupFilter,
       {
@@ -51,58 +90,20 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   }
 
   protected onDispose(): void {
+    // console.log("AthenaListRollupFilterWebPart: onDispose()");
     ReactDom.unmountComponentAtNode(this.domElement);
-  }
-
-  // Event handler for selecting an event in the list
-  private _eventSelected = (eventUserFilterChange: any): void => {
-    console.log("_eventSelected");
-    console.log("_eventSelected: [" + eventUserFilterChange + "]");
-    console.log("_eventSelected: [" + typeof eventUserFilterChange + "]");
-    console.log("_eventSelected: [" + eventUserFilterChange.type + "]");
-    console.log("_eventSelected: [" + Object.getOwnPropertyNames(eventUserFilterChange) + "]");
-    console.log("_eventSelected: [" + JSON.stringify(Object.getOwnPropertyNames(eventUserFilterChange)) + "]");
-
-    this._selectedEvent = eventUserFilterChange;
-    // Notify subscribers that the selected event has changed
-    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventUserFilterChange');
-  }
-  protected onInit(): Promise<void> {
-    // Register this web part as dynamic data source
-    this.context.dynamicDataSourceManager.initializeSource(this);
-    return super.onInit();
-  }
-
-  // List of dynamic data properties returned by this dynamic data source
-  public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
-    return [
-      {
-        id: 'eventUserFilterChange',
-        title: 'UserFilterChange'
-      }
-    ];
-  }
-
-  /**
-  * Return the current value of the specified dynamic data set
-  * @param propertyId ID of the dynamic data set to retrieve the value for
-  */
-  public getPropertyValue(propertyId: string): any {
-    switch (propertyId) {
-      case 'eventUserFilterChange':
-        return this._selectedEvent;
-    }
-    throw new Error('Unknown property id');
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
   // @ts-ignore
   protected get dataVersion(): Version {
+    // console.log("AthenaListRollupFilterWebPart: dataVersion()");
     return Version.parse('1.0');
   }
 
   ///
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
+    // console.log("AthenaListRollupFilterWebPart: getPropertyPaneConfiguration()");
     return {
       pages: [
         {
