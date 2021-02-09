@@ -27,12 +27,11 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     description: string;
     workspaceId: string;
     reportId: string;
-    reportHeight: boolean;
-    reportWidth: boolean;
+    customHeight: number;
     showPageTabs: boolean;
     showFiltering: boolean;
     aspectRatio: string;
-    phoneHeight: boolean;
+    phoneHeight: number;
 }
 
 var isMobile: boolean;
@@ -44,7 +43,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         "https://analysis.windows.net/powerbi/api";
 
     public render(): void {
-        this.initializePropertyDefaults();
+        this.initializePropertySettings();
 
         this.initializeIsMobile();
 
@@ -53,6 +52,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.clearWebPartPadding();
 
         if (!this.validateWebPartProperties()) {
+            this.createPlaceholderVisual();
             return;
         }
 
@@ -74,9 +74,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             });
     }
 
-    private initializePropertyDefaults(): void {
-        //Initially set the heigh property to be disabled
-        displayScalaDisabled = true;
+    private initializePropertySettings(): void {
+
+        if(this.properties.aspectRatio == "3") {
+            displayScalaDisabled = false;
+        }
+        else {
+            displayScalaDisabled = true;
+        }
     }
 
     private initializeIsMobile(): void {
@@ -102,6 +107,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
     }
 
+    private setWebPartHeight(height: number): void {
+        this.domElement.style.height = height + 'px';
+    }
+
     private validateWebPartProperties(): boolean {
         if (
             this.properties.workspaceId == "" ||
@@ -113,6 +122,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return false;
         }
         return true;
+    }
+
+    private createPlaceholderVisual(): void {
+        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a a Power BI report embedding here.</div></div>`;
     }
 
     private displayLoadingMessage(): void {
@@ -158,6 +171,37 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         );
     }
 
+    private calculateWebPartHeight(): number {
+
+        let domElementWidth: number = this.domElement.offsetWidth;
+        let wideScreenHeight: number = Number(
+            ((domElementWidth / 16) * 9).toFixed(0)
+        );
+        let oldStandardScreenHeight: number = Number(
+            ((domElementWidth / 4) * 3).toFixed(0)
+        );
+
+        let calculatedHeight: number = wideScreenHeight;
+
+        if (isMobile) {
+            calculatedHeight = this.properties.phoneHeight;
+        } else {
+            switch (this.properties.aspectRatio) {
+                case "1":
+                    calculatedHeight = wideScreenHeight;
+                    break;
+                case "2":
+                    calculatedHeight = oldStandardScreenHeight;
+                    break;
+                case "3":
+                    calculatedHeight = this.properties.customHeight;
+                    break;
+            }
+        }
+
+        return calculatedHeight;
+    }
+
     private embedReport(report: PowerBiReport): void {
         if (!report) {
             throw "Argument error: PowerBi Report not received";
@@ -167,39 +211,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.domElement.innerHTML = `<div id="${containerId}" class="${styles.athenapowerbi}"></div>`;
         const iFrameContainer = document.getElementById(containerId);
 
-        let windowWidth: number = window.innerWidth;
-        let wideScreenHeight: number = Number(
-            ((windowWidth / 16) * 9).toFixed(0)
-        );
-        let oldStandardScreenHeight: number = Number(
-            ((windowWidth / 4) * 3).toFixed(0)
-        );
-
-        this.domElement.style.height = wideScreenHeight + "px";
-
-        if (isMobile) {
-            this.domElement.style.height = this.properties.phoneHeight + "px";
-        } else {
-            switch (this.properties.aspectRatio) {
-                case "1":
-                    displayScalaDisabled = true;
-                    this.context.propertyPane.refresh();
-                    this.domElement.style.height = wideScreenHeight + "px";
-                    break;
-                case "2":
-                    displayScalaDisabled = true;
-                    this.context.propertyPane.refresh();
-                    this.domElement.style.height =
-                        oldStandardScreenHeight + "px";
-                    break;
-                case "3":
-                    displayScalaDisabled = false;
-                    this.context.propertyPane.refresh();
-                    this.domElement.style.height =
-                        this.properties.reportHeight + "px";
-                    break;
-            }
-        }
+        let calculatedHeight = this.calculateWebPartHeight();
+        this.setWebPartHeight(calculatedHeight);
 
         let configuration: any = this.createPowerBiConfiguration(report);
 
@@ -302,11 +315,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     ],
                                     selectedKey: "1",
                                 }),
-                                PropertyPaneSlider("reportHeight", {
-                                    label:
-                                        "Report Height (If 'Custom' us selected)",
-                                    min: 1,
-                                    max: 1080,
+                                PropertyPaneTextField("customHeight", {
+                                    label: strings.ReportCustomHeight,
                                     disabled: displayScalaDisabled,
                                 }),
                             ],

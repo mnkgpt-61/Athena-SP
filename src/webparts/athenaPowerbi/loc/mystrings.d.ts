@@ -4,6 +4,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   DescriptionFieldLabel: string;
   ReportIdFieldLabel: string;
   WorkspaceIdFieldLabel: string;
+  ReportCustomHeight: string;
 }
 
 declare module 'AthenaPowerbiWebPartStrings' {
