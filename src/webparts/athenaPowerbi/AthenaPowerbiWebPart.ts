@@ -53,6 +53,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.clearWebPartPadding();
 
         if (!this.validateWebPartProperties()) {
+            this.createPlaceholderVisual();
             return;
         }
 
@@ -113,6 +114,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return false;
         }
         return true;
+    }
+
+    private createPlaceholderVisual(): void {
+        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a a Power BI report embedding here.</div></div>`;
     }
 
     private displayLoadingMessage(): void {
