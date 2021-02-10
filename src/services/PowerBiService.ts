@@ -85,7 +85,7 @@ export class PowerBiService {
       });
   }
 
-  public static GetMySharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
+  public static GetSharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
     if(reportId=='') {
       throw 'Error: ReportID not provided';
     }
