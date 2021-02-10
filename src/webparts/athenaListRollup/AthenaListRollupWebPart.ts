@@ -16,6 +16,8 @@ import * as ListService from '../../services/ListService';
 import { Utilities } from '../../framework/Utilities';
 import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
 import { IFilterReturn } from '../../models/IFilterReturn';
+import ShowConfigure from '../../components/ShowConfigure';
+import { IShowConfigureProps } from '../../components/IShowConfigureProps';
 
 // PNP Imports
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
@@ -23,6 +25,7 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 
 // Generic Imports
 import * as React from 'react';
+import * as ReactDom from 'react-dom';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
@@ -52,24 +55,31 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   public readonly queryColNames = { Array: [] as string[] };
   private _templateFolder: string = "SiteAssets/templates/ListTemplates";
 
-  // private _onConfigure = (): void => {
-  //   this.context.propertyPane.open();
-  // }
+  private _onConfigure = (): void => {
+    this.context.propertyPane.open();
+  }
 
   protected get propertiesMetadata(): IWebPartPropertiesMetadata {
     return {
-      'userFilter': {
-        dynamicPropertyType: 'object'
-      }
+      "userFilter": { dynamicPropertyType: "object" }
     };
   }
 
   public async render(): Promise<void> {
-    if (this.properties.listName && this.properties.listName.length > 0 && this.properties.templateName && this.properties.templateName.length > 0 && this.properties.templateName !== this.defaultTemplateKeyValue) {
+    if (this.properties.listName === undefined || this.properties.listName.length === 0 || this.properties.templateName === undefined || this.properties.templateName.length === 0 || this.properties.templateName === this.defaultTemplateKeyValue) {
+      if (window.location.search.indexOf("Mode=Edit") >= 0) {
+        const element: React.ReactElement<IShowConfigureProps> = React.createElement(ShowConfigure, { onConfigure: this._onConfigure });
+        ReactDom.render(element, this.domElement);
+      }
+      else {
+        this.domElement.innerHTML = "";
+      }
+
+    }
+    else {
       this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
       const data = this.getListData()
         .then((listdata: any) => {
-          // console.log("DATA: " + JSON.stringify(listdata));
           this.transformTemplate(listdata.value, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
               this.context.statusRenderer.clearLoadingIndicator(this.domElement);
@@ -83,18 +93,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         })
         .catch((err) => {
           console.error("ERROR loading list data: " + err);
-          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
-          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
-        });
-    }
-    else {
-      this.transformString({ "name": "John Doe", "title": "Something" }, "<div>Name: {{name}} - Title: {{title}}</div>")
-        .then((value: string) => {
-          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
-          this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
-        })
-        .catch((err) => {
-          console.error("ERROR Transforming handlebar template: " + err);
           this.context.statusRenderer.clearLoadingIndicator(this.domElement);
           this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + strings.ErrorLoadingListData + '</div>';
         });
@@ -151,7 +149,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
     let userFilter: string = "";
     let userFilterString: string = this.properties.userFilter.tryGetValue();
-    console.log("USER FILTER: " + userFilterString);
     if (userFilterString !== undefined && userFilterString != null && userFilterString.length > 0) {
       let userFilterArray: IFilterReturn = JSON.parse(userFilterString);
       if (userFilterArray != undefined && userFilterArray != null && (userFilterArray.DropDownMulti.length > 0 || userFilterArray.DropDownSingle.length > 0)) {
@@ -165,7 +162,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
             mfilter = mfilter.length > 0 ? mfilter + " or " + multioption : multioption;
           });
           if (mfilter.length > 0 && userFilter.length > 0) {
-            userFilter =  userFilter + " and (" + mfilter + ")";
+            userFilter = userFilter + " and (" + mfilter + ")";
           }
           else if (mfilter.length > 0 && userFilter.length === 0) {
             userFilter = "(" + mfilter + ")";
@@ -232,8 +229,10 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   { key: "Created By", value: "Author", istype: "User", lookupField: null },
                   { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
                   { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
-                  { key: "ID", value: "ID", istype: "Counter", lookupField: null }
+                  { key: "ID", value: "ID", istype: "Counter", lookupField: null },
+                  { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
                 );
+
                 columns.columnInternalNames.map((column: any) => {
                   if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
                     this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
@@ -246,6 +245,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                     this._columnOptions.push({ key: column.value, text: column.key });
                   }
                 });
+                columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
+
                 this._columnOptionsDisabled = false;
                 this.context.statusRenderer.clearLoadingIndicator(this.domElement);
                 this.context.propertyPane.refresh();
@@ -296,7 +297,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
   //Triggered when a field is changed in the property pane
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
-    console.log("PROPERTY CHANGE: " + propertyPath + " -> FROM: [" + oldValue + "] TO: [" + newValue + "]");
     if (propertyPath === 'listId') {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
       this.properties.listName = "";
@@ -324,8 +324,9 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
               { key: "Created By", value: "Author", istype: "User", lookupField: null },
               { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
               { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
-              { key: "ID", value: "ID", istype: "Counter", lookupField: null }
-            );
+              { key: "ID", value: "ID", istype: "Counter", lookupField: null },
+              { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
+              );
             columns.columnInternalNames.map((column: any) => {
               if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
                 this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
@@ -338,6 +339,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 this._columnOptions.push({ key: column.value, text: column.key });
               }
             });
+            columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
 
             this.properties.columnNames = ["Title"];
             this._columnOptionsDisabled = false;

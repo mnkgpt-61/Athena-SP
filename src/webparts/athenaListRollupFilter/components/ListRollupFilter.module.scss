@@ -2,32 +2,30 @@
 
 .ListRollupFilter {
   .container {
-    // max-width: 700px;
     margin: 0px auto;
-    // border: 0px 0px 0px 0px;
-    // padding: 0px 0px 0px 0px;
-    // box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2), 0 25px 50px 0 rgba(0, 0, 0, 0.1);
   }
 
   .row {
     @include ms-Grid-row;
-    // @include ms-fontColor-themeDark;
     background-color: $ms-color-white;
-    // margin: 0px auto;
-    // border: 0px 0px 0px 0px;
     padding: 20px;
+    display: block;
   }
 
   .column {
     @include ms-Grid-col;
-    @include ms-sm5;
-    @include ms-lg4;
-    @include ms-xl2;
-    @include ms-xlPush1;
+    @include ms-sm8;
+    @include ms-md6;
+    @include ms-lg3;
+    @include ms-xl3;
+    @include ms-xxl3;
+    @include ms-xxxl3;
+    @include ms-smPush1;
+    @include ms-mdPush1;
     @include ms-lgPush1;
-    // margin: 0px auto;
-    // border: 0px 0px 0px 0px;
-    // padding: 0px 0px 0px 0px;
+    @include ms-xlPush1;
+    @include ms-xxlPush1;
+    @include ms-xxxlPush1;
   }
 
   .dropdownStyles {

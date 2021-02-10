@@ -2,7 +2,10 @@ import * as React from 'react';
 import styles from './ListRollupFilter.module.scss';
 import { IListRollupFilterProps } from './IListRollupFilterProps';
 import { Dropdown, IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
+import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
+
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
+
 import { IFilterSelected } from '../../../models/IFilterSelected';
 import { IFilterDropDownList } from '../../../models/IFilterDropDownList';
 import { IFilterReturn, IFilterReturnMulti } from '../../../models/IFilterReturn';
@@ -14,19 +17,13 @@ export interface IListRollupFilterState {
 }
 
 export default class ListRollupFilter extends React.Component<IListRollupFilterProps, IListRollupFilterState> {
-
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
-
-
   constructor(props, state) {
     super(props);
-    // console.log("ListRollupFilter: constructor()");
-
     this.state = { SelectedFilters: [], DropdownLists: [] };
   }
 
   public componentDidMount(): void {
-    // console.log("ListRollupFilter: componentDidMount()");
     let regex = new RegExp(/^[0-9a-zA-Z ]*$/);
     let dropdownLists: IFilterDropDownList[] = [];
     if (this.props.filterLists && this.props.filterLists.length > 0) {
@@ -50,24 +47,32 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
   }
 
   public render(): React.ReactElement<IListRollupFilterProps> {
-    // console.log("ListRollupFilter: render()");
     return (
       <div className={styles.ListRollupFilter}>
-        <div className={styles.container}>
-          <div className={styles.row}>
-            {this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
-              return (<div className={styles.column}>
-                { (element.multi === "No")
-                  ?
-                  <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
-                  :
-                  <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
-                }
-              </div>
-              );
-            })}
+        {(this.props.doConfigure && window.location.search.indexOf("Mode=Edit") >= 0) &&
+          <Placeholder
+            iconName='Edit'
+            iconText={strings.PlaceholderIconText}
+            description={strings.PlaceholderDescription}
+            buttonLabel={strings.PlaceholderButton}
+            onConfigure={this.props.onConfigure} />}
+        {!this.props.doConfigure &&
+          <div className={styles.container}>
+            <div className={styles.row}>
+              {this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
+                return (<div className={styles.column}>
+                  { (element.multi === "No")
+                    ?
+                    <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
+                    :
+                    <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
+                  }
+                </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        }
       </div>
     );
   }

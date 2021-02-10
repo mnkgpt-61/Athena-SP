@@ -23,6 +23,9 @@ define([], function () {
     "TextYes": "Yes",
     "TextNo": "No",
     "UserFilterWebPartLabel": "Select Filter WebPart",
-    "UserFilterWebPartText": "Filter WebPart"
+    "UserFilterWebPartText": "Filter WebPart",
+    "PlaceholderIconText": "Configure the web part",
+    "PlaceholderDescription": "Please configure the web part",
+    "PlaceholderButton": "Configure"
   }
 });

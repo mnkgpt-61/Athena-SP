@@ -34,7 +34,9 @@ declare interface IAthenaListRollupWebPartStrings {
 
   UserFilterWebPartLabel: string;
   UserFilterWebPartText: string;
-
+  PlaceholderIconText: string;
+  PlaceholderDescription: string;
+  PlaceholderButton: string;
 }
 
 declare module 'AthenaListRollupWebPartStrings' {

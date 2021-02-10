@@ -50,6 +50,7 @@
     "AthenaAlertsWebPartStrings": "lib/webparts/athenaAlerts/loc/{locale}.js",
     "AthenaListRollupWebPartStrings": "lib/webparts/athenaListRollup/loc/{locale}.js",
     "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
-    "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js"
+    "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js",
+    "ControlStrings": "node_modules/@pnp/spfx-controls-react/lib/loc/{locale}.js"
   }
 }

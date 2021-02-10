@@ -38,6 +38,10 @@ export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperti
 export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAthenaListRollupFilterWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
 
+  private _onConfigure = (): void => {
+    this.context.propertyPane.open();
+  }
+
   // Event handler for selecting an event in the list
   private _eventSelected = (eventFilterChange: string[]): void => {
     this._selectedEvent = eventFilterChange;
@@ -45,14 +49,12 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   }
 
   protected onInit(): Promise<void> {
-    // console.log("AthenaListRollupFilterWebPart: onInit()");
     this.context.dynamicDataSourceManager.initializeSource(this);
     return super.onInit();
   }
 
   // List of dynamic data properties returned by this dynamic data source
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
-    // console.log("AthenaListRollupFilterWebPart: getPropertyDefinitions()");
     return [
       {
         id: 'eventFilterChange',
@@ -66,7 +68,6 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   * @param propertyId ID of the dynamic data set to retrieve the value for
   */
   public getPropertyValue(propertyId: string): any {
-    // console.log("AthenaListRollupFilterWebPart: getPropertyValue() -> [" + propertyId + "]");
     switch (propertyId) {
       case 'eventFilterChange':
         return JSON.stringify(this._selectedEvent);
@@ -76,13 +77,15 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   }
 
   public render(): void {
-    // console.log("AthenaListRollupFilterWebPart: render()");
+    const doConfigure: boolean = this.properties.filterLists === undefined || this.properties.filterLists.length === 0;
     const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
       ListRollupFilter,
       {
         filterLists: this.properties.filterLists,
         filterListsOptions: this.properties.filterListsOptions,
-        onEventSelected: this._eventSelected
+        onEventSelected: this._eventSelected,
+        doConfigure: doConfigure,
+        onConfigure: this._onConfigure
       }
     );
 
@@ -90,20 +93,17 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   }
 
   protected onDispose(): void {
-    // console.log("AthenaListRollupFilterWebPart: onDispose()");
     ReactDom.unmountComponentAtNode(this.domElement);
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
   // @ts-ignore
   protected get dataVersion(): Version {
-    // console.log("AthenaListRollupFilterWebPart: dataVersion()");
     return Version.parse('1.0');
   }
 
   ///
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    // console.log("AthenaListRollupFilterWebPart: getPropertyPaneConfiguration()");
     return {
       pages: [
         {

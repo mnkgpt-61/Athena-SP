@@ -29,6 +29,9 @@ define([], function () {
     "FieldFilterValue": "Enter filter value",
     "FieldOpeartor": "Operator",
     "FilterByFieldLabel": "Filter Items",
-    "ErrorLoadingListData": "An error occurred while loading list data"
+    "ErrorLoadingListData": "An error occurred while loading list data",
+    "PlaceholderIconText": "Configure the web part",
+    "PlaceholderDescription": "Please configure the web part",
+    "PlaceholderButton": "Configure"
   }
 });
