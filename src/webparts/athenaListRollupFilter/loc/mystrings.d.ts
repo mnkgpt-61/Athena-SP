@@ -24,6 +24,11 @@ declare interface IAthenaListRollupFilterWebPartStrings {
   TextYes: string;
   TextNo: string;
 
+  DisplayLayoutLabel: string;
+  DisplayLayoutVerticalLabel: string;
+  DisplayLayoutHorizontalLabel: string;
+  DisplayLayoutGroupName: string;
+
   PlaceholderIconText: string;
   PlaceholderDescription: string;
   PlaceholderButton: string;

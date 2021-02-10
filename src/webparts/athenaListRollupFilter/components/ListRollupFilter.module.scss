@@ -8,24 +8,34 @@
   .row {
     @include ms-Grid-row;
     background-color: $ms-color-white;
-    padding: 20px;
+    padding: 2px;
+    margin: 0px;
+    border: 0px;
     display: block;
   }
 
-  .column {
+  .empty {
+    background-color: $ms-color-white;
+  }
+
+  .columnHorisontal {
     @include ms-Grid-col;
-    @include ms-sm8;
-    @include ms-md6;
-    @include ms-lg3;
-    @include ms-xl3;
-    @include ms-xxl3;
-    @include ms-xxxl3;
-    @include ms-smPush1;
-    @include ms-mdPush1;
-    @include ms-lgPush1;
-    @include ms-xlPush1;
-    @include ms-xxlPush1;
-    @include ms-xxxlPush1;
+    @include ms-sm11;
+    @include ms-md11;
+    @include ms-lg6;
+    @include ms-xl4;
+    @include ms-xxl4;
+    @include ms-xxxl4;
+  }
+
+  .columnVertical {
+    @include ms-Grid-col;
+    @include ms-sm11;
+    @include ms-md11;
+    @include ms-lg11;
+    @include ms-xl11;
+    @include ms-xxl11;
+    @include ms-xxxl11;
   }
 
   .dropdownStyles {

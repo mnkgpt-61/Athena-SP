@@ -26,6 +26,10 @@ define([], function () {
     "UserFilterWebPartText": "Filter WebPart",
     "PlaceholderIconText": "Configure the web part",
     "PlaceholderDescription": "Please configure the web part",
-    "PlaceholderButton": "Configure"
+    "PlaceholderButton": "Configure",
+    "DisplayLayoutLabel": "Select Layout",
+    "DisplayLayoutVerticalLabel": "Vertical",
+    "DisplayLayoutHorizontalLabel": "Horisontal",
+    "DisplayLayoutGroupName": "Layout Options"
   }
 });

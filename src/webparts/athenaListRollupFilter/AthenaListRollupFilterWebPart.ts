@@ -1,6 +1,7 @@
 // SPFx imports
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown } from '@microsoft/sp-property-pane';
+
 import { escape } from '@microsoft/sp-lodash-subset';
 import { JsomLoader } from '../../framework/JsomLoader';
 
@@ -33,6 +34,7 @@ export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperti
   filterLists: any[];
   filterListsOptions: any;
   selectedFilters: any;
+  displayLayout: string;
 }
 
 export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAthenaListRollupFilterWebPartProps> implements IDynamicDataCallables {
@@ -85,7 +87,8 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
         filterListsOptions: this.properties.filterListsOptions,
         onEventSelected: this._eventSelected,
         doConfigure: doConfigure,
-        onConfigure: this._onConfigure
+        onConfigure: this._onConfigure,
+        displayLayout: this.properties.displayLayout
       }
     );
 
@@ -164,11 +167,33 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
                   disabled: false
                 })
               ]
+            },
+            {
+              groupName: strings.FilterGroupName,
+              groupFields: [
+                PropertyPaneDropdown('displayLayout', {
+                  label: strings.DisplayLayoutLabel,
+                  options: [{ key: 'Horisontal', text: strings.DisplayLayoutHorizontalLabel }, { key: 'Vertical', text: strings.DisplayLayoutVerticalLabel }],
+                  selectedKey: "Horisontal"
+                })
+              ]
             }
           ]
         }
       ]
     };
+  }
+
+  //Triggered when the property pane is first opened
+  protected onPropertyPaneConfigurationStart(): void {
+  }
+
+  protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+    if (propertyPath === 'filterLists') {
+      this.render();
+      this.context.propertyPane.refresh();
+    }
   }
 
   //callback function from ManageFilterValues.tsx file

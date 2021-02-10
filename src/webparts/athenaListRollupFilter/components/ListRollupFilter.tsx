@@ -58,19 +58,37 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
             onConfigure={this.props.onConfigure} />}
         {!this.props.doConfigure &&
           <div className={styles.container}>
-            <div className={styles.row}>
-              {this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
-                return (<div className={styles.column}>
-                  { (element.multi === "No")
-                    ?
-                    <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
-                    :
-                    <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
-                  }
+            {(this.props.displayLayout === "Horisontal") &&
+              <div className={styles.row}>
+                {this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
+                  return (
+                    <div className={styles.columnHorisontal}>
+                      {(element.multi === "No")
+                        ?
+                        <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
+                        :
+                        <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
+                      }
+                    </div>
+                  );
+                })}
+              </div>
+            }
+            {(this.props.displayLayout === "Vertical") && this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
+              return (
+                <div className={styles.row}>
+                  <div className={styles.columnVertical}>
+                    {(element.multi === "No")
+                      ?
+                      <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
+                      :
+                      <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
+                    }
+                  </div>
                 </div>
-                );
-              })}
-            </div>
+              );
+            })
+            }
           </div>
         }
       </div>
