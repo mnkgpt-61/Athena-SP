@@ -456,8 +456,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                               }
                             }),
                             React.createElement("datalist", { id: "optionList" },
-                              this._columnOptions.map((element) => {
-                                return React.createElement("option", { key: element.key, value: element.text });
+                              this._columnOptions.sort((a, b) => (a.key > b.key) ? 1 : -1).map((element) => {
+                                return React.createElement("option", { key: element.key, value: element.key });
                               })
                             )
                           )
