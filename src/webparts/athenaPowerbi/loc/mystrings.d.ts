@@ -1,15 +1,16 @@
-declare interface IAthenaMostUsedReportsWebPartStrings {
+declare interface IAthenaPowerbiWebPartStrings {
   PropertyPaneDescription: string;
-  BasicGroupName: string;
+  ReportGroupName: string;
+  MyReportGroupName: string;
+  ReportPropGroupName: string;
+  ReportSizeGroupName: string;
   DescriptionFieldLabel: string;
-  GroupNameContent: string;
-  FieldNameTitle: string;
-  FieldNameSubTitle: string;
-  FieldNameDescription: string;
-  GroupNameButton: string;
+  ReportIdFieldLabel: string;
+  WorkspaceIdFieldLabel: string;
+  ReportCustomHeight: string;
 }
 
-declare module 'AthenaMostUsedReportsWebPartStrings' {
-  const strings: IAthenaMostUsedReportsWebPartStrings;
+declare module 'AthenaPowerbiWebPartStrings' {
+  const strings: IAthenaPowerbiWebPartStrings;
   export = strings;
 }
