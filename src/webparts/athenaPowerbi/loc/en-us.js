@@ -7,6 +7,7 @@ define([], function() {
     "ReportSizeGroupName": "Configure report size",
     "ReportIdFieldLabel": "Report Id",
     "WorkspaceIdFieldLabel": "Workspace Id",
-    "ReportCustomHeight": "Report Height (If 'Custom' us selected)"
+    "ReportFixedHeightLabel": "Fixed report height (If 'Fixed' is selected)",
+    "ReportFixedHeightMobileLabel": "Fixed report height on Mobile (If 'Fixed' is selected)",
   }
 });
