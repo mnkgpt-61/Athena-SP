@@ -1,17 +1,16 @@
 import { Version } from '@microsoft/sp-core-library';
-import {
-  IPropertyPaneConfiguration,
-  PropertyPaneSlider,
-  PropertyPaneTextField
-} from '@microsoft/sp-property-pane';
-import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
+import { IPropertyPaneConfiguration, PropertyPaneSlider, PropertyPaneTextField } from '@microsoft/sp-property-pane';
 import { escape } from '@microsoft/sp-lodash-subset';
-
 import styles from './AthenaAlertsWebPart.module.scss';
 import * as strings from 'AthenaAlertsWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
-import { baseElementEvents } from 'office-ui-fabric-react';
+import ShowConfigure from '../../components/ShowConfigure';
+import { IShowConfigureProps } from '../../components/IShowConfigureProps';
+
+// Generic Imports
+import * as React from 'react';
+import * as ReactDom from 'react-dom';
 
 export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
   redirectUrl: string;
@@ -22,8 +21,24 @@ export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
 }
 
 export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
+
+  private _onConfigure = (): void => {
+    this.context.propertyPane.open();
+  }
+
   public async render(): Promise<void> {
-    this.renderListAsync();
+    if (this.properties.listName === undefined || this.properties.listName.length === 0) {
+      if (window.location.search.indexOf("Mode=Edit") >= 0) {
+        const element: React.ReactElement<IShowConfigureProps> = React.createElement(ShowConfigure, { onConfigure: this._onConfigure });
+        ReactDom.render(element, this.domElement);
+      }
+      else {
+        this.domElement.innerHTML = "";
+      }
+    }
+    else {
+      this.renderListAsync();
+    }
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
@@ -33,10 +48,7 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
   }
 
   private renderListAsync(): void {
-    this.getListData()
-      .then((response) => {
-        this.renderList(response.value);
-      });
+    this.getListData().then((response) => { this.renderList(response.value); });
   }
 
   private async getListData(): Promise<any> {
@@ -48,7 +60,6 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
 
   private async renderList(items: any): Promise<void> {
     if (items && items.length > 0) {
-      console.log("Alerts found: " + items.length);
       let html = "";
       var count = 0;
       while (count < items.length) {
@@ -77,7 +88,6 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
       </div>`;
     }
     else {
-      console.log("-> No alerts found");
       this.domElement.innerHTML = "";
     }
   }

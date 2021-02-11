@@ -23,6 +23,15 @@ declare interface IAthenaListRollupFilterWebPartStrings {
   DropDownSelectLabel: string;
   TextYes: string;
   TextNo: string;
+
+  DisplayLayoutLabel: string;
+  DisplayLayoutVerticalLabel: string;
+  DisplayLayoutHorizontalLabel: string;
+  DisplayLayoutGroupName: string;
+
+  PlaceholderIconText: string;
+  PlaceholderDescription: string;
+  PlaceholderButton: string;
 }
 
 declare module 'AthenaListRollupFilterWebPartStrings' {

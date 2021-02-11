@@ -31,6 +31,12 @@ declare interface IAthenaListRollupWebPartStrings {
   FilterByFieldLabel: string;
 
   ErrorLoadingListData: string;
+
+  UserFilterWebPartLabel: string;
+  UserFilterWebPartText: string;
+  PlaceholderIconText: string;
+  PlaceholderDescription: string;
+  PlaceholderButton: string;
 }
 
 declare module 'AthenaListRollupWebPartStrings' {

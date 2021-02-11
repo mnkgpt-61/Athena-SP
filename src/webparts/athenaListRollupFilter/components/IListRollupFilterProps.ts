@@ -6,4 +6,7 @@ export interface IListRollupFilterProps {
   filterLists: any[];
   filterListsOptions: any;
   onEventSelected: (event: any) => void;
+  doConfigure: boolean;
+  onConfigure: () => void;
+  displayLayout: string;
 }

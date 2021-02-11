@@ -1,9 +1,11 @@
 // SPFx imports
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown } from '@microsoft/sp-property-pane';
+
 import { escape } from '@microsoft/sp-lodash-subset';
 import { JsomLoader } from '../../framework/JsomLoader';
 
+// https://docs.microsoft.com/en-us/sharepoint/dev/spfx/dynamic-data
 //Imports For Dynamic Data 
 import { IDynamicDataPropertyDefinition, IDynamicDataCallables } from '@microsoft/sp-dynamic-data';
 import { DynamicProperty } from '@microsoft/sp-component-base';
@@ -23,52 +25,32 @@ import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athena
 import ManageFilterOptions from './components/ManageFilterOptions';
 import ListRollupFilter from './components/ListRollupFilter';
 import { IListRollupFilterProps } from './components/IListRollupFilterProps';
+import { IFilterSelected } from '../../models/IFilterSelected';
 
 //
 export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
-  eventUserFilterChange: DynamicProperty<any>;
-  // searchText: DynamicProperty<any>;
+  eventFilterChange: DynamicProperty<any>;
   filterLists: any[];
   filterListsOptions: any;
   selectedFilters: any;
+  displayLayout: string;
 }
 
 export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAthenaListRollupFilterWebPartProps> implements IDynamicDataCallables {
-  private _selectedEvent: any;
+  private _selectedEvent: string[];
 
-  public render(): void {
-    const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
-      ListRollupFilter,
-      {
-        filterLists: this.properties.filterLists,
-        filterListsOptions: this.properties.filterListsOptions,
-        onEventSelected: this._eventSelected
-      }
-    );
-
-    ReactDom.render(element, this.domElement);
-  }
-
-  protected onDispose(): void {
-    ReactDom.unmountComponentAtNode(this.domElement);
+  private _onConfigure = (): void => {
+    this.context.propertyPane.open();
   }
 
   // Event handler for selecting an event in the list
-  private _eventSelected = (eventUserFilterChange: any): void => {
-    console.log("_eventSelected");
-    console.log("_eventSelected: [" + eventUserFilterChange + "]");
-    console.log("_eventSelected: [" + typeof eventUserFilterChange + "]");
-    console.log("_eventSelected: [" + eventUserFilterChange.type + "]");
-    console.log("_eventSelected: [" + Object.getOwnPropertyNames(eventUserFilterChange) + "]");
-    console.log("_eventSelected: [" + JSON.stringify(Object.getOwnPropertyNames(eventUserFilterChange)) + "]");
-
-    this._selectedEvent = eventUserFilterChange;
-    // Notify subscribers that the selected event has changed
-    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventUserFilterChange');
+  private _eventSelected = (eventFilterChange: string[]): void => {
+    this._selectedEvent = eventFilterChange;
+    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventFilterChange');
   }
+
   protected onInit(): Promise<void> {
-    // Register this web part as dynamic data source
     this.context.dynamicDataSourceManager.initializeSource(this);
     return super.onInit();
   }
@@ -77,8 +59,8 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
     return [
       {
-        id: 'eventUserFilterChange',
-        title: 'UserFilterChange'
+        id: 'eventFilterChange',
+        title: 'Filter Changes'
       }
     ];
   }
@@ -89,10 +71,32 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   */
   public getPropertyValue(propertyId: string): any {
     switch (propertyId) {
-      case 'eventUserFilterChange':
-        return this._selectedEvent;
+      case 'eventFilterChange':
+        return JSON.stringify(this._selectedEvent);
     }
-    throw new Error('Unknown property id');
+    console.error("WebPart Dynamic Data Property ID is not valid [" + propertyId + "]");
+    throw new Error("WebPart Dynamic Data Property ID is not valid [" + propertyId + "]");
+  }
+
+  public render(): void {
+    const doConfigure: boolean = this.properties.filterLists === undefined || this.properties.filterLists.length === 0;
+    const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
+      ListRollupFilter,
+      {
+        filterLists: this.properties.filterLists,
+        filterListsOptions: this.properties.filterListsOptions,
+        onEventSelected: this._eventSelected,
+        doConfigure: doConfigure,
+        onConfigure: this._onConfigure,
+        displayLayout: this.properties.displayLayout
+      }
+    );
+
+    ReactDom.render(element, this.domElement);
+  }
+
+  protected onDispose(): void {
+    ReactDom.unmountComponentAtNode(this.domElement);
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
@@ -163,11 +167,33 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
                   disabled: false
                 })
               ]
+            },
+            {
+              groupName: strings.FilterGroupName,
+              groupFields: [
+                PropertyPaneDropdown('displayLayout', {
+                  label: strings.DisplayLayoutLabel,
+                  options: [{ key: 'Horisontal', text: strings.DisplayLayoutHorizontalLabel }, { key: 'Vertical', text: strings.DisplayLayoutVerticalLabel }],
+                  selectedKey: "Horisontal"
+                })
+              ]
             }
           ]
         }
       ]
     };
+  }
+
+  //Triggered when the property pane is first opened
+  protected onPropertyPaneConfigurationStart(): void {
+  }
+
+  protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+    if (propertyPath === 'filterLists') {
+      this.render();
+      this.context.propertyPane.refresh();
+    }
   }
 
   //callback function from ManageFilterValues.tsx file

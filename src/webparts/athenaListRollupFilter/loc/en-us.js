@@ -21,6 +21,15 @@ define([], function () {
     "FilterOptionPanelOptionFilterColumnLabel": "Filter(s)",
     "DropDownSelectLabel": "Select..",
     "TextYes": "Yes",
-    "TextNo": "No"
+    "TextNo": "No",
+    "UserFilterWebPartLabel": "Select Filter WebPart",
+    "UserFilterWebPartText": "Filter WebPart",
+    "PlaceholderIconText": "Configure the web part",
+    "PlaceholderDescription": "Please configure the web part",
+    "PlaceholderButton": "Configure",
+    "DisplayLayoutLabel": "Select Layout",
+    "DisplayLayoutVerticalLabel": "Vertical",
+    "DisplayLayoutHorizontalLabel": "Horisontal",
+    "DisplayLayoutGroupName": "Layout Options"
   }
 });

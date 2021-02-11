@@ -1,7 +1,6 @@
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IHandlebarsService, HandlebarsServiceKey } from "../services/HandlebarsService";
 // import { IStorageEntityBaseService } from "../services/storageEntityBaseService";
-// import { AppInsights } from 'applicationinsights-js';
 import { BrowserUtilities } from './BrowserUtilities';
 import { Utilities } from './Utilities';
 
