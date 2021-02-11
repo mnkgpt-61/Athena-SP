@@ -27,6 +27,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     description: string;
     workspaceId: string;
     reportId: string;
+    sharedReportId: string;
     customHeight: number;
     showPageTabs: boolean;
     showFiltering: boolean;
@@ -113,8 +114,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private validateWebPartProperties(): boolean {
         if (
-            this.properties.workspaceId == "" ||
-            this.properties.reportId == ""
+            this.properties.workspaceId == "" &&
+            this.properties.reportId == "" && this.properties.sharedReportId == ""
         ) {
             console.warn(
                 "Please configure the PowerBI ReportID and WorspaceID"
@@ -159,17 +160,29 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
         console.log(
             "Attempting to get Power BI report. (" +
-                this.properties.reportId +
+                this.properties.workspaceId +
                 "/" +
                 this.properties.reportId +
+                + 
+                this.properties.sharedReportId +
                 ")"
         );
-        return PowerBiService.GetReport(
+        if(this.properties.sharedReportId != ""){
+            console.log("Calling shared report service");
+            return PowerBiService.GetSharedReport(
+                this.context.serviceScope,
+                this.properties.sharedReportId
+            );
+        }
+        else{  
+            console.log("Callign report service ");
+            return PowerBiService.GetReport(
             this.context.serviceScope,
             this.properties.workspaceId,
             this.properties.reportId
         );
     }
+}
 
     private calculateWebPartHeight(): number {
 
@@ -272,58 +285,65 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
         return {
-            pages: [
+          pages: [
+            {
+              header: {
+                description: strings.PropertyPaneDescription
+              },
+              groups: [
                 {
-                    header: {
-                        description: strings.PropertyPaneDescription,
-                    },
-                    groups: [
-                        {
-                            groupName: strings.BasicGroupName,
-                            groupFields: [
-                                PropertyPaneTextField("workspaceId", {
-                                    label: strings.WorkspaceIdFieldLabel,
-                                }),
-                                PropertyPaneTextField("reportId", {
-                                    label: strings.ReportIdFieldLabel,
-                                }),
-                                PropertyPaneToggle("showPageTabs", {
-                                    label: "Show Page Tabs",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneToggle("showFiltering", {
-                                    label: "Show Filtering",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneDropdown("aspectRatio", {
-                                    label: "Select a display ratio",
-                                    options: [
-                                        {
-                                            key: "1",
-                                            text: "16:9",
-                                        },
-                                        {
-                                            key: "2",
-                                            text: "4:3",
-                                        },
-                                        {
-                                            key: "3",
-                                            text: "Custom",
-                                        },
-                                    ],
-                                    selectedKey: "1",
-                                }),
-                                PropertyPaneTextField("customHeight", {
-                                    label: strings.ReportCustomHeight,
-                                    disabled: displayScalaDisabled,
-                                }),
-                            ],
-                        },
-                    ],
+                  groupName: strings.ReportGroupName,
+                  groupFields: [
+                    PropertyPaneTextField('workspaceId', {
+                      label: strings.WorkspaceIdFieldLabel
+                    }),
+                    PropertyPaneTextField('reportId', {
+                      label: strings.ReportIdFieldLabel
+                    }),
+                  ],
                 },
-            ],
+                {
+                  groupName: strings.MyReportGroupName,
+                  groupFields: [
+                    PropertyPaneTextField('sharedReportId', {
+                      label: strings.ReportIdFieldLabel
+                    })]},
+                {
+                  groupName: strings.ReportPropGroupName,
+                  groupFields: [
+                    PropertyPaneToggle('showPageTabs', {
+                      label: 'Show Page Tabs',
+                      onText: 'Yes',
+                      offText: 'No'
+                    }),
+                    PropertyPaneToggle('showFiltering', {
+                      label: 'Show Filtering',
+                      onText: 'Yes',
+                      offText: 'No'
+                    })]},
+                    {
+                      groupName: strings.ReportSizeGroupName,
+                      groupFields: [
+                    PropertyPaneDropdown(
+                      "aspectRatio", {
+                        label: "Select a display ratio",
+                        options: [
+                          { key: '1', text: '16:9'},
+                          { key: '2', text: '4:3' },
+                          { key: '3', text: 'Custom' }
+                        ],
+                        selectedKey: '1',                  
+                      }),
+                    PropertyPaneSlider("reportHeight", {
+                      label: "Report Height",
+                      min: 1,
+                      max: 1080,
+                      disabled: displayScalaDisabled
+                    })
+                ]}
+              ]
+            }
+          ]
         };
+      }
     }
-}

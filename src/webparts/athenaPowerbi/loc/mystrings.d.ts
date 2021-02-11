@@ -1,6 +1,9 @@
 declare interface IAthenaPowerbiWebPartStrings {
   PropertyPaneDescription: string;
-  BasicGroupName: string;
+  ReportGroupName: string;
+  MyReportGroupName: string;
+  ReportPropGroupName: string;
+  ReportSizeGroupName: string;
   DescriptionFieldLabel: string;
   ReportIdFieldLabel: string;
   WorkspaceIdFieldLabel: string;

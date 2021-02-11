@@ -85,6 +85,30 @@ export class PowerBiService {
       });
   }
 
+  public static GetSharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
+    if(reportId=='') {
+      throw 'Error: ReportID not provided';
+    }
+    let reportUrl = "https://api.powerbi.com/v1.0/myorg/reports/" + reportId + "/";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        return response.json();
+      })
+      .then((reportsOdataResult: any): PowerBiReport => {
+        return {
+          id: reportsOdataResult.id,
+          embedUrl: reportsOdataResult.embedUrl,
+          name: reportsOdataResult.name,
+          webUrl: reportsOdataResult.webUrl,
+          datasetId: reportsOdataResult.datasetId,
+          accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+        };
+      });
+  }
+
   public static GetDashboards = (serviceScope: ServiceScope, workspaceId: string): Promise<PowerBiDashboard[]> => {
     let dashboardsUrl = PowerBiService.workspacesUrl + workspaceId + "/dashboards/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
