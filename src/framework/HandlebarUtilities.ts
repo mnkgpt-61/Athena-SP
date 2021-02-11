@@ -24,6 +24,8 @@ export default class HandlebarUtilities {
         handlebars.registerHelper('toJSON', HandlebarUtilities.toJSON);
         handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
         handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
+        handlebars.registerHelper('getThumbnailUrl', HandlebarUtilities.getThumbnailUrl);
+
 
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
 
@@ -42,6 +44,19 @@ export default class HandlebarUtilities {
             }
         });
         handlebars.HelpersRegistered = true;
+    }
+
+    public static getThumbnailUrl(data: string): string {
+        let ares : string = "";
+        try {
+            let obj : any = JSON.parse(data);
+            if (obj.serverRelativeUrl !== undefined) {
+                return obj.serverRelativeUrl;
+            }
+        }
+        catch {           
+        }
+        return ares;
     }
 
     public static loaderImageHelper(): string {
