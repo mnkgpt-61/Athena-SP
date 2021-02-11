@@ -28,7 +28,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     workspaceId: string;
     reportId: string;
     sharedReportId: string;
-    customHeight: number;
+    fixedHeight: number;
+    fixedHeightMobile: number;
     showPageTabs: boolean;
     showFiltering: boolean;
     aspectRatio: string;
@@ -208,7 +209,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
                 break;
             case "3":
-                calculatedHeight = this.properties.customHeight;
+                if (isMobile) {
+                    calculatedHeight = this.properties.fixedHeightMobile;
+                } else {
+                    calculatedHeight = this.properties.fixedHeight;
+                }
                 break;
         }
 
@@ -333,12 +338,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     options: [
                                         { key: "1", text: "16:9" },
                                         { key: "2", text: "4:3" },
-                                        { key: "3", text: "Custom" },
+                                        { key: "3", text: "Fixed height" },
                                     ],
                                     selectedKey: "1",
                                 }),
-                                PropertyPaneTextField("customHeight", {
-                                    label: strings.ReportCustomHeight,
+                                PropertyPaneTextField("fixedHeight", {
+                                    label: strings.ReportFixedHeightLabel,
+                                    disabled: displayScalaDisabled,
+                                }),
+                                PropertyPaneTextField("fixedHeightMobile", {
+                                    label: strings.ReportFixedHeightMobileLabel,
                                     disabled: displayScalaDisabled,
                                 }),
                             ],
