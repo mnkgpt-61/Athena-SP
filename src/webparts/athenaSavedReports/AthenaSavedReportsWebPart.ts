@@ -72,7 +72,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
             this.getSitePagesProperties().then((pagesproperties: any) => {
 
               let pages = pagesproperties.value
-                .filter(p => p.Tag == "Report")
+                .filter(p => p.AthenaPageType == "Report")
                 .map(p => ({
                   id: p.Id,
                   image: p.BannerImageUrl.Url,
