@@ -126,7 +126,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
 
   private getSitePagesProperties(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const url = this.context.pageContext.web.absoluteUrl + "/_api/web/Lists/GetByTitle('Site Pages')/items?$filter=Tag+eq+%27Report%27";
+      const url = this.context.pageContext.web.absoluteUrl + "/_api/web/Lists/GetByTitle('Site Pages')/items?$filter=AthenaPageType+eq+%27Report%27";
       this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         if (response.status !== 200) {
