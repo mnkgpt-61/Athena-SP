@@ -75,7 +75,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
                 .filter(p => p.AthenaPageType == "Report")
                 .map(p => ({
                   id: p.Id,
-                  image: p.BannerImageUrl.Url,
+                  image: p.ThumbnailImage != null ? JSON.parse(p.ThumbnailImage).serverRelativeUrl : "",
                   description: p.Description,
                   title: p.Title
                 }) );
