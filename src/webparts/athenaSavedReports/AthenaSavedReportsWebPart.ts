@@ -70,7 +70,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
             let favorites = savedpages.value.map(s => ({ name : s. name, webUrl: s.webUrl}) );
             
             this.getSitePagesProperties().then((pagesproperties: any) => {
-
+              console.log("Pages properties: ", pagesproperties);
               let pages = pagesproperties.value
                 .filter(p => p.AthenaPageType == "Report")
                 .map(p => ({
