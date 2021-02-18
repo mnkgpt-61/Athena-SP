@@ -292,7 +292,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         },
                     },
                     layoutType: models.LayoutType.MobilePortrait,
-                    background: models.BackgroundType.Transparent,
                 },
             };
         } else {
@@ -307,7 +306,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 settings: {
                     filterPaneEnabled: this.properties.showFiltering,
                     navContentPaneEnabled: this.properties.showPageTabs,
-                    background: models.BackgroundType.Transparent,
                 },
             };
         }
