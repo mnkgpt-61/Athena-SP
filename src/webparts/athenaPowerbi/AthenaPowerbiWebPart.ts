@@ -1,11 +1,14 @@
-import { Version } from "@microsoft/sp-core-library";
+//
+// Overall documentation for embedding PowerBI using JavaScript SDK 
+//
+// https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/
+//
+import { Version, DisplayMode } from "@microsoft/sp-core-library";
 import {
     IPropertyPaneConfiguration,
     PropertyPaneTextField,
     PropertyPaneToggle,
-    PropertyPaneSlider,
     PropertyPaneDropdown,
-    IPropertyPaneDropdownOption,
 } from "@microsoft/sp-property-pane";
 import { escape } from "@microsoft/sp-lodash-subset";
 import styles from "./AthenaPowerbiWebPart.module.scss";
@@ -25,33 +28,40 @@ import { render } from "react-dom";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     description: string;
-    workspaceId: string;
+    groupId: string;
     reportId: string;
     sharedReportId: string;
-    fixedHeight: number;
-    fixedHeightMobile: number;
+    fixedHeightOnDesktop: number;
+    fixedHeightOnMobile: number;
     showPageTabs: boolean;
     showFiltering: boolean;
+    hideOnMobile: boolean;
     aspectRatio: string;
-    phoneHeight: number;
 }
 
 var isMobile: boolean;
 var azureAccessToken: string;
-var displayScalaDisabled: boolean;
+var enableFixedHeightField: boolean;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
+
     private static powerbiApiResourceId =
         "https://analysis.windows.net/powerbi/api";
 
     public render(): void {
-        this.initializePropertySettings();
+
+        this.initializePropertyPaneSettings();
 
         this.initializeIsMobile();
-
+        
         this.clearWebPartMargin();
 
         this.clearWebPartPadding();
+
+        if(this.shouldHideWebPart()) {
+            this.hideWebPart();
+            return;
+        }
 
         if (!this.validateWebPartProperties()) {
             this.createPlaceholderVisual();
@@ -71,17 +81,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             .then((report: PowerBiReport) => {
                 return this.embedReport(report);
             })
+
             .catch((error: any) => {
                 console.log("ERROR:", error);
             });
     }
 
-    private initializePropertySettings(): void {
-        if (this.properties.aspectRatio == "3") {
-            displayScalaDisabled = false;
-        } else {
-            displayScalaDisabled = true;
-        }
+    private initializePropertyPaneSettings(): void {
+        enableFixedHeightField = this.properties.aspectRatio === "3";
     }
 
     private initializeIsMobile(): void {
@@ -93,6 +100,29 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         } else {
             console.log("Desktop device detected");
         }
+    }
+
+    private shouldHideWebPart(): boolean {
+        
+        //Never hide webpart if we are in edit mode
+        if(this.displayMode == DisplayMode.Edit) {
+            return false;
+        }
+
+        //Hide the webpart if properties are not configured and we are not in edit mode
+        if(this.displayMode == DisplayMode.Read && !this.validateWebPartProperties()) {
+            return true;
+        }
+
+        //Hide webpart if it is configured to be hidden on mobile
+        if(isMobile && this.properties.hideOnMobile) {
+            return true;
+        }
+    }
+
+    private hideWebPart(): void {
+        console.log("Hiding PowerBI embedding webpart");
+        this.domElement.style.display = "none";
     }
 
     private clearWebPartMargin(): void {
@@ -112,17 +142,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private validateWebPartProperties(): boolean {
-        if (
-            this.properties.workspaceId == "" &&
-            this.properties.reportId == "" &&
-            this.properties.sharedReportId == ""
-        ) {
-            console.warn(
-                "Please configure the PowerBI ReportID and WorspaceID"
-            );
-            return false;
+
+        if(this.properties.groupId && this.properties.reportId) {
+            return true;
         }
-        return true;
+
+        if(this.properties.sharedReportId) {
+            return true;
+        }
+
+        return false;
     }
 
     private createPlaceholderVisual(): void {
@@ -151,38 +180,31 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
         if (typeof accessToken != "undefined" && accessToken != "") {
-            console.log("Token received!");
+            console.info("Token received!");
         } else {
             throw "AccessToken not received";
         }
         azureAccessToken = accessToken;
 
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
-        console.log(
-            "Attempting to get Power BI report. (" +
-                this.properties.workspaceId +
-                "/" +
-                this.properties.reportId +
-                +this.properties.sharedReportId +
-                ")"
-        );
         if (this.properties.sharedReportId != "") {
-            console.log("Calling shared report service");
+            console.log("Calling shared report service using reportId: "+ this.properties.sharedReportId);
             return PowerBiService.GetSharedReport(
                 this.context.serviceScope,
                 this.properties.sharedReportId
             );
         } else {
-            console.log("Callign report service ");
+            console.log("Calling report service with group/report Id: " + this.properties.groupId + "/" + this.properties.reportId);
             return PowerBiService.GetReport(
                 this.context.serviceScope,
-                this.properties.workspaceId,
+                this.properties.groupId,
                 this.properties.reportId
             );
         }
     }
 
     private calculateWebPartHeight(): number {
+        
         let domElementWidth: number = this.domElement.offsetWidth;
         let wideScreenHeight: number = Number(
             ((domElementWidth / 16) * 9).toFixed(0)
@@ -191,30 +213,34 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             ((domElementWidth / 4) * 3).toFixed(0)
         );
 
-        let calculatedHeight: number = wideScreenHeight;
-
+        // Set default behavior in case aspectRatio is not initialized correct.
+        if(!this.properties.aspectRatio) {
+            this.properties.aspectRatio = "1";
+        }
+        let calculatedHeight: number = wideScreenHeight;    
+        
+        // We set the embedding height based on the aspect ratio setting or fixed height
         switch (this.properties.aspectRatio) {
             case "1":
-                if (isMobile) {
-                    calculatedHeight = this.properties.phoneHeight;
-                } else {
-                    calculatedHeight = wideScreenHeight;
-                }
+                calculatedHeight = wideScreenHeight;
                 break;
             case "2":
-                if (isMobile) {
-                    calculatedHeight = this.properties.phoneHeight;
-                } else {
-                    calculatedHeight = oldStandardScreenHeight;
-                }
+                calculatedHeight = oldStandardScreenHeight;
                 break;
             case "3":
-                if (isMobile) {
-                    calculatedHeight = this.properties.fixedHeightMobile;
-                } else {
-                    calculatedHeight = this.properties.fixedHeight;
-                }
+                calculatedHeight = this.properties.fixedHeightOnDesktop;
                 break;
+        }
+
+        // If it is a mobile device, then overrule the calculated height, and set it to the fixed mobile height
+        // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
+        // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
+        if(isMobile) {
+            if(this.properties.fixedHeightOnMobile) {
+                calculatedHeight = this.properties.fixedHeightOnMobile;
+            } else {
+                calculatedHeight = calculatedHeight + 10;
+            }
         }
 
         return calculatedHeight;
@@ -234,7 +260,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         let configuration: any = this.createPowerBiConfiguration(report);
 
-        console.log("Config" + JSON.stringify(configuration));
+        //console.log("Config" + JSON.stringify(configuration));
         this.context.statusRenderer.clearLoadingIndicator(this.domElement);
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
@@ -246,6 +272,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createPowerBiConfiguration(report: PowerBiReport) {
+        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+
         let configuration: any;
         if (isMobile) {
             configuration = {
@@ -255,6 +284,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 accessToken: azureAccessToken,
                 tokenType: models.TokenType.Aad,
                 permissions: models.Permissions.All,
+                viewMode: models.ViewMode.View,
                 settings: {
                     panes: {
                         filters: {
@@ -262,6 +292,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         },
                     },
                     layoutType: models.LayoutType.MobilePortrait,
+                    background: models.BackgroundType.Transparent,
                 },
             };
         } else {
@@ -276,6 +307,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 settings: {
                     filterPaneEnabled: this.properties.showFiltering,
                     navContentPaneEnabled: this.properties.showPageTabs,
+                    background: models.BackgroundType.Transparent,
                 },
             };
         }
@@ -299,8 +331,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         {
                             groupName: strings.ReportGroupName,
                             groupFields: [
-                                PropertyPaneTextField("workspaceId", {
-                                    label: strings.WorkspaceIdFieldLabel,
+                                PropertyPaneTextField("groupId", {
+                                    label: strings.GroupIdFieldLabel,
                                 }),
                                 PropertyPaneTextField("reportId", {
                                     label: strings.ReportIdFieldLabel,
@@ -328,6 +360,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     onText: "Yes",
                                     offText: "No",
                                 }),
+                                PropertyPaneToggle("hideOnMobile", {
+                                    label: "Hide on mobile devices",
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
                             ],
                         },
                         {
@@ -342,13 +379,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     ],
                                     selectedKey: "1",
                                 }),
-                                PropertyPaneTextField("fixedHeight", {
+                                PropertyPaneTextField("fixedHeightOnDesktop", {
                                     label: strings.ReportFixedHeightLabel,
-                                    disabled: displayScalaDisabled,
+                                    disabled: !enableFixedHeightField,
                                 }),
-                                PropertyPaneTextField("fixedHeightMobile", {
-                                    label: strings.ReportFixedHeightMobileLabel,
-                                    disabled: displayScalaDisabled,
+                                PropertyPaneTextField("fixedHeightOnMobile", {
+                                    label: strings.ReportHeightOnMobileLabel,
+                                    disabled: false,
                                 }),
                             ],
                         },

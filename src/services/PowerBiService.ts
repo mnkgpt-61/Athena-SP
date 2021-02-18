@@ -19,14 +19,15 @@ require('powerbi-client');
 
 export class PowerBiService {
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
-  private static workspacesUrl = "https://api.powerbi.com/v1.0/myorg/groups/";
+  private static restAPIBaseUrlGroups = "https://api.powerbi.com/v1.0/myorg/groups/";
+  private static restAPIBaseUrlReports = "https://api.powerbi.com/v1.0/myorg/reports/";
   private static adalAccessTokenStorageKey: string = "adal.access.token.keyhttps://analysis.windows.net/powerbi/api";
   public static GetWorkspaces = (serviceScope: ServiceScope): Promise<PowerBiWorkspace[]> => {
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
 
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
-    return pbiClient.get(PowerBiService.workspacesUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+    return pbiClient.get(PowerBiService.restAPIBaseUrlGroups, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         return response.json();
       })
@@ -35,8 +36,8 @@ export class PowerBiService {
       });
   }
 
-  public static GetReports = (serviceScope: ServiceScope, workspaceId: string): Promise<PowerBiReport[]> => {
-    let reportsUrl = PowerBiService.workspacesUrl + workspaceId + "/reports/";
+  public static GetReports = (serviceScope: ServiceScope, groupId: string): Promise<PowerBiReport[]> => {
+    let reportsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
@@ -58,14 +59,14 @@ export class PowerBiService {
       });
   }
 
-  public static GetReport = (serviceScope: ServiceScope, workspaceId: string, reportId: string): Promise<PowerBiReport> => {
-    if(workspaceId=='') {
-      throw 'Error: WorspaceID not provided';
+  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string): Promise<PowerBiReport> => {
+    if(groupId=='') {
+      throw 'Error: GroupId not provided';
     }
     if(reportId=='') {
-      throw 'Error: ReportID not provided';
+      throw 'Error: ReportId not provided';
     }
-    let reportUrl = PowerBiService.workspacesUrl + workspaceId + "/reports/" + reportId + "/";
+    let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
@@ -87,9 +88,9 @@ export class PowerBiService {
 
   public static GetSharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
     if(reportId=='') {
-      throw 'Error: ReportID not provided';
+      throw 'Error: ReportId not provided';
     }
-    let reportUrl = "https://api.powerbi.com/v1.0/myorg/reports/" + reportId + "/";
+    let reportUrl = PowerBiService.restAPIBaseUrlReports + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
@@ -109,8 +110,8 @@ export class PowerBiService {
       });
   }
 
-  public static GetDashboards = (serviceScope: ServiceScope, workspaceId: string): Promise<PowerBiDashboard[]> => {
-    let dashboardsUrl = PowerBiService.workspacesUrl + workspaceId + "/dashboards/";
+  public static GetDashboards = (serviceScope: ServiceScope, groupId: string): Promise<PowerBiDashboard[]> => {
+    let dashboardsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/dashboards/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
@@ -130,8 +131,8 @@ export class PowerBiService {
       });
   }
   
-  public static GetDashboard = (serviceScope: ServiceScope, workspaceId: string, dashboardId: string): Promise<PowerBiDashboard> => {
-    let dashboardUrl = PowerBiService.workspacesUrl + workspaceId + "/dashboards/" + dashboardId + "/";
+  public static GetDashboard = (serviceScope: ServiceScope, groupId: string, dashboardId: string): Promise<PowerBiDashboard> => {
+    let dashboardUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/dashboards/" + dashboardId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");

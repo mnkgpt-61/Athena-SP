@@ -6,9 +6,9 @@ declare interface IAthenaPowerbiWebPartStrings {
   ReportSizeGroupName: string;
   DescriptionFieldLabel: string;
   ReportIdFieldLabel: string;
-  WorkspaceIdFieldLabel: string;
+  GroupIdFieldLabel: string;
   ReportFixedHeightLabel: string;
-  ReportFixedHeightMobileLabel: string;
+  ReportHeightOnMobileLabel: string;
 }
 
 declare module 'AthenaPowerbiWebPartStrings' {
