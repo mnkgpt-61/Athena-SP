@@ -30,7 +30,7 @@ export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
 export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
     private _onConfigure = (): void => {
         this.context.propertyPane.open();
-    };
+    }
 
     public async render(): Promise<void> {
         if (this.displayMode == DisplayMode.Edit) {
