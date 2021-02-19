@@ -1,0 +1,49 @@
+
+export interface ISitePageRecord {
+
+    id: number;
+    image: string;
+    description: string;
+    title: string;
+
+}
+
+export interface IWebPageRecord {
+
+    id: number;
+    webUrl: string;
+
+}
+
+export interface IFileInfoRecord  {
+
+    id: number;
+    name: string;
+    uniqueId: string;
+    
+}
+
+export interface ILikeCountRecord {
+
+    id: number;
+    likeCount: number;
+
+}
+
+export interface IExternalAPIData {
+
+    url: string;
+    token: string;
+
+}
+
+export interface IPageAdapter extends ISitePageRecord, IWebPageRecord, IFileInfoRecord, ILikeCountRecord {
+
+}
+
+
+export interface IPageData extends IPageAdapter {
+
+    viewCount: number;
+
+}
