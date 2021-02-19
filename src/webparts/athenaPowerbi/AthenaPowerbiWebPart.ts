@@ -37,6 +37,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showFiltering: boolean;
     hideOnMobile: boolean;
     aspectRatio: string;
+    noAccessMessage: string;
 }
 
 var isMobile: boolean;
@@ -83,6 +84,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             })
 
             .catch((error: any) => {
+                this.createErrorVisual();
                 console.log("ERROR:", error);
             });
     }
@@ -192,15 +194,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return PowerBiService.GetSharedReport(
                 this.context.serviceScope,
                 this.properties.sharedReportId
-            );
+            ).catch((err) => {
+                throw "Error loading report data [" + err + "]";  
+              });
         } else {
             console.log("Calling report service with group/report Id: " + this.properties.groupId + "/" + this.properties.reportId);
             return PowerBiService.GetReport(
                 this.context.serviceScope,
                 this.properties.groupId,
                 this.properties.reportId
-            );
+            ).catch((err) => {
+                throw "Error loading report data [" + err + "]";  
+              });
         }
+    }
+
+    private createErrorVisual(): void {
+        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
     }
 
     private calculateWebPartHeight(): number {
@@ -385,6 +395,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.ReportHeightOnMobileLabel,
                                     disabled: false,
                                 }),
+                            ],
+                        },
+                        {
+                            groupName: strings.ErrorGroupName,
+                            groupFields: [   
+                                PropertyPaneTextField("noAccessMessage", {
+                                    label: strings.NoAccessLabel,
+                                }),    
                             ],
                         },
                     ],
