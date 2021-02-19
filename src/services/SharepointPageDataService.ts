@@ -82,7 +82,7 @@ export class SharepointPageDataService {
             .then(sitePagesInformation => {
                 return sitePagesInformation.value.map(s => ({
                     id: s.Id,
-                    image: s.ThumbnailImage != null ? JSON.parse(s.ThumbnailImage).serverRelativeUrl : "",
+                    image: s.AthenaTeaserImage != null ? JSON.parse(s.AthenaTeaserImage).serverRelativeUrl : "",
                     description: s.Description,
                     title: s.Title
                 }));
