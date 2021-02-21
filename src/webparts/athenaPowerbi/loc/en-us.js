@@ -11,5 +11,6 @@ define([], function() {
     "ReportHeightOnMobileLabel": "Fixed report height on Mobile (clear field if report is not mobile enabled)",
     "ErrorGroupName": "Extra configuration",
     "NoAccessLabel": "No access error message",
+    "ControlTowerSwitchLabel": "Control tower switch",
   }
 });

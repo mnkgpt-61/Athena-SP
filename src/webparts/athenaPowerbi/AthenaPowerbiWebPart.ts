@@ -38,6 +38,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     hideOnMobile: boolean;
     aspectRatio: string;
     noAccessMessage: string;
+    controlTowerSwitch: boolean;
 }
 
 var isMobile: boolean;
@@ -211,7 +212,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createErrorVisual(): void {
-        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
+        if(this.properties.controlTowerSwitch == false){
+            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
+        }
+        else{
+            this.displayLoadingMessage();
+        }
     }
 
     private calculateWebPartHeight(): number {
@@ -403,7 +409,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             groupFields: [   
                                 PropertyPaneTextField("noAccessMessage", {
                                     label: strings.NoAccessLabel,
-                                }),    
+                                    disabled: this.properties.controlTowerSwitch,
+                                }),
+                                PropertyPaneToggle('controlTowerSwitch', {
+                                    label: strings.ControlTowerSwitchLabel,
+                                  }),        
                             ],
                         },
                     ],
