@@ -69,7 +69,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return;
         }
 
-        this.displayLoadingMessage();
+        //this.displayLoadingMessage();
 
         this.getTokenProvider()
 
@@ -144,16 +144,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private validateWebPartProperties(): boolean {
-
-        if(this.properties.groupId && this.properties.reportId) {
-            return true;
+        if (
+            (this.properties.workspaceId != "" &&
+            this.properties.reportId == "") || (this.properties.reportId != "" && this.properties.workspaceId == "")||
+            (this.properties.sharedReportId == "" && this.properties.workspaceId == "" && this.properties.reportId == "")
+        ) {
+            console.warn(
+                "Please configure the PowerBI ReportID and WorspaceID"
+            );
+            return false;
         }
-
-        if(this.properties.sharedReportId) {
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     private createPlaceholderVisual(): void {
@@ -195,7 +196,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 this.context.serviceScope,
                 this.properties.sharedReportId
             ).catch((err) => {
-                throw "Error loading report data [" + err + "]";  
+                throw err; 
               });
         } else {
             console.log("Calling report service with group/report Id: " + this.properties.groupId + "/" + this.properties.reportId);
@@ -204,7 +205,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 this.properties.groupId,
                 this.properties.reportId
             ).catch((err) => {
-                throw "Error loading report data [" + err + "]";  
+                throw err; 
               });
         }
     }
@@ -271,7 +272,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         let configuration: any = this.createPowerBiConfiguration(report);
 
         //console.log("Config" + JSON.stringify(configuration));
-        this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+        //this.context.statusRenderer.clearLoadingIndicator(this.domElement);
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
             pbi.factories.wpmpFactory,
