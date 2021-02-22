@@ -49,14 +49,6 @@
           "manifest": "./src/webparts/athenaSavedReports/AthenaSavedReportsWebPart.manifest.json"
         }
       ]
-    },
-    "athena-most-used-reports-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaMostUsedReports/AthenaMostUsedReportsWebPart.js",
-          "manifest": "./src/webparts/athenaMostUsedReports/AthenaMostUsedReportsWebPart.manifest.json"
-        }
-      ]
     }
   },
   "externals": {},
@@ -68,7 +60,6 @@
     "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
     "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js",
     "ControlStrings": "node_modules/@pnp/spfx-controls-react/lib/loc/{locale}.js",
-    "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",
-    "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js"
+    "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js"
   }
 }
