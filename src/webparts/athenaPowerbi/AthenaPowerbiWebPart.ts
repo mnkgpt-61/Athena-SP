@@ -37,8 +37,6 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showFiltering: boolean;
     hideOnMobile: boolean;
     aspectRatio: string;
-    noAccessMessage: string;
-    controlTowerSwitch: boolean;
 }
 
 var isMobile: boolean;
@@ -70,7 +68,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return;
         }
 
-        //this.displayLoadingMessage();
+        this.displayLoadingMessage();
 
         this.getTokenProvider()
 
@@ -85,7 +83,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             })
 
             .catch((error: any) => {
-                this.createErrorVisual();
                 console.log("ERROR:", error);
             });
     }
@@ -145,17 +142,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private validateWebPartProperties(): boolean {
-        if (
-            (this.properties.workspaceId != "" &&
-            this.properties.reportId == "") || (this.properties.reportId != "" && this.properties.workspaceId == "")||
-            (this.properties.sharedReportId == "" && this.properties.workspaceId == "" && this.properties.reportId == "")
-        ) {
-            console.warn(
-                "Please configure the PowerBI ReportID and WorspaceID"
-            );
-            return false;
+
+        if(this.properties.groupId && this.properties.reportId) {
+            return true;
         }
-        return true;
+
+        if(this.properties.sharedReportId) {
+            return true;
+        }
+
+        return false;
     }
 
     private createPlaceholderVisual(): void {
@@ -196,27 +192,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return PowerBiService.GetSharedReport(
                 this.context.serviceScope,
                 this.properties.sharedReportId
-            ).catch((err) => {
-                throw err; 
-              });
+            );
         } else {
             console.log("Calling report service with group/report Id: " + this.properties.groupId + "/" + this.properties.reportId);
             return PowerBiService.GetReport(
                 this.context.serviceScope,
                 this.properties.groupId,
                 this.properties.reportId
-            ).catch((err) => {
-                throw err; 
-              });
-        }
-    }
-
-    private createErrorVisual(): void {
-        if(this.properties.controlTowerSwitch == false){
-            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
-        }
-        else{
-            this.domElement.innerHTML = "";
+            );
         }
     }
 
@@ -278,7 +261,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         let configuration: any = this.createPowerBiConfiguration(report);
 
         //console.log("Config" + JSON.stringify(configuration));
-        //this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+        this.context.statusRenderer.clearLoadingIndicator(this.domElement);
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
             pbi.factories.wpmpFactory,
@@ -402,18 +385,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.ReportHeightOnMobileLabel,
                                     disabled: false,
                                 }),
-                            ],
-                        },
-                        {
-                            groupName: strings.ErrorGroupName,
-                            groupFields: [   
-                                PropertyPaneTextField("noAccessMessage", {
-                                    label: strings.NoAccessLabel,
-                                    disabled: this.properties.controlTowerSwitch,
-                                }),
-                                PropertyPaneToggle('controlTowerSwitch', {
-                                    label: strings.ControlTowerSwitchLabel,
-                                  }),        
                             ],
                         },
                     ],
