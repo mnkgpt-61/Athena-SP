@@ -72,6 +72,9 @@ export class PowerBiService {
     reqHeaders.append("Accept", "*");
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
+        if (response.status !== 200) {
+          throw "Error loading report [" + response.status + "]";
+        }
         return response.json();
       })
       .then((reportsOdataResult: any): PowerBiReport => {
@@ -96,6 +99,9 @@ export class PowerBiService {
     reqHeaders.append("Accept", "*");
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
+        if (response.status !== 200) {
+          throw "Error loading report [" + response.status + "]";
+        }
         return response.json();
       })
       .then((reportsOdataResult: any): PowerBiReport => {
