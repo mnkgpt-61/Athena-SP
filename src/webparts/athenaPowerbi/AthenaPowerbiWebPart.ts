@@ -70,6 +70,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return;
         }
 
+        //this.displayLoadingMessage();
+
         this.getTokenProvider()
 
             .then(this.getAccessToken)
@@ -144,9 +146,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private validateWebPartProperties(): boolean {
         if (
-            (this.properties.workspaceId != "" &&
-            this.properties.reportId == "") || (this.properties.reportId != "" && this.properties.workspaceId == "")||
-            (this.properties.sharedReportId == "" && this.properties.workspaceId == "" && this.properties.reportId == "")
+            (this.properties.groupId != "" &&
+            this.properties.reportId == "") || (this.properties.reportId != "" && this.properties.groupId == "")||
+            (this.properties.sharedReportId == "" && this.properties.groupId == "" && this.properties.reportId == "")
         ) {
             console.warn(
                 "Please configure the PowerBI ReportID and WorspaceID"
