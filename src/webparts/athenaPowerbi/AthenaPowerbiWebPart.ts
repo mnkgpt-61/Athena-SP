@@ -216,7 +216,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
         }
         else{
-            this.displayLoadingMessage();
+            this.domElement.innerHTML = "";
         }
     }
 
