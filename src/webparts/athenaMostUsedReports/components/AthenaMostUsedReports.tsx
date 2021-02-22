@@ -2,7 +2,7 @@ import * as React from 'react';
 import styles from './AthenaMostUsedReports.module.scss';
 import { IAthenaMostUsedReportsProps } from './IAthenaMostUsedReportsProps';
 import { escape } from '@microsoft/sp-lodash-subset';
-
+/*
 export default class AthenaMostUsedReports extends React.Component<IAthenaMostUsedReportsProps, {}> {
   public render(): React.ReactElement<IAthenaMostUsedReportsProps> {
     return (
@@ -23,3 +23,4 @@ export default class AthenaMostUsedReports extends React.Component<IAthenaMostUs
     );
   }
 }
+*/
