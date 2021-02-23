@@ -2,10 +2,8 @@ declare interface IAthenaMostUsedReportsWebPartStrings {
   PropertyPaneDescription: string;
   BasicGroupName: string;
   LoadingMessage: string;
-  ErrorLoadingListData: string;
-  
+  ErrorLoadingListData: string; 
   ddlSelectTemplateDefaultLabel: string;
-
   templateGroupName: string;
   templateNameFieldLabel: string;
 }
