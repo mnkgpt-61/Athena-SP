@@ -19,7 +19,7 @@
     "group": { "default": "Other" },
     "title": { "default": "athenaMostUsedReports" },
     "description": { "default": "athenaMostUsedReports description" },
-    "officeFabricIconFontName": "Page",
+    "officeFabricIconFontName": "View",
     "properties": {
       "description": "athenaMostUsedReports"
     }
