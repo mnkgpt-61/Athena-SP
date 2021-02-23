@@ -1,0 +1,121 @@
+import * as ReactDom from 'react-dom';
+import { Version } from '@microsoft/sp-core-library';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
+import * as strings from 'AthenaMostUsedReportsWebPartStrings';
+import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
+import * as ListService from '../../services/ListService';
+import { SharepointPageDataService } from '../../services/SharepointPageDataService';
+
+export interface IAthenaMostUsedReportsWebPartProps extends IAthenaBaseHandlebarProperties {
+  itemCount: string;
+}
+
+export default class AthenaMostUsedReportsWebPart extends AthenaBaseHandlebarWebPart<IAthenaMostUsedReportsWebPartProps> {
+  private _templateOptions: IPropertyPaneDropdownOption[];
+  private _templateOptionsDisabled: boolean = true;
+  private dataService: ListService.ListService;
+  private defaultTemplateKeyValue: string = "KEY_HEADERTEXT_TEMPLATE";
+  private _templateFolder: string = "SiteAssets/templates/ListTemplates";
+
+  public render(): void {
+    if (this.properties.templateName && this.properties.templateName.length > 0 && this.properties.templateName !== this.defaultTemplateKeyValue) {
+      this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
+
+
+    const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
+    dataService.GetAllPages().then((pages) => {  
+    var sortedPages =  pages.sort((a, b) => {
+        return a.viewCount - b.viewCount;
+    });
+    sortedPages = sortedPages.reverse();
+
+    this.transformTemplate(sortedPages, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
+    .then((value: string) => {
+      this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+      this.domElement.innerHTML = '<div class="${ styles.AthenaMostUsedReports }">' + value + '</div>';
+    })
+    .catch((err) => {
+      console.error("ERROR Transforming handlebar template: " + err);
+      this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+      this.domElement.innerHTML = '<div class="${ styles.AthenaMostUsedReports }">' + strings.ErrorLoadingListData + '</div>';
+    });
+})
+.catch((err) => {
+  console.error("ERROR loading list data: " + err);
+  this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+  this.domElement.innerHTML = '<div class="${ styles.AthenaMostUsedReports }">' + strings.ErrorLoadingListData + '</div>';
+  });
+    }
+    else {
+      this.transformString({}, "<div>Select template</div>")
+        .then((value: string) => {
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.AthenaMostUsedReports }">' + value + '</div>';
+        })
+        .catch((err) => {
+          console.error("ERROR Transforming handlebar template: " + err);
+          this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+          this.domElement.innerHTML = '<div class="${ styles.AthenaMostUsedReports }">' + strings.ErrorLoadingListData + '</div>';
+        });
+    }
+}
+
+  protected onDispose(): void {
+    ReactDom.unmountComponentAtNode(this.domElement);
+  }
+
+  protected onPropertyPaneConfigurationStart(): void {
+    this._templateOptionsDisabled = true;
+    if (this.properties.itemCount === undefined) {
+      this.properties.itemCount = "5";
+    }
+    this.context.statusRenderer.displayLoadingIndicator(this.domElement, strings.LoadingMessage);
+    this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
+
+    this.dataService.getFilesFromFolder(strings.ddlSelectTemplateDefaultLabel, this.defaultTemplateKeyValue, this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + "/" + this._templateFolder)
+      .then((templates: IPropertyPaneDropdownOption[]) => {
+        this._templateOptions = templates;
+        this._templateOptionsDisabled = false;
+        this.context.propertyPane.refresh();
+        this.render();
+      })
+      .catch((err) => {
+        console.error("ERROR loading templates: " + JSON.stringify(err));
+        this._templateOptionsDisabled = true;
+        this.context.propertyPane.refresh();
+        this.render();
+      });
+  }
+
+  // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
+  // @ts-ignore
+  protected get dataVersion(): Version {
+    return Version.parse('1.0');
+  }
+
+  protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
+    return {
+      pages: [
+        {
+          header: {
+            description: strings.PropertyPaneDescription
+          },
+          groups: [
+           
+            {
+              groupName: strings.templateGroupName,
+              groupFields: [
+                PropertyPaneDropdown('templateName', {
+                  label: strings.templateNameFieldLabel,
+                  options: this._templateOptions,
+                  disabled: this._templateOptionsDisabled,
+                  selectedKey: (this.properties.templateName && this.properties.templateName.length > 0 ? this.properties.templateName : this.defaultTemplateKeyValue)
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
+  }
+}
