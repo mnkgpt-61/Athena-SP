@@ -12,5 +12,6 @@ define([], function() {
     "ErrorGroupName": "Extra configuration",
     "NoAccessLabel": "No access error message",
     "ControlTowerSwitchLabel": "Control tower switch",
+    "ControlTowerLinkLabel": "Control tower link",
   }
 });

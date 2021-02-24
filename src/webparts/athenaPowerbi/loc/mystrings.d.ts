@@ -12,6 +12,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   ReportHeightOnMobileLabel: string;
   NoAccessLabel: string;
   ControlTowerSwitchLabel: string;
+  ControlTowerLinkLabel: string;
 }
 
 declare module 'AthenaPowerbiWebPartStrings' {

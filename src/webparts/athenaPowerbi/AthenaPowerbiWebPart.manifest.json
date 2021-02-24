@@ -34,7 +34,8 @@
         "showPageTabs": false,
         "showFiltering": false,
         "hideOnMobile": false,
-        "aspectRatio": "1"
+        "aspectRatio": "1",
+        "controlTowerSwitch": false
       }
     }
   ]

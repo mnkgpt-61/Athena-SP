@@ -39,6 +39,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     aspectRatio: string;
     noAccessMessage: string;
     controlTowerSwitch: boolean;
+    controlTowerLink: string;
 }
 
 var isMobile: boolean;
@@ -64,7 +65,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.hideWebPart();
             return;
         }
-
         if (!this.validateWebPartProperties()) {
             this.createPlaceholderVisual();
             return;
@@ -160,13 +160,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private createPlaceholderVisual(): void {
         this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a a Power BI report embedding here.</div></div>`;
-    }
-
-    private displayLoadingMessage(): void {
-        this.context.statusRenderer.displayLoadingIndicator(
-            this.domElement,
-            "please wait while getting report"
-        );
     }
 
     private getTokenProvider(): any {
@@ -269,16 +262,19 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const containerId: string = "PowerBIContainer_" + this.instanceId;
-        this.domElement.innerHTML = `<div id="${containerId}" class="${styles.athenapowerbi}"></div>`;
+        if(this.properties.controlTowerSwitch){
+            this.domElement.innerHTML = `<div> <a href="${this.properties.controlTowerLink}" target="_blank" class="${styles.block}"></a> </div><div  id="${containerId}" class="${styles.athenapowerbi}"></div> `; 
+        }
+        else{
+            this.domElement.innerHTML = `<div  id="${containerId}" class="${styles.athenapowerbi}"></div> `;
+        }
         const iFrameContainer = document.getElementById(containerId);
-
         let calculatedHeight = this.calculateWebPartHeight();
         this.setWebPartHeight(calculatedHeight);
-
         let configuration: any = this.createPowerBiConfiguration(report);
 
         //console.log("Config" + JSON.stringify(configuration));
-        //this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
             pbi.factories.wpmpFactory,
@@ -413,7 +409,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 }),
                                 PropertyPaneToggle('controlTowerSwitch', {
                                     label: strings.ControlTowerSwitchLabel,
-                                  }),        
+                                }),
+                                PropertyPaneTextField("controlTowerLink", {
+                                    label: strings.ControlTowerLinkLabel,
+                                    disabled: !this.properties.controlTowerSwitch,
+                                }),        
                             ],
                         },
                     ],
