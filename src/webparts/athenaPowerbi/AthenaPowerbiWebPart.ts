@@ -38,8 +38,9 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     hideOnMobile: boolean;
     aspectRatio: string;
     noAccessMessage: string;
-    controlTowerSwitch: boolean;
-    controlTowerLink: string;
+    accessSwitch: boolean;
+    link: string;
+    linkSwitch: boolean;
 }
 
 var isMobile: boolean;
@@ -205,7 +206,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createErrorVisual(): void {
-        if(this.properties.controlTowerSwitch == false){
+        if(this.properties.accessSwitch == true){
             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
         }
         else{
@@ -262,8 +263,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const containerId: string = "PowerBIContainer_" + this.instanceId;
-        if(this.properties.controlTowerSwitch){
-            this.domElement.innerHTML = `<div> <a href="${this.properties.controlTowerLink}" target="_blank" class="${styles.block}"></a> </div><div  id="${containerId}" class="${styles.athenapowerbi}"></div> `; 
+        if(this.properties.linkSwitch){
+            this.domElement.innerHTML = `<div> <a href="${this.properties.link}" target="_blank" class="${styles.block}"></a> </div><div  id="${containerId}" class="${styles.athenapowerbi}"></div> `; 
         }
         else{
             this.domElement.innerHTML = `<div  id="${containerId}" class="${styles.athenapowerbi}"></div> `;
@@ -402,17 +403,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         },
                         {
                             groupName: strings.ErrorGroupName,
-                            groupFields: [   
+                            groupFields: [
+                                PropertyPaneToggle('accessSwitch', {
+                                    label: strings.AccessSwitchLabel,
+                                }),
                                 PropertyPaneTextField("noAccessMessage", {
                                     label: strings.NoAccessLabel,
-                                    disabled: this.properties.controlTowerSwitch,
+                                    disabled: !this.properties.accessSwitch,
                                 }),
-                                PropertyPaneToggle('controlTowerSwitch', {
-                                    label: strings.ControlTowerSwitchLabel,
-                                }),
-                                PropertyPaneTextField("controlTowerLink", {
-                                    label: strings.ControlTowerLinkLabel,
-                                    disabled: !this.properties.controlTowerSwitch,
+                                PropertyPaneToggle('linkSwitch', {
+                                    label: strings.LinkSwitchLabel,
+                                }),  
+                                PropertyPaneTextField("link", {
+                                    label: strings.LinkLabel,
+                                    disabled: !this.properties.linkSwitch,
                                 }),        
                             ],
                         },
