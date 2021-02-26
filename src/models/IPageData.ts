@@ -30,6 +30,14 @@ export interface ILikeCountRecord {
 
 }
 
+export interface ILikeViewCountRecord {
+
+    id: number;
+    likeCount: number;
+    viewCount: number;
+
+}
+
 export interface IExternalAPIData {
 
     url: string;

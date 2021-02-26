@@ -26,6 +26,7 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 // Generic Imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
+import { SharepointPageDataService } from '../../services/SharepointPageDataService';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
@@ -79,8 +80,23 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     else {
       this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
       const data = this.getListData()
-        .then((listdata: any) => {
-          this.transformTemplate(listdata.value, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
+        .then(async (listdata: any) => {
+          console.log("DATA? ", listdata, listdata.value);
+          let listValues = listdata.value;
+          const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
+          const pages = await dataService.GetAllPages();
+          console.log("PAges from service", pages);
+          listValues.forEach(listValue => {
+            const page = pages.find(p => p.id == listValue.ID);
+            if (page) {
+              listValue.likeCount = page.likeCount;
+              listValue.viewCount = page.viewCount;
+            }
+          });
+          console.log("mapped data ", listValues);
+
+
+          this.transformTemplate(listValues, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
               this.context.statusRenderer.clearLoadingIndicator(this.domElement);
               this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
