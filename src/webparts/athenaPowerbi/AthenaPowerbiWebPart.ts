@@ -312,9 +312,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             
             if(this.properties.transparentBackgroundOnMobile) {
-                configuration.settings.background = models.BackgroundType.Transparent
+                configuration.settings.background = models.BackgroundType.Transparent;
             } else {
-                configuration.settings.background = models.BackgroundType.Default
+                configuration.settings.background = models.BackgroundType.Default;
             }
 
         }
