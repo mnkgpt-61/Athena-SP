@@ -27,22 +27,28 @@ import { PowerBiService } from "./../../services/PowerBiService";
 import { render } from "react-dom";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
-    description: string;
+    
+    // PowerBI Report reference
     groupId: string;
     reportId: string;
     sharedReportId: string;
+    // Report size configuration
+    aspectRatio: string;
     fixedHeightOnDesktop: number;
     fixedHeightOnMobile: number;
-    showPageTabs: boolean;
-    showFiltering: boolean;
-    transparentBackgroundOnDesktop: boolean;
-    transparentBackgroundOnMobile: boolean;
+    // Communication setup
+    notAuthorizedMessageSwitch: boolean;
+    notAuthorizedMessage: string;
+    // Link configuration
+    reportClickLinkEnabled: boolean;
+    ReportClickLinkUrl: string;
+    // Advanced Configuration
     hideOnMobile: boolean;
-    aspectRatio: string;
-    noAccessMessage: string;
-    accessSwitch: boolean;
-    link: string;
-    linkSwitch: boolean;
+    showPageNavigationDesktop: boolean;
+    showFilterPaneDesktop: boolean;
+    showFilterPaneMobile: boolean;
+    showtransparentBackgroundOnDesktop: boolean;
+    showtransparentBackgroundOnMobile: boolean;
 }
 
 var isMobile: boolean;
@@ -208,8 +214,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createErrorVisual(): void {
-        if(this.properties.accessSwitch == true){
-            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.noAccessMessage}</div></div>`;
+        if(this.properties.notAuthorizedMessageSwitch == true){
+            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.notAuthorizedMessage}</div></div>`;
         }
         else{
             this.domElement.innerHTML = "";
@@ -265,8 +271,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const containerId: string = "PowerBIContainer_" + this.instanceId;
-        if(this.properties.linkSwitch){
-            this.domElement.innerHTML = `<div> <a href="${this.properties.link}" target="_blank" class="${styles.block}"></a> </div><div  id="${containerId}" class="${styles.athenapowerbi}"></div> `; 
+        if(this.properties.reportClickLinkEnabled){
+            this.domElement.innerHTML = `<div> <a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a> </div><div  id="${containerId}" class="${styles.athenapowerbi}"></div> `; 
         }
         else{
             this.domElement.innerHTML = `<div  id="${containerId}" class="${styles.athenapowerbi}"></div> `;
@@ -276,7 +282,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.setWebPartHeight(calculatedHeight);
         let configuration: any = this.createPowerBiConfiguration(report);
 
-        //console.log("Config" + JSON.stringify(configuration));
+        // console.log("Config" + JSON.stringify(configuration));
 
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
@@ -290,33 +296,36 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private createPowerBiConfiguration(report: PowerBiReport) {
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
 
         let configuration: any = {
             type: "report",
             id: report.id,
-            embedUrl: report.embedUrl,
-            accessToken: azureAccessToken,
-            tokenType: models.TokenType.Aad,
-            permissions: models.Permissions.All,
-            viewMode: models.ViewMode.View,
+            embedUrl: report.embedUrl,              //Embed url received from the PowerBI Report configuration received
+            accessToken: azureAccessToken,          //Access token received from TokenProvider
+            tokenType: models.TokenType.Aad,        //Aad selected because embeding for Organization is chosed over Application embedding
+            permissions: models.Permissions.Read,   //Users can only read the report
+            viewMode: models.ViewMode.View,         //Show in readonly mode
+            layoutType: models.LayoutType.Master,   //Set layout type not to mobile
             settings: {
-                filterPaneEnabled: this.properties.showFiltering,
-                navContentPaneEnabled: this.properties.showPageTabs,
-                background: this.properties.transparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
+                panes: {
+                    pageNavigation: {
+                        visible: this.properties.showPageNavigationDesktop
+                    },
+                    filters: {
+                        visible: this.properties.showFilterPaneDesktop,
+                        expanded: false,
+                    }
+                },
+                background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
             },
         };
         
         // If we are on a mobile device, then handle all properties for mobile
         if (isMobile) {
-            
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
-            
-            if(this.properties.transparentBackgroundOnMobile) {
-                configuration.settings.background = models.BackgroundType.Transparent
-            } else {
-                configuration.settings.background = models.BackgroundType.Default
-            }
-
+            configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
+            configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
         }
 
         return configuration;
@@ -337,59 +346,30 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     },
                     groups: [
                         {
-                            groupName: strings.ReportGroupName,
+                            groupName: strings.PropertyPaneGroupReport,
                             groupFields: [
                                 PropertyPaneTextField("groupId", {
-                                    label: strings.GroupIdFieldLabel,
+                                    label: strings.FieldLabelGroupId,
                                 }),
                                 PropertyPaneTextField("reportId", {
-                                    label: strings.ReportIdFieldLabel,
+                                    label: strings.FieldLabelReportId,
                                 }),
                             ],
                         },
                         {
-                            groupName: strings.MyReportGroupName,
+                            groupName: strings.PropertyPaneGroupMyReport,
                             groupFields: [
                                 PropertyPaneTextField("sharedReportId", {
-                                    label: strings.ReportIdFieldLabel,
+                                    label: strings.FieldLabelReportId,
                                 }),
                             ],
                         },
+                        
                         {
-                            groupName: strings.ReportPropGroupName,
-                            groupFields: [
-                                PropertyPaneToggle("showPageTabs", {
-                                    label: "Show Page Tabs",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneToggle("showFiltering", {
-                                    label: "Show Filtering",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneToggle("transparentBackgroundOnDesktop", {
-                                    label: "Transparent Background on Desktop",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneToggle("transparentBackgroundOnMobile", {
-                                    label: "Transparent Background on Mobile",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                                PropertyPaneToggle("hideOnMobile", {
-                                    label: "Hide on mobile devices",
-                                    onText: "Yes",
-                                    offText: "No",
-                                }),
-                            ],
-                        },
-                        {
-                            groupName: strings.ReportSizeGroupName,
+                            groupName: strings.PropertyPaneGroupReportSize,
                             groupFields: [
                                 PropertyPaneDropdown("aspectRatio", {
-                                    label: "Select a display ratio",
+                                    label: strings.FieldLabelAspectRatioDropdown,
                                     options: [
                                         { key: "1", text: "16:9" },
                                         { key: "2", text: "4:3" },
@@ -398,32 +378,72 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     selectedKey: "1",
                                 }),
                                 PropertyPaneTextField("fixedHeightOnDesktop", {
-                                    label: strings.ReportFixedHeightLabel,
+                                    label: strings.FieldLabelReportFixedHeight,
                                     disabled: !enableFixedHeightField,
                                 }),
                                 PropertyPaneTextField("fixedHeightOnMobile", {
-                                    label: strings.ReportHeightOnMobileLabel,
+                                    label: strings.FieldLabelReportHeightOnMobile,
                                     disabled: false,
                                 }),
                             ],
                         },
                         {
-                            groupName: strings.ErrorGroupName,
+                            groupName: strings.PropertyPaneGroupCommunication,
                             groupFields: [
-                                PropertyPaneToggle('accessSwitch', {
-                                    label: strings.AccessSwitchLabel,
+                                PropertyPaneToggle('notAuthorizedMessageSwitch', {
+                                    label: strings.FieldLabelNotAuthorizedMessageSwitch,
                                 }),
-                                PropertyPaneTextField("noAccessMessage", {
-                                    label: strings.NoAccessLabel,
-                                    disabled: !this.properties.accessSwitch,
+                                PropertyPaneTextField("notAuthorizedMessage", {
+                                    label: strings.FieldLabelNotAuthorizedMessage,
+                                    disabled: !this.properties.notAuthorizedMessageSwitch,
                                 }),
-                                PropertyPaneToggle('linkSwitch', {
-                                    label: strings.LinkSwitchLabel,
+                            ],
+                        },
+                        {
+                            groupName: strings.PropertyPaneGroupLink,
+                            groupFields: [
+                                PropertyPaneToggle('reportClickLinkEnabled', {
+                                    label: strings.FieldLabelEnableReportClickLink,
                                 }),  
-                                PropertyPaneTextField("link", {
-                                    label: strings.LinkLabel,
-                                    disabled: !this.properties.linkSwitch,
+                                PropertyPaneTextField("ReportClickLinkUrl", {
+                                    label: strings.FieldLabelReportClickLinkUrl,
+                                    disabled: !this.properties.reportClickLinkEnabled,
                                 }),        
+                            ],
+                        },
+                        {
+                            groupName: strings.PropertyPaneGroupAdvancedConfiguration,
+                            groupFields: [
+                                PropertyPaneToggle("hideOnMobile", {
+                                    label: strings.FieldLabelEnableHideOnMobile,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("showPageNavigationDesktop", {
+                                    label: strings.FieldLabelEnablePageNavigationDesktop,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("showFilterPaneDesktop", {
+                                    label: strings.FieldLabelEnableFilterPaneDesktop,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("showFilterPaneMobile", {
+                                    label: strings.FieldLabelEnableFilterPaneMobile,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("showtransparentBackgroundOnDesktop", {
+                                    label: strings.FieldLabelEnableTransparentBackgrounDesktop,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("showtransparentBackgroundOnMobile", {
+                                    label: strings.FieldLabelEnableTransparentBackgrounMobile,
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
                             ],
                         },
                     ],
