@@ -291,7 +291,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
 
-
         let configuration: any = {
             type: "report",
             id: report.id,
@@ -303,18 +302,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             settings: {
                 filterPaneEnabled: this.properties.showFiltering,
                 navContentPaneEnabled: this.properties.showPageTabs,
-                panes: {
-                    filters: {
-                        visible: this.properties.showFiltering,
-                    },
-                },
                 background: this.properties.transparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
             },
         };
-        // if(this.properties.transparentBackgroundOnDesktop) {
-        //     configuration.settings.background = models.BackgroundType.Transparent
-        // }
-
         
         // If we are on a mobile device, then handle all properties for mobile
         if (isMobile) {
