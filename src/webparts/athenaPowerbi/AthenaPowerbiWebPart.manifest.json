@@ -33,6 +33,8 @@
         "fixedHeightOnMobile": 1000,
         "showPageTabs": false,
         "showFiltering": false,
+        "transparentBackgroundOnDesktop": false,
+        "transparentBackgroundOnMobile": false,
         "hideOnMobile": false,
         "aspectRatio": "1",
         "accessSwitch": false,

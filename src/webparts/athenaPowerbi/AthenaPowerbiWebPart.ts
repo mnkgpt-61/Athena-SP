@@ -35,6 +35,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     fixedHeightOnMobile: number;
     showPageTabs: boolean;
     showFiltering: boolean;
+    transparentBackgroundOnDesktop: boolean;
+    transparentBackgroundOnMobile: boolean;
     hideOnMobile: boolean;
     aspectRatio: string;
     noAccessMessage: string;
@@ -289,40 +291,34 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
 
-        let configuration: any;
+        let configuration: any = {
+            type: "report",
+            id: report.id,
+            embedUrl: report.embedUrl,
+            accessToken: azureAccessToken,
+            tokenType: models.TokenType.Aad,
+            permissions: models.Permissions.All,
+            viewMode: models.ViewMode.View,
+            settings: {
+                filterPaneEnabled: this.properties.showFiltering,
+                navContentPaneEnabled: this.properties.showPageTabs,
+                background: this.properties.transparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
+            },
+        };
+        
+        // If we are on a mobile device, then handle all properties for mobile
         if (isMobile) {
-            configuration = {
-                type: "report",
-                id: report.id,
-                embedUrl: report.embedUrl,
-                accessToken: azureAccessToken,
-                tokenType: models.TokenType.Aad,
-                permissions: models.Permissions.All,
-                viewMode: models.ViewMode.View,
-                settings: {
-                    panes: {
-                        filters: {
-                            visible: this.properties.showFiltering,
-                        },
-                    },
-                    layoutType: models.LayoutType.MobilePortrait,
-                },
-            };
-        } else {
-            configuration = {
-                type: "report",
-                id: report.id,
-                embedUrl: report.embedUrl,
-                accessToken: azureAccessToken,
-                tokenType: models.TokenType.Aad,
-                permissions: models.Permissions.All,
-                viewMode: models.ViewMode.View,
-                settings: {
-                    filterPaneEnabled: this.properties.showFiltering,
-                    navContentPaneEnabled: this.properties.showPageTabs,
-                },
-            };
+            
+            configuration.settings.layoutType = models.LayoutType.MobilePortrait;
+            
+            if(this.properties.transparentBackgroundOnMobile) {
+                configuration.settings.background = models.BackgroundType.Transparent
+            } else {
+                configuration.settings.background = models.BackgroundType.Default
+            }
+
         }
+
         return configuration;
     }
 
@@ -369,6 +365,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 }),
                                 PropertyPaneToggle("showFiltering", {
                                     label: "Show Filtering",
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("transparentBackgroundOnDesktop", {
+                                    label: "Transparent Background on Desktop",
+                                    onText: "Yes",
+                                    offText: "No",
+                                }),
+                                PropertyPaneToggle("transparentBackgroundOnMobile", {
+                                    label: "Transparent Background on Mobile",
                                     onText: "Yes",
                                     offText: "No",
                                 }),
