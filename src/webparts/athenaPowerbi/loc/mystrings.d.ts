@@ -1,22 +1,40 @@
 declare interface IAthenaPowerbiWebPartStrings {
-  PropertyPaneDescription: string;
-  ReportGroupName: string;
-  MyReportGroupName: string;
-  ReportPropGroupName: string;
-  ReportSizeGroupName: string;
-  ErrorGroupName: string;
-  DescriptionFieldLabel: string;
-  ReportIdFieldLabel: string;
-  GroupIdFieldLabel: string;
-  ReportFixedHeightLabel: string;
-  ReportHeightOnMobileLabel: string;
-  NoAccessLabel: string;
-  AccessSwitchLabel: string;
-  LinkLabel: string;
-  LinkSwitchLabel: string;
+    PropertyPaneDescription: string;
+
+    // PowerBI Report reference
+    PropertyPaneGroupReport: string;
+    PropertyPaneGroupMyReport: string;
+    FieldLabelReportId: string;
+    FieldLabelGroupId: string;
+
+    // Report size configuration
+    PropertyPaneGroupReportSize: string;
+    FieldLabelAspectRatioDropdown: string;
+    FieldLabelReportFixedHeight: string;
+    FieldLabelReportHeightOnMobile: string;
+
+    // Communication setup
+    PropertyPaneGroupCommunication: string;
+    FieldLabelNotAuthorizedMessageSwitch: string;
+    FieldLabelNotAuthorizedMessage: string;
+
+    // Link configuration
+    PropertyPaneGroupLink: string;
+    FieldLabelEnableReportClickLink: string;
+    FieldLabelReportClickLinkUrl: string;
+
+    // Advanced Configuration
+    PropertyPaneGroupAdvancedConfiguration: string;
+    PropertyPaneGroupAdvancedConfiguration: string;
+    FieldLabelEnableHideOnMobile: string;
+    FieldLabelEnablePageNavigationDesktop: string;
+    FieldLabelEnableFilterPaneDesktop: string;
+    FieldLabelEnableFilterPaneMobile: string;
+    FieldLabelEnableTransparentBackgrounDesktop: string;
+    FieldLabelEnableTransparentBackgrounMobile: string;
 }
 
-declare module 'AthenaPowerbiWebPartStrings' {
-  const strings: IAthenaPowerbiWebPartStrings;
-  export = strings;
+declare module "AthenaPowerbiWebPartStrings" {
+    const strings: IAthenaPowerbiWebPartStrings;
+    export = strings;
 }
