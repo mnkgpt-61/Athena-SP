@@ -34,7 +34,9 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     sharedReportId: string;
     // Report size configuration
     aspectRatio: string;
+    reportFitToScreen: boolean;
     fixedHeightOnDesktop: number;
+    fixedWidthOnDesktop: number;
     fixedHeightOnMobile: number;
     // Communication setup
     notAuthorizedMessageSwitch: boolean;
@@ -61,7 +63,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         "https://analysis.windows.net/powerbi/api";
 
     public render(): void {
-
         this.initializePropertyPaneSettings();
 
         this.initializeIsMobile();
@@ -150,7 +151,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private setWebPartHeight(height: number): void {
-        this.domElement.style.height = height + "px";
+
+        if(this.properties.reportFitToScreen == true){
+            let newHeight: number = window.innerHeight - 128;
+            let newWidth: number = Number((newHeight*16/9).toFixed(0));
+            this.domElement.style.height = newHeight + "px";
+            this.domElement.style.width =  newWidth + "px";
+        }
+        else{
+            this.domElement.style.height = height + "px";
+        }
     }
 
     private validateWebPartProperties(): boolean {
@@ -223,7 +233,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private calculateWebPartHeight(): number {
-        
+
         let domElementWidth: number = this.domElement.offsetWidth;
         let wideScreenHeight: number = Number(
             ((domElementWidth / 16) * 9).toFixed(0)
@@ -278,11 +288,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.innerHTML = `<div  id="${containerId}" class="${styles.athenapowerbi}"></div> `;
         }
         const iFrameContainer = document.getElementById(containerId);
+        document.getElementById(containerId).parentElement.style.margin = "auto";
         let calculatedHeight = this.calculateWebPartHeight();
         this.setWebPartHeight(calculatedHeight);
         let configuration: any = this.createPowerBiConfiguration(report);
-
-        // console.log("Config" + JSON.stringify(configuration));
 
         const powerbi = new pbi.service.Service(
             pbi.factories.hpmFactory,
@@ -376,6 +385,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                         { key: "3", text: "Fixed height" },
                                     ],
                                     selectedKey: "1",
+                                }),
+                                PropertyPaneToggle("reportFitToScreen", {
+                                    label: strings.FieldLabelReportFitToScreen,
+                                    onText: "Yes",
+                                    offText: "No",
                                 }),
                                 PropertyPaneTextField("fixedHeightOnDesktop", {
                                     label: strings.FieldLabelReportFixedHeight,

@@ -1,28 +1,29 @@
 declare interface IAthenaPowerbiWebPartStrings {
     PropertyPaneDescription: string;
-
+  
     // PowerBI Report reference
     PropertyPaneGroupReport: string;
     PropertyPaneGroupMyReport: string;
     FieldLabelReportId: string;
     FieldLabelGroupId: string;
-
+  
     // Report size configuration
     PropertyPaneGroupReportSize: string;
+    FieldLabelReportFitToScreen: string;
     FieldLabelAspectRatioDropdown: string;
     FieldLabelReportFixedHeight: string;
     FieldLabelReportHeightOnMobile: string;
-
+  
     // Communication setup
     PropertyPaneGroupCommunication: string;
     FieldLabelNotAuthorizedMessageSwitch: string;
     FieldLabelNotAuthorizedMessage: string;
-
+  
     // Link configuration
     PropertyPaneGroupLink: string;
     FieldLabelEnableReportClickLink: string;
     FieldLabelReportClickLinkUrl: string;
-
+  
     // Advanced Configuration
     PropertyPaneGroupAdvancedConfiguration: string;
     PropertyPaneGroupAdvancedConfiguration: string;
@@ -32,9 +33,10 @@ declare interface IAthenaPowerbiWebPartStrings {
     FieldLabelEnableFilterPaneMobile: string;
     FieldLabelEnableTransparentBackgrounDesktop: string;
     FieldLabelEnableTransparentBackgrounMobile: string;
-}
-
-declare module "AthenaPowerbiWebPartStrings" {
+  }
+  
+  declare module "AthenaPowerbiWebPartStrings" {
     const strings: IAthenaPowerbiWebPartStrings;
     export = strings;
-}
+  }
+  
