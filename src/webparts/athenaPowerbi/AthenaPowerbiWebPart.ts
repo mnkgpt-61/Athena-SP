@@ -191,7 +191,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private getSuitBarAndHeaderHeight(): number{
         let suitBarheight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
-        let headerheight = document.getElementById("spSiteHeader").offsetHeight; //spSiteHeader
+        let headerheight = document.getElementById("spSiteHeader").offsetHeight;
         let combinedheight = suitBarheight + headerheight;
         return combinedheight;
     }
