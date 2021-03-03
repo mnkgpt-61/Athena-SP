@@ -153,8 +153,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private setWebPartHeight(height: number): void {
 
         if(this.properties.reportFitToScreen == true){
-            let newHeight: number = window.innerHeight - 128;
-            let newWidth: number = Number((newHeight*16/9).toFixed(0));
+            let barHeight = this.getSuitBarAndHeaderHeight();
+            let newHeight: number = window.innerHeight - barHeight;
+            let newWidth: number;
+            switch (this.properties.aspectRatio) {
+                case "1":
+                    newWidth = Number((newHeight*16/9).toFixed(0));
+                    break;
+                case "2":
+                    newWidth = Number((newHeight*4/3).toFixed(0)); 
+                    break;
+                case "3":
+                    newWidth = Number((newHeight*16/9).toFixed(0));
+                    break;
+            }
             this.domElement.style.height = newHeight + "px";
             this.domElement.style.width =  newWidth + "px";
         }
@@ -175,6 +187,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return false;
         }
         return true;
+    }
+
+    private getSuitBarAndHeaderHeight(): number{
+        let suitBarheight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
+        let headerheight = document.getElementById("spSiteHeader").offsetHeight; //spSiteHeader
+        let combinedheight = suitBarheight + headerheight;
+        return combinedheight;
     }
 
     private createPlaceholderVisual(): void {
