@@ -30,6 +30,7 @@
         "sharedReportId": "",
         
         "aspectRatio": "1",
+        "reportFitToScreen": "true",
         "fixedHeightOnDesktop": 200,
         "fixedHeightOnMobile": 1000,
         

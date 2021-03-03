@@ -10,6 +10,7 @@ define([], function () {
 
     // Report size configuration
     "PropertyPaneGroupReportSize": "Configure report size",
+    "FieldLabelReportFitToScreen": "Fit to screen",
     "FieldLabelAspectRatioDropdown": "Select a display ratio",
     "FieldLabelReportFixedHeight": "Fixed report height on non-mobile devices",
     "FieldLabelReportHeightOnMobile": "Fixed report height on Mobile (clear field if report is not mobile enabled)",
