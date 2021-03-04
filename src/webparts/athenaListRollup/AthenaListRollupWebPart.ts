@@ -238,30 +238,27 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
         if (this.properties.listName) {
           if (this.properties.listName !== this.defaultListKeyValue) {
-            this.dataService.getListColumnNames(this.properties.listId, "Hidden eq false and ReadOnlyField eq false")
+            this.dataService.getListColumnNames(this.properties.listId, "Hidden eq false")
               .then((columns) => {
                 columns.columnInternalNames.push(
-                  { key: "Created", value: "Created", istype: "DateTime", lookupField: null },
-                  { key: "Created By", value: "Author", istype: "User", lookupField: null },
-                  { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
-                  { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
-                  { key: "ID", value: "ID", istype: "Counter", lookupField: null },
                   { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
                 );
 
+                columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
                 columns.columnInternalNames.map((column: any) => {
                   if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
                     this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
                     this._columnOptions.push({ key: column.value + "/Name", text: column.key + " (Name)" });
                   }
                   else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
-                    this._columnOptions.push({ key: column.value + "/" + column.lookupField, text: column.key + " (" + column.lookupField + ")" });
+                    if (column.LookupList !== undefined && column.LookupList !== null && column.LookupList != "") {
+                      this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+                    }
                   }
-                  else {
+                  else if (column.istype !== "Computed") {
                     this._columnOptions.push({ key: column.value, text: column.key });
                   }
                 });
-                columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
 
                 this._columnOptionsDisabled = false;
                 this.context.statusRenderer.clearLoadingIndicator(this.domElement);
@@ -333,29 +330,27 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this._columnOptions = [];
 
         let dataService = new ListService.ListService(this.context, this.context.serviceScope);
-        dataService.getListColumnNames(this.properties.listId, "Hidden eq false and ReadOnlyField eq false")
+        dataService.getListColumnNames(this.properties.listId, "Hidden eq false")
           .then((columns) => {
             columns.columnInternalNames.push(
-              { key: "Created", value: "Created", istype: "DateTime", lookupField: null },
-              { key: "Created By", value: "Author", istype: "User", lookupField: null },
-              { key: "Modified", value: "Modified", istype: "DateTime", lookupField: null },
-              { key: "Modified By", value: "Editor", istype: "User", lookupField: null },
-              { key: "ID", value: "ID", istype: "Counter", lookupField: null },
               { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
-              );
+            );
+
+            columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
             columns.columnInternalNames.map((column: any) => {
               if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
                 this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
                 this._columnOptions.push({ key: column.value + "/Name", text: column.key + " (Name)" });
               }
               else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
-                this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+                if (column.LookupList !== undefined && column.LookupList !== null && column.LookupList != "") {
+                  this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+                }
               }
-              else {
+              else if (column.istype !== "Computed") {
                 this._columnOptions.push({ key: column.value, text: column.key });
               }
             });
-            columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
 
             this.properties.columnNames = ["Title"];
             this._columnOptionsDisabled = false;
