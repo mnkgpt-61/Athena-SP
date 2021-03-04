@@ -2,14 +2,6 @@
   "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
   "version": "2.0",
   "bundles": {
-    "athena-customizations-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaCustomizations/AthenaCustomizationsWebPart.js",
-          "manifest": "./src/webparts/athenaCustomizations/AthenaCustomizationsWebPart.manifest.json"
-        }
-      ]
-    },
     "athena-powerbi-web-part": {
       "components": [
         {
@@ -61,7 +53,6 @@
   },
   "externals": {},
   "localizedResources": {
-    "AthenaCustomizationsWebPartStrings": "lib/webparts/athenaCustomizations/loc/{locale}.js",
     "AthenaPowerbiWebPartStrings": "lib/webparts/athenaPowerbi/loc/{locale}.js",
     "AthenaAlertsWebPartStrings": "lib/webparts/athenaAlerts/loc/{locale}.js",
     "AthenaListRollupWebPartStrings": "lib/webparts/athenaListRollup/loc/{locale}.js",
