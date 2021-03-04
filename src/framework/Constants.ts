@@ -1,0 +1,10 @@
+export class Constants {
+    public static defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
+    public static controltypeDropdown: string = "dropdown";
+    public static controltypeButtons: string = "buttons";
+    public static valueYes: string = "Yes";
+    public static valueNo: string = "No";
+    public static layoutVertical: string = "Vertical";
+    public static layoutHorisontal: string = "Horisontal";
+    public static editMode: string = "Mode=Edit";
+}

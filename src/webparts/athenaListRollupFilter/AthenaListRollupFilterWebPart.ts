@@ -13,6 +13,7 @@ import { DynamicProperty } from '@microsoft/sp-component-base';
 // React imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
+import { Checkbox } from 'office-ui-fabric-react/lib/Checkbox';
 
 // PnP imports
 import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
@@ -24,8 +25,9 @@ import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athena
 
 import ManageFilterOptions from './components/ManageFilterOptions';
 import ListRollupFilter from './components/ListRollupFilter';
-import { IListRollupFilterProps } from './components/IListRollupFilterProps';
+import { IListRollupFilterProps } from './components/ListRollupFilter';
 import { IFilterSelected } from '../../models/IFilterSelected';
+import { Constants } from '../../framework/Constants';
 
 //
 export interface IAthenaListRollupFilterWebPartProps extends IAthenaBaseProperties {
@@ -129,11 +131,27 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
                       required: true,
                     },
                     {
+                      id: "ControlType",
+                      title: strings.PanelFilterControlType,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [{ key: Constants.controltypeDropdown, text: strings.ControlDropDown }, { key: Constants.controltypeButtons, text: strings.ControlButtons }],
+                      defaultValue: Constants.controltypeButtons,
+                      required: true,
+                    },
+                    {
                       id: "MultiSelect",
                       title: strings.PanelFilterMultiSelect,
                       type: CustomCollectionFieldType.dropdown,
-                      options: [{ key: 'Yes', text: strings.TextYes }, { key: 'No', text: strings.TextNo }],
-                      defaultValue: "No",
+                      options: [{ key: Constants.valueYes, text: strings.TextYes }, { key: Constants.valueNo, text: strings.TextNo }],
+                      defaultValue: Constants.valueNo,
+                      required: true,
+                    },
+                    {
+                      id: "ShowLabel",
+                      title: strings.PanelFilterShowLabel,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [{ key: Constants.valueYes, text: strings.TextYes }, { key: Constants.valueNo, text: strings.TextNo }],
+                      defaultValue: Constants.valueYes,
                       required: true,
                     },
                     {
@@ -173,8 +191,8 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
               groupFields: [
                 PropertyPaneDropdown('displayLayout', {
                   label: strings.DisplayLayoutLabel,
-                  options: [{ key: 'Horisontal', text: strings.DisplayLayoutHorizontalLabel }, { key: 'Vertical', text: strings.DisplayLayoutVerticalLabel }],
-                  selectedKey: "Horisontal"
+                  options: [{ key: Constants.layoutHorisontal, text: strings.DisplayLayoutHorizontalLabel }, { key: Constants.layoutVertical, text: strings.DisplayLayoutVerticalLabel }],
+                  selectedKey: Constants.layoutHorisontal
                 })
               ]
             }

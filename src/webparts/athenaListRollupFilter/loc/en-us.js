@@ -30,6 +30,10 @@ define([], function () {
     "DisplayLayoutLabel": "Select Layout",
     "DisplayLayoutVerticalLabel": "Vertical",
     "DisplayLayoutHorizontalLabel": "Horisontal",
-    "DisplayLayoutGroupName": "Layout Options"
+    "DisplayLayoutGroupName": "Layout Options",
+    "ControlDropDown":"Dropdown Menu",
+    "ControlButtons": "Buttons",
+    "PanelFilterControlType": "Filter Control Type",
+    "PanelFilterShowLabel": "Show Label"
   }
 });

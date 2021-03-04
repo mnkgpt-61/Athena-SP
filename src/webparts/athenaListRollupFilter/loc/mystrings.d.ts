@@ -32,6 +32,11 @@ declare interface IAthenaListRollupFilterWebPartStrings {
   PlaceholderIconText: string;
   PlaceholderDescription: string;
   PlaceholderButton: string;
+  ControlDropDown: string;
+  ControlButtons: string;
+  PanelFilterControlType: string;
+  PanelFilterShowLabel: string;
+  
 }
 
 declare module 'AthenaListRollupFilterWebPartStrings' {

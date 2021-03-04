@@ -24,7 +24,8 @@
       },
       "officeFabricIconFontName": "PageListFilter",
       "properties": {
-        "description": "Filters for the Athena List WebPart"
+        "description": "Filters for the Athena List WebPart",
+        "displayLayout": "Horisontal"
       }
     }
   ]

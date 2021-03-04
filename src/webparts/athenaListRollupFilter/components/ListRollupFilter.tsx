@@ -1,36 +1,46 @@
-import * as React from 'react';
-import styles from './ListRollupFilter.module.scss';
-import { IListRollupFilterProps } from './IListRollupFilterProps';
-import { Dropdown, IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
+// PnP and React
+import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
+import * as React from 'react';
 
-import * as strings from 'AthenaListRollupFilterWebPartStrings';
-
+// Athena Imports
+import ListRollupFilterControlDropdown from './ListRollupFilterControlDropDown';
+import ListRollupFilterControlButtons from './ListRollupFilterControlButtons';
 import { IFilterSelected } from '../../../models/IFilterSelected';
-import { IFilterDropDownList } from '../../../models/IFilterDropDownList';
+import { IFilterControlOptions } from '../../../models/IFilterControlOptions';
 import { IFilterReturn, IFilterReturnMulti } from '../../../models/IFilterReturn';
+import { Constants } from '../../../framework/Constants';
+import * as strings from 'AthenaListRollupFilterWebPartStrings';
+import styles from './ListRollupFilter.module.scss';
 
+export interface IListRollupFilterProps {
+  filterLists: any[];
+  filterListsOptions: any;
+  onEventSelected: (event: any) => void;
+  doConfigure: boolean;
+  onConfigure: () => void;
+  displayLayout: string;
+}
 
 export interface IListRollupFilterState {
   SelectedFilters: IFilterSelected[];
-  DropdownLists: IFilterDropDownList[];
+  FilterControlLists: IFilterControlOptions[];
 }
 
 export default class ListRollupFilter extends React.Component<IListRollupFilterProps, IListRollupFilterState> {
-  private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
   constructor(props, state) {
     super(props);
-    this.state = { SelectedFilters: [], DropdownLists: [] };
+    this.state = { SelectedFilters: [], FilterControlLists: [] };
   }
 
   public componentDidMount(): void {
     let regex = new RegExp(/^[0-9a-zA-Z ]*$/);
-    let dropdownLists: IFilterDropDownList[] = [];
+    let filterControlLists: IFilterControlOptions[] = [];
     if (this.props.filterLists && this.props.filterLists.length > 0) {
       this.props.filterLists.forEach((ddl) => {
         let options: any[] = [];
-        if (ddl.MultiSelect === "No") {
-          options.push({ key: this.defaultListKeyValue, text: strings.DropDownSelectLabel });
+        if (ddl.MultiSelect === Constants.valueNo && ddl.ControlType === Constants.controltypeDropdown) {
+          options.push({ key: Constants.defaultListKeyValue, text: strings.DropDownSelectLabel });
         }
 
         if (this.props.filterListsOptions && this.props.filterListsOptions.length > 0) {
@@ -40,16 +50,16 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
             }
           });
         }
-        dropdownLists.push({ key: ddl.uniqueId, title: regex.exec(ddl.FilterCatagory)[0], multi: ddl.MultiSelect, options: options });
+        filterControlLists.push({ key: ddl.uniqueId, title: regex.exec(ddl.FilterCatagory)[0], multi: ddl.MultiSelect, options: options, displayLabel: ddl.ShowLabel, controltype: ddl.ControlType });
       });
     }
-    this.setState({ SelectedFilters: [], DropdownLists: dropdownLists });
+    this.setState({ SelectedFilters: [], FilterControlLists: filterControlLists });
   }
 
   public render(): React.ReactElement<IListRollupFilterProps> {
     return (
       <div className={styles.ListRollupFilter}>
-        {(this.props.doConfigure && window.location.search.indexOf("Mode=Edit") >= 0) &&
+        {(this.props.doConfigure && window.location.search.indexOf(Constants.editMode) >= 0) &&
           <Placeholder
             iconName='Edit'
             iconText={strings.PlaceholderIconText}
@@ -58,35 +68,33 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
             onConfigure={this.props.onConfigure} />}
         {!this.props.doConfigure &&
           <div className={styles.container}>
-            {(this.props.displayLayout === "Horisontal") &&
+            {(this.props.displayLayout === undefined || this.props.displayLayout === null || this.props.displayLayout === Constants.layoutHorisontal) &&
               <div className={styles.row}>
-                {this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
-                  return (
-                    <div className={styles.columnHorisontal}>
-                      {(element.multi === "No")
-                        ?
-                        <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
-                        :
-                        <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
-                      }
-                    </div>
-                  );
+                {this.state.FilterControlLists && this.state.FilterControlLists.map((element, index) => {
+                  if (element.controltype === Constants.controltypeDropdown) {
+                    return (
+                      <ListRollupFilterControlDropdown displayLayout={this.props.displayLayout} element={element} onChange={this.onFilterChange} defaultSelectedKey={Constants.defaultListKeyValue}></ListRollupFilterControlDropdown>
+                    );
+                  }
+                  else {
+                    return (
+                      <ListRollupFilterControlButtons displayLayout={this.props.displayLayout} element={element} onChange={this.onFilterChange} defaultSelectedKey={Constants.defaultListKeyValue}></ListRollupFilterControlButtons>
+                    );
+                  }
                 })}
               </div>
             }
-            {(this.props.displayLayout === "Vertical") && this.state.DropdownLists && this.state.DropdownLists.map((element, index) => {
-              return (
-                <div className={styles.row}>
-                  <div className={styles.columnVertical}>
-                    {(element.multi === "No")
-                      ?
-                      <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, false); }} options={element.options} defaultSelectedKey={this.defaultListKeyValue} />
-                      :
-                      <Dropdown id={element.key} placeholder={strings.DropDownSelectLabel} label={element.title} styles={{ label: { color: "inherit" } }} className={styles.dropdownStyles} onChange={(e, item) => { this.onDropdownChange(e, item, element.key, true); }} options={element.options} multiSelect />
-                    }
-                  </div>
-                </div>
-              );
+            {(this.props.displayLayout === Constants.layoutVertical) && this.state.FilterControlLists && this.state.FilterControlLists.map((element, index) => {
+              if (element.controltype === Constants.controltypeDropdown) {
+                return (
+                  <ListRollupFilterControlDropdown displayLayout={this.props.displayLayout} element={element} onChange={this.onFilterChange} defaultSelectedKey={Constants.defaultListKeyValue}></ListRollupFilterControlDropdown>
+                );
+              }
+              else {
+                return (
+                  <ListRollupFilterControlButtons displayLayout={this.props.displayLayout} element={element} onChange={this.onFilterChange} defaultSelectedKey={Constants.defaultListKeyValue}></ListRollupFilterControlButtons>
+                );
+              }
             })
             }
           </div>
@@ -95,7 +103,7 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
     );
   }
 
-  public onDropdownChange = ((e: React.FormEvent<HTMLDivElement>, item: IDropdownOption, id: string, isMulti: boolean) => {
+  public onFilterChange = ((e: React.FormEvent<HTMLDivElement>, item: IDropdownOption, id: string, isMulti: boolean) => {
     if (item && (e.type === "change" || e.type === "click")) {
       let selections: IFilterSelected[] = [];
       let found: boolean = false;
@@ -104,7 +112,7 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
           if (element.id === id) {
             found = true;
             if (isMulti === false) {  // Single selection control
-              if (item.key !== this.defaultListKeyValue) {
+              if (item.key !== Constants.defaultListKeyValue) {
                 selections.push({ id: id, items: [item] });
               }
             }
@@ -124,13 +132,13 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
         });
 
         if (found === false) {
-          if (item.key !== this.defaultListKeyValue) {
+          if (item.key !== Constants.defaultListKeyValue) {
             selections.push({ id: id, items: [item] }); // New dropdown control
           }
         }
       }
       else {
-        if (item.key !== this.defaultListKeyValue) {
+        if (item.key !== Constants.defaultListKeyValue) {
           selections.push({ id: id, items: [item] }); // First item
         }
       }
