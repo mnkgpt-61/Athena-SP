@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "e045b21e-7375-42c6-935e-a1ca54c8642a",
+  "alias": "AthenaHidePageTitleWebPart",
+  "componentType": "WebPart",
+
+  "version": "*",
+  "manifestVersion": 2,
+
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "Other" },
+    "title": { "default": "Athena Hide The Title" },
+    "description": { "default": "Web part will hide the page title" },
+    "officeFabricIconFontName": "Settings",
+    "properties": {
+      "description": "athenaHidePageTitle",
+      "hidePageTitle": ""
+    }
+  }]
+}

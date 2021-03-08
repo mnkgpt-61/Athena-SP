@@ -49,6 +49,14 @@
           "manifest": "./src/webparts/athenaMostUsedReports/AthenaMostUsedReportsWebPart.manifest.json"
         }
       ]
+    },
+    "athena-hide-page-title-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaHidePageTitle/AthenaHidePageTitleWebPart.js",
+          "manifest": "./src/webparts/athenaHidePageTitle/AthenaHidePageTitleWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -60,6 +68,7 @@
     "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js",
     "ControlStrings": "node_modules/@pnp/spfx-controls-react/lib/loc/{locale}.js",
     "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",
-    "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js"
+    "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js",
+    "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js"
   }
 }

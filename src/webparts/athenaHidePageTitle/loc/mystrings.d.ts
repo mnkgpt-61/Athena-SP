@@ -1,0 +1,11 @@
+declare interface IAthenaHidePageTitleWebPartStrings {
+  PropertyPaneDescription: string;
+  BasicGroupName: string;
+  DescriptionFieldLabel: string;
+  HidePageTitleLabel: string;
+}
+
+declare module 'AthenaHidePageTitleWebPartStrings' {
+  const strings: IAthenaHidePageTitleWebPartStrings;
+  export = strings;
+}
