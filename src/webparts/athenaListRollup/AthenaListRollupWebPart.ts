@@ -81,20 +81,21 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
       const data = this.getListData()
         .then(async (listdata: any) => {
-          console.log("DATA? ", listdata, listdata.value);
           let listValues = listdata.value;
-          const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
-          const pages = await dataService.GetAllPages();
-          console.log("PAges from service", pages);
-          listValues.forEach(listValue => {
-            const page = pages.find(p => p.id == listValue.ID);
-            if (page) {
-              listValue.likeCount = page.likeCount;
-              listValue.viewCount = page.viewCount;
-            }
-          });
-          console.log("mapped data ", listValues);
 
+          if(this.properties.listName == "Site Pages"){
+            const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
+            const pages = await dataService.GetAllPages();
+            listValues.forEach(listValue => {
+              const page = pages.find(p => p.id == listValue.ID);
+              if (page) {
+                listValue.likeCount = page.likeCount;
+                listValue.viewCount = page.viewCount;
+              }
+            });
+          }
+
+          console.log("Pages data: ", listValues);
 
           this.transformTemplate(listValues, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
