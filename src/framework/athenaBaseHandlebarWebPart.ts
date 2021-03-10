@@ -47,8 +47,7 @@ export abstract class AthenaBaseHandlebarWebPart<T extends IAthenaBaseHandlebarP
         if (templateUrl === undefined) {
             return this.handlebarsService.transformTemplate(Utilities.TrimRightString(this.properties.templateFolder, "/") + this.properties.templateName, data);
         }
-        else
-        {
+        else {
             return this.handlebarsService.transformTemplate(templateUrl, data);
         }
     }

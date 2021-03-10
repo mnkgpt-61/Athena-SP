@@ -1,9 +1,9 @@
 import { ServiceScope } from '@microsoft/sp-core-library';
-import { IWebPartContext } from '@microsoft/sp-webpart-base';
-import { IPropertyPaneDropdownOption, PropertyPaneCheckbox } from '@microsoft/sp-property-pane';
-import { SPHttpClient, ISPHttpClientOptions, SPHttpClientResponse } from '@microsoft/sp-http';
+import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { ArrayHelper } from '../framework/ArrayHelper';
 import { IColumnModel } from '../models/IColumnModel';
+import { WebPartContext } from '@microsoft/sp-webpart-base';
 
 export interface IListService {
   getListNames(defaultKeyText: string, defaultKey: string, listTemplate: string): Promise<IPropertyPaneDropdownOption[]>;
@@ -28,7 +28,7 @@ export class ListService implements IListService {
   };
 
   private _arrayHelper: ArrayHelper = new ArrayHelper();
-  public constructor(private context: IWebPartContext, private serviceScope: ServiceScope) {
+  public constructor(private context: WebPartContext, private serviceScope: ServiceScope) {
   }
 
   /**

@@ -139,6 +139,16 @@ export class Utilities {
         return ares;
     }
 
+    public static padLeft(num: number, padChar: string, size: number): string {
+        var text: string = num + "";
+        return (String(padChar).repeat(size) + text).substr((size * -1), size);
+    }
+
+    public static getDate(): string {
+        var t = new Date();
+        return this.padLeft(t.getMinutes(), "0", 2) + ":" + this.padLeft(t.getSeconds(), "0", 2) + ":" + this.padLeft(t.getMilliseconds(), "0", 3);
+    }
+
     /*
      Returns the current site collection URL - e.g. "https://yourdomain.sharepoint.com/sites/somesite"
      */

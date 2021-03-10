@@ -1,18 +1,18 @@
 //  Microsoft Imports
 import { Version } from '@microsoft/sp-core-library';
-import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
-import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
-import { escape } from '@microsoft/sp-lodash-subset';
+import { SPHttpClient, SPHttpClientResponse, ODataVersion } from '@microsoft/sp-http';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
 
 // Dynamic WebPart Connections
 import { DynamicProperty } from '@microsoft/sp-component-base';
 import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
-import { DynamicDataSharedDepth, PropertyPaneDynamicFieldSet, PropertyPaneDynamicField } from '@microsoft/sp-property-pane';
+import { PropertyPaneDynamicFieldSet, PropertyPaneDynamicField } from '@microsoft/sp-property-pane';
 
 //  Project Imports
 import styles from './AthenaListRollupWebPart.module.scss';
 import * as strings from 'AthenaListRollupWebPartStrings';
 import * as ListService from '../../services/ListService';
+import * as SearchService from '../../services/SearchService';
 import { Utilities } from '../../framework/Utilities';
 import { AthenaBaseHandlebarWebPart, IAthenaBaseHandlebarProperties } from '../../framework/athenaBaseHandlebarWebPart';
 import { IFilterReturn } from '../../models/IFilterReturn';
@@ -26,7 +26,6 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 // Generic Imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
-import { SharepointPageDataService } from '../../services/SharepointPageDataService';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
@@ -39,6 +38,15 @@ export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarPrope
   filterByCollectionData: any[];
   itemCount: string;
   userFilter: DynamicProperty<string>;
+  includeLikesAndViews: boolean;
+  updateViewLikes: boolean;
+  updateViewLinkInfo: any;
+}
+
+export interface ILikesViewsInfo {
+  id: string;
+  likes: string;
+  views: string;
 }
 
 export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<IAthenaListRollupWebPartProps> {
@@ -47,6 +55,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private _columnOptions: IPropertyPaneDropdownOption[] = [];
   private _columnOptionsDisabled: boolean = true;
   private dataService: ListService.ListService;
+  private searchService: SearchService.SearchService;
+
   private _templateOptions: IPropertyPaneDropdownOption[];
   private _templateOptionsDisabled: boolean = true;
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
@@ -56,10 +66,17 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   public readonly queryColNames = { Array: [] as string[] };
   private _templateFolder: string = "SiteAssets/templates/ListTemplates";
 
+  protected onInit(): Promise<void> {
+    this.properties.updateViewLikes = true;
+    this.properties.updateViewLinkInfo = null;
+    return super.onInit();
+  }
+
   private _onConfigure = (): void => {
     this.context.propertyPane.open();
   }
 
+  // @ts-ignore
   protected get propertiesMetadata(): IWebPartPropertiesMetadata {
     return {
       "userFilter": { dynamicPropertyType: "object" }
@@ -75,26 +92,37 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       else {
         this.domElement.innerHTML = "";
       }
-
     }
     else {
-      this.context.statusRenderer.displayLoadingIndicator(this.domElement, "Loading");
+      this.context.statusRenderer.displayLoadingIndicator(this.domElement, "");
+      if (this.properties.updateViewLikes !== undefined && this.properties.updateViewLikes !== null && this.properties.updateViewLikes === true) {
+        this.searchService = new SearchService.SearchService(this.context);
+        this.properties.updateViewLinkInfo = await this.searchService.getLikesAndViews(this.properties.listId);
+        this.properties.updateViewLikes = false;
+      }
+
       const data = this.getListData()
         .then(async (listdata: any) => {
-          console.log("DATA? ", listdata, listdata.value);
           let listValues = listdata.value;
-          const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
-          const pages = await dataService.GetAllPages();
-          console.log("PAges from service", pages);
-          listValues.forEach(listValue => {
-            const page = pages.find(p => p.id == listValue.ID);
-            if (page) {
-              listValue.likeCount = page.likeCount;
-              listValue.viewCount = page.viewCount;
+          let allCells: ILikesViewsInfo[] = [];
+          if (this.properties.includeLikesAndViews !== undefined && this.properties.includeLikesAndViews === true) {
+            if (this.properties.updateViewLinkInfo !== undefined && this.properties.updateViewLinkInfo !== null && this.properties.updateViewLinkInfo !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult !== null && this.properties.updateViewLinkInfo.PrimaryQueryResult.RelevantResults !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult.RelevantResults !== null) {
+              this.properties.updateViewLinkInfo.PrimaryQueryResult.RelevantResults.Table.Rows.forEach(row => {
+                const cellListItemId = row.Cells.find(c => c.Key === "ListItemId");
+                if (cellListItemId !== undefined && cellListItemId !== null && cellListItemId.Value !== null && cellListItemId.Value !== undefined) {
+                  const cellViewsCount = row.Cells.find(c => c.Key === "ViewCount");
+                  const cellLikesCount = row.Cells.find(c => c.Key === "LikesCount");
+                  allCells.push({ id: cellListItemId.Value, likes: cellLikesCount.Value !== null && cellLikesCount.Value !== undefined ? cellLikesCount.Value : "0", views: cellViewsCount.Value !== null && cellViewsCount.Value !== undefined ? cellViewsCount.Value : "0" });
+                }
+              });
             }
-          });
-          console.log("mapped data ", listValues);
 
+            listValues.forEach(listValue => {
+              const cell = allCells.find(p => p.id == listValue.ID);
+              listValue.likeCount = cell !== undefined && cell !== null ? cell.likes : "0";
+              listValue.viewCount = cell !== undefined && cell !== null ? cell.views : "0";
+            });
+          }
 
           this.transformTemplate(listValues, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
@@ -143,8 +171,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.query.selectQuery += `${columnName},`;
     });
     this.query.selectQuery = this.query.selectQuery.slice(0, -1);
-
-    // this.properties.userFilter.tryGetSource();
 
     // Get filter statement
     this.query.filterQuery = "";
@@ -303,8 +329,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       .catch((err) => {
         console.error("ERROR loading templates: " + JSON.stringify(err));
         this._templateOptionsDisabled = true;
-        this.context.propertyPane.refresh();
-        this.render();
       });
   }
 
@@ -312,6 +336,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
     if (propertyPath === 'listId') {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+      this.properties.updateViewLikes = true;
       this.properties.listName = "";
       (this._listOptions).forEach(list => {
         if (list.key == newValue) {
@@ -538,6 +563,23 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                       ],
                     },
                   ]
+                }),
+                PropertyPaneToggle('includeLikesAndViews', {
+                  label: strings.IncludeLikesLabel,
+                  disabled: this._columnOptionsDisabled
+                })
+              ]
+            },
+            {
+              groupName: strings.filterWebpartGroupName,
+              groupFields: [
+                PropertyPaneDynamicFieldSet({
+                  label: strings.UserFilterWebPartLabel,
+                  fields: [
+                    PropertyPaneDynamicField('userFilter', {
+                      label: strings.UserFilterWebPartText
+                    })
+                  ]
                 })
               ]
             },
@@ -551,21 +593,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                   selectedKey: (this.properties.templateName && this.properties.templateName.length > 0 ? this.properties.templateName : this.defaultTemplateKeyValue)
                 })
               ]
-            },
-            {
-              groupName: strings.templateGroupName,
-              groupFields: [
-                PropertyPaneDynamicFieldSet({
-                  label: strings.UserFilterWebPartLabel,
-                  fields: [
-                    PropertyPaneDynamicField('userFilter', {
-                      label: strings.UserFilterWebPartText
-                    })
-                  ]
-                })
-              ]
-            },
-          ]
+            }]
         }
       ]
     };

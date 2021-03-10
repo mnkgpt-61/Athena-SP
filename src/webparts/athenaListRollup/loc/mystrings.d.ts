@@ -16,6 +16,7 @@ declare interface IAthenaListRollupWebPartStrings {
   OrderByFieldLabel: string;
   LoadingMessage: string;
   filterGroupName: string;
+  filterWebpartGroupName: string;
 
   FilterParameterButtonLabel: string;
   FieldColumnNameLabel: string;
@@ -30,6 +31,8 @@ declare interface IAthenaListRollupWebPartStrings {
   FieldOpeartor: string;
   FilterByFieldLabel: string;
 
+  IncludeLikesLabel: string;
+
   ErrorLoadingListData: string;
 
   UserFilterWebPartLabel: string;
@@ -37,6 +40,8 @@ declare interface IAthenaListRollupWebPartStrings {
   PlaceholderIconText: string;
   PlaceholderDescription: string;
   PlaceholderButton: string;
+
+
 }
 
 declare module 'AthenaListRollupWebPartStrings' {

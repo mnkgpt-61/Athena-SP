@@ -2,9 +2,6 @@
 import { Version } from '@microsoft/sp-core-library';
 import { IPropertyPaneConfiguration, PropertyPaneDropdown } from '@microsoft/sp-property-pane';
 
-import { escape } from '@microsoft/sp-lodash-subset';
-import { JsomLoader } from '../../framework/JsomLoader';
-
 // https://docs.microsoft.com/en-us/sharepoint/dev/spfx/dynamic-data
 //Imports For Dynamic Data 
 import { IDynamicDataPropertyDefinition, IDynamicDataCallables } from '@microsoft/sp-dynamic-data';
@@ -13,20 +10,17 @@ import { DynamicProperty } from '@microsoft/sp-component-base';
 // React imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
-import { Checkbox } from 'office-ui-fabric-react/lib/Checkbox';
 
 // PnP imports
 import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 
 // Athena imports
-import styles from './AthenaListRollupFilterWebPart.module.scss';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 
 import ManageFilterOptions from './components/ManageFilterOptions';
 import ListRollupFilter from './components/ListRollupFilter';
 import { IListRollupFilterProps } from './components/ListRollupFilter';
-import { IFilterSelected } from '../../models/IFilterSelected';
 import { Constants } from '../../framework/Constants';
 
 //
@@ -206,6 +200,7 @@ export default class AthenaListRollupFilterWebPart extends AthenaBaseWebPart<IAt
   protected onPropertyPaneConfigurationStart(): void {
   }
 
+  // Triggered when the property pane is changed
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
     super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
     if (propertyPath === 'filterLists') {
