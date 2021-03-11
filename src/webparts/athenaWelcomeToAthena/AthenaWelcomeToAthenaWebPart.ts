@@ -55,13 +55,12 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
 
     if(this.properties.visible){
       this.displayWelcomeMessage();
+      const element = document.getElementById("myBtn");
+      element.addEventListener("click", this.hideWebPart, false);
     }
     else{
       this.domElement.innerHTML = '';
     }
-    const element = document.getElementById("myBtn");
-    element.addEventListener("click", this.hideWebPart, false);
-
   }
   private displayWelcomeMessage(){
     this.domElement.innerHTML = `
