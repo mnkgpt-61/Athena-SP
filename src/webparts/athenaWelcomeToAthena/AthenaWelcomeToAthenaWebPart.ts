@@ -30,15 +30,18 @@ var pictureHeight: number;
 export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<IAthenaWelcomeToAthenaWebPartProps> {
 
   public render(): void {
-    
     let expirationDate = localStorage.getItem('expires');
-    if(Date.now() > Date.parse(expirationDate)){
-      console.log("catch has expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
-      this.properties.visible = true;
-    }
-    else{
-      console.log("catch has not expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
-      this.properties.visible = false;  //set to false
+    console.log("check date is not null " + (expirationDate != null));
+    this.properties.visible = true;
+    if(expirationDate != null){
+      if(Date.now() > Date.parse(expirationDate)){
+        console.log("catch has expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
+        this.properties.visible = true;
+      }
+      else{
+        console.log("catch has not expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
+        this.properties.visible = false;  //set to false
+      }
     }
     pictureWidth = this.domElement.offsetWidth + 16;
     pictureHeight = Number((( pictureWidth / 16) * 9).toFixed(0));
@@ -53,6 +56,12 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
     if(this.properties.visible){
       this.displayWelcomeMessage();
     }
+    else{
+      this.domElement.innerHTML = '';
+    }
+    const element = document.getElementById("myBtn");
+    element.addEventListener("click", this.hideWebPart, false);
+
   }
   private displayWelcomeMessage(){
     this.domElement.innerHTML = `
@@ -62,7 +71,7 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
           <span class="${ styles.title }">${this.properties.title}</span>          
           <p class="${ styles.img }">
           <a href="${this.properties.linkUrl}">
-          <img src="${this.properties.absUrl}" alt="configure image in the property pane" width="${pictureWidth}" height="${this.properties.imageHeight}">
+          <img src="${this.properties.absUrl}" alt="  configure image in the property pane" width="${pictureWidth}" height="${this.properties.imageHeight}">
       </a>      
           </p>  
           <div align="right">
@@ -70,21 +79,22 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
               <span class="${ styles.label }">Learn more</span> 
             </a>
             <a>
-              <button class="${ styles.button }" id="dismissButton" >Dismiss</button>
+              <button class="${ styles.button }" id="myBtn" >Dismiss</button>
             </a>
           </div>
       </div>
     </div>
   </div>`;
-      document.getElementById("dismissButton").addEventListener("click", this.hideWebPart);
   }
+
   
   private hideWebPart(): void {
     var expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     localStorage.setItem('expires', expires.toUTCString());
     console.log("Hiding Welcome webpart");
-    this.properties.visible = false;
-    this.render();
+
+
+    this.domElement.innerHTML = '';
 }
 
 // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
