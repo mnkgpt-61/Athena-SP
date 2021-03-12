@@ -1,7 +1,6 @@
 import { ServiceScope, ServiceKey } from '@microsoft/sp-core-library';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { SPComponentLoader } from "@microsoft/sp-loader";
-import { Log } from '@microsoft/sp-core-library';
 import HandlebarUtilities from '../framework/HandlebarUtilities';
 import { Dictionary } from '../framework/Dictionary';
 

@@ -142,8 +142,8 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
           selections.push({ id: id, items: [item] }); // First item
         }
       }
-      this.setState({ SelectedFilters: selections });
 
+      this.setState({ SelectedFilters: selections });
       let eventVal: IFilterReturn = { DropDownMulti: [], DropDownSingle: [] };
       selections.map((dropdown, i1) => {
         let multi: IFilterReturnMulti = { options: [] };

@@ -68,6 +68,7 @@ export default class ListRollupFilterControlButtons extends React.Component<ILis
     super(props);
     this.state = { ActiveButtons: [] };
   }
+
   public componentDidMount(): void {
     this.setState({ ActiveButtons: [] });
   }
@@ -128,7 +129,6 @@ export default class ListRollupFilterControlButtons extends React.Component<ILis
     else {
       item = { key: element.key, text: element.text, selected: !found };
     }
-
     this.setState({ ActiveButtons: buttons });
     this.props.onChange(e, item, filterId, isMulti === Constants.valueYes);
   });

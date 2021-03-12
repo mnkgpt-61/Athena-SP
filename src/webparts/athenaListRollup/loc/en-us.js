@@ -32,6 +32,8 @@ define([], function () {
     "ErrorLoadingListData": "An error occurred while loading list data",
     "PlaceholderIconText": "Configure the web part",
     "PlaceholderDescription": "Please configure the web part",
-    "PlaceholderButton": "Configure"
+    "PlaceholderButton": "Configure",
+    "filterWebpartGroupName": "Filter WebPart Connection",
+    "IncludeLikesLabel": "Include Likes and Views data",
   }
 });
