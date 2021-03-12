@@ -26,10 +26,13 @@ export interface IAthenaWelcomeToAthenaWebPartProps {
 }
 var pictureWidth: number;
 var pictureHeight: number;
+var instanceID: string;
 
 export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<IAthenaWelcomeToAthenaWebPartProps> {
 
   public render(): void {
+    instanceID = this.instanceId;
+
     let expirationDate = localStorage.getItem('expires');
     console.log("check date is not null " + (expirationDate != null));
     this.properties.visible = true;
@@ -59,8 +62,9 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
       element.addEventListener("click", this.hideWebPart, false);
     }
     else{
-      this.domElement.innerHTML = '';
+      (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
     }
+
   }
   private displayWelcomeMessage(){
     this.domElement.innerHTML = `
@@ -86,14 +90,11 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
   </div>`;
   }
 
-  
   private hideWebPart(): void {
     var expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     localStorage.setItem('expires', expires.toUTCString());
     console.log("Hiding Welcome webpart");
-
-
-    this.domElement.innerHTML = '';
+    (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
 }
 
 // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
