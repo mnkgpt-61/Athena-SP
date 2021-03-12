@@ -1,6 +1,6 @@
 import * as ReactDom from 'react-dom';
-import { IPropertyPaneConfiguration, PropertyPaneTextField,PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider} from '@microsoft/sp-property-pane';
-import { Version } from '@microsoft/sp-core-library';
+import { IPropertyPaneConfiguration, PropertyPaneTextField,PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle} from '@microsoft/sp-property-pane';
+import { DisplayMode, Version } from '@microsoft/sp-core-library';
 import {
   BaseClientSideWebPart,
 } from '@microsoft/sp-webpart-base';
@@ -23,6 +23,7 @@ export interface IAthenaWelcomeToAthenaWebPartProps {
   filePickerResult: IFilePickerResult;
   absUrl: string;
   imageHeight: number;
+  toggleValue: boolean;
 }
 var pictureWidth: number;
 var pictureHeight: number;
@@ -56,15 +57,14 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
       this.properties.absUrl = "src.jpg";
     }
 
-    if(this.properties.visible){
+    if(this.properties.visible == false && this.displayMode != DisplayMode.Edit && this.displayMode == DisplayMode.Read && !this.properties.toggleValue ){
+      (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
+    }
+    else{
       this.displayWelcomeMessage();
       const element = document.getElementById("myBtn");
       element.addEventListener("click", this.hideWebPart, false);
     }
-    else{
-      (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
-    }
-
   }
   private displayWelcomeMessage(){
     this.domElement.innerHTML = `
@@ -94,7 +94,9 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
     var expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     localStorage.setItem('expires', expires.toUTCString());
     console.log("Hiding Welcome webpart");
-    (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
+    if(this.displayMode != DisplayMode.Edit  && this.displayMode == DisplayMode.Read && !this.properties.toggleValue ){
+      (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
+    }
 }
 
 // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
@@ -136,6 +138,9 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
                   min:5,  
                   max:1080,  
                   value:5,               
+                }),
+                PropertyPaneToggle('toggleValue', {
+                  label: strings.ToggleValueLabel
                 })    
               ]
             }

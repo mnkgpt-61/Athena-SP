@@ -6,5 +6,6 @@ define([], function() {
     "Title": "Welcome to Athena title",
     "LinkUrl": "Link Url",
     "ImageHeightLabel": "Image height",
+    "ToggleValueLabel": "Panel toggle"
   }
 });

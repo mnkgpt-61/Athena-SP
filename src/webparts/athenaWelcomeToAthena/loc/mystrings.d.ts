@@ -5,6 +5,7 @@ declare interface IAthenaWelcomeToAthenaWebPartStrings {
   Title: string;
   LinkUrl: string;
   ImageHeightLabel: string;
+  ToggleValueLabel: string;
 }
 
 declare module 'AthenaWelcomeToAthenaWebPartStrings' {
