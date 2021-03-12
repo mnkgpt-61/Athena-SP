@@ -94,9 +94,7 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
     var expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     localStorage.setItem('expires', expires.toUTCString());
     console.log("Hiding Welcome webpart");
-    if(this.displayMode != DisplayMode.Edit  && this.displayMode == DisplayMode.Read && !this.properties.toggleValue ){
-      (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
-    }
+    (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
 }
 
 // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
