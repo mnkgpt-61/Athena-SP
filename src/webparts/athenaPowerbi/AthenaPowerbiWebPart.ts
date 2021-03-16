@@ -106,11 +106,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private initializePropertyPaneSettings(): void {
         // Listen for orientation changes
         window.addEventListener("orientationchange", ()=>{
-            windowOrientation = window.orientation;
-            console.log("Current window orientation:" + window.orientation);
-            console.log("Current window orientation:" + window.orientation);
-            console.log("Current window orientation:" + window.orientation);
-            if(windowOrientation == 90 || windowOrientation == -90 ){
+            var orientation = (screen.orientation).type ;
+            console.log("Current window orientation:" + orientation);
+
+            if(orientation === "landscape-primary" || orientation === "landscape-secondary" ){
                 isLandscape = true;
             }
             else{
@@ -121,10 +120,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         // Announce the new orientation number
         console.log("landscape: "  + isLandscape + " isIpad: " + isIpad );
-    }, false);
+        }, false);
 
         enableFixedHeightField = this.properties.aspectRatio === "3";
-    }
+   } 
 
     private initializeIsMobile(): void {
         isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -377,8 +376,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             },
         };
         
-        // If we are on a mobile device, then handle all properties for mobile
-        if (isMobile && !isIpad && !isLandscape) {
+        // If we are on a mobile device, then handle all properties for mobile, exception for ipad (if ipad is in landscape, we use dekstop view)
+        if ((isMobile && !isIpad) ||(isMobile && isIpad && !isLandscape)) {
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
             configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
