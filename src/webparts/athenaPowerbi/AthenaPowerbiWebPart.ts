@@ -57,8 +57,8 @@ var isMobile: boolean;
 var isIpad: boolean;
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
-var windowOrientation: string|number;
 var isLandscape: boolean;
+var orientation: string;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
 
@@ -104,9 +104,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private initializePropertyPaneSettings(): void {
+        orientation = (screen.orientation).type;
+        if(orientation === "landscape-primary" || orientation === "landscape-secondary" ){
+            isLandscape = true;
+        }
+        else{
+            isLandscape = false;
+        }
         // Listen for orientation changes
         window.addEventListener("orientationchange", ()=>{
-            var orientation = (screen.orientation).type ;
+            orientation = (screen.orientation).type ;
             console.log("Current window orientation:" + orientation);
 
             if(orientation === "landscape-primary" || orientation === "landscape-secondary" ){
@@ -115,9 +122,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             else{
                 isLandscape = false;
             }
-            if(isLandscape && isIpad){
+            
+            if(isIpad){
                 this.render();
             }
+            
         // Announce the new orientation number
         console.log("landscape: "  + isLandscape + " isIpad: " + isIpad );
         }, false);
@@ -310,7 +319,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // If it is a mobile device, then overrule the calculated height, and set it to the fixed mobile height
         // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
         // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
-        if(isMobile) {
+        if(isMobile && (!isIpad && !isLandscape)) {
             if(this.properties.fixedHeightOnMobile) {
                 calculatedHeight = this.properties.fixedHeightOnMobile;
             } else {
