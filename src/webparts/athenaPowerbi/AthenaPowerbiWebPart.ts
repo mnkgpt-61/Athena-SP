@@ -54,8 +54,11 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
 }
 
 var isMobile: boolean;
+var isIpad: boolean;
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
+var windowOrientation: string|number;
+var isLandscape: boolean;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
 
@@ -101,6 +104,25 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private initializePropertyPaneSettings(): void {
+        // Listen for orientation changes
+        window.addEventListener("orientationchange", ()=>{
+            windowOrientation = window.orientation;
+            console.log("Current window orientation:" + window.orientation);
+            console.log("Current window orientation:" + window.orientation);
+            console.log("Current window orientation:" + window.orientation);
+            if(windowOrientation == 90 || windowOrientation == -90 ){
+                isLandscape = true;
+            }
+            else{
+                isLandscape = false;
+            }
+            if(isLandscape && isIpad){
+                this.render();
+            }
+        // Announce the new orientation number
+        console.log("landscape: "  + isLandscape + " isIpad: " + isIpad );
+    }, false);
+
         enableFixedHeightField = this.properties.aspectRatio === "3";
     }
 
@@ -108,9 +130,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
             navigator.userAgent
         );
+        isIpad = /iPad/i.test(
+            navigator.userAgent
+        );
         if (isMobile) {
             console.log("Mobile device detected");
-        } else {
+            if(isIpad) {
+                console.log("ipad device detected");
+            }
+        }
+        else{
             console.log("Desktop device detected");
         }
     }
@@ -349,7 +378,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         };
         
         // If we are on a mobile device, then handle all properties for mobile
-        if (isMobile) {
+        if (isMobile && !isIpad && !isLandscape) {
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
             configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
