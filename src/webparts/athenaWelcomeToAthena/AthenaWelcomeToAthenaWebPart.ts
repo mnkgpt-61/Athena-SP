@@ -47,7 +47,7 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
         this.properties.visible = false;  //set to false
       }
     }
-    pictureWidth = this.domElement.offsetWidth + 16;
+    pictureWidth = this.domElement.offsetWidth;
     pictureHeight = Number((( pictureWidth / 16) * 9).toFixed(0));
 
     if(this.properties.filePickerResult){
