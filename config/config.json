@@ -65,6 +65,14 @@
           "manifest": "./src/webparts/athenaWelcomeToAthena/AthenaWelcomeToAthenaWebPart.manifest.json"
         }
       ]
+    },
+    "athena-ui-update-application-customizer": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/athenaUIUpdates/AthenaUIUpdatesApplicationCustomizer.js",
+          "manifest": "./src/extensions/athenaUIUpdates/AthenaUIUpdatesApplicationCustomizer.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -78,6 +86,7 @@
     "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",
     "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js",
     "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js",
-    "AthenaWelcomeToAthenaWebPartStrings":"lib/webparts/athenaWelcomeToAthena/loc/{locale}.js"
+    "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
+    "AthenaUIUpdatesApplicationCustomizerStrings": "lib/extensions/athenaUIUpdates/loc/{locale}.js"
   }
 }
