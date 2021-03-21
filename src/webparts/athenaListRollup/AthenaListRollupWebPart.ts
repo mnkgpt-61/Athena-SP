@@ -253,7 +253,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     if (this.properties.itemCount === undefined) {
       this.properties.itemCount = "5";
     }
-    this.context.statusRenderer.displayLoadingIndicator(this.domElement, strings.LoadingMessage);
+    this.context.statusRenderer.displayLoadingIndicator(this.domElement, "");
     this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
     this.dataService.getListNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "")
       .then((lists: IPropertyPaneDropdownOption[]) => {

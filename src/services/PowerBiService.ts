@@ -1,18 +1,11 @@
-import {
-  PowerBiWorkspace,
-  PowerBiDashboard,
-  PowerBiReport,
-  PowerBiDataset,
-  PowerBiDashboardTile
-}
-  from "./../models/PowerBiModels";
+import { PowerBiWorkspace, PowerBiDashboard, PowerBiReport, PowerBiDataset, PowerBiDashboardTile } from "./../models/PowerBiModels";
 
 import { AadHttpClient, HttpClientResponse } from '@microsoft/sp-http';
-import { ServiceKey, ServiceScope } from '@microsoft/sp-core-library';
+import { ServiceScope } from '@microsoft/sp-core-library';
 
-import * as powerbi from "powerbi-client";
-import * as pbimodels from "powerbi-models";
-import { IPowerBiElement } from 'service';
+// import * as powerbi from "powerbi-client";
+// import * as pbimodels from "powerbi-models";
+// import { IPowerBiElement } from 'service';
 
 require('powerbi-models');
 require('powerbi-client');
@@ -37,6 +30,7 @@ export class PowerBiService {
   }
 
   public static GetReports = (serviceScope: ServiceScope, groupId: string): Promise<PowerBiReport[]> => {
+    console.log("PBISVC: GetReports()");
     let reportsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -60,12 +54,17 @@ export class PowerBiService {
   }
 
   public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string): Promise<PowerBiReport> => {
-    if(groupId=='') {
+    // console.log("PBISVC: GetReport()");
+    if (groupId === undefined || groupId === null || groupId === '') {
+      console.warn("PBISVC: GetSharedReport() - No group id");
       throw 'Error: GroupId not provided';
     }
-    if(reportId=='') {
+
+    if (reportId === undefined || reportId === null || reportId === '') {
+      console.warn("PBISVC: GetSharedReport() - No report id");
       throw 'Error: ReportId not provided';
     }
+
     let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -73,6 +72,7 @@ export class PowerBiService {
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         if (response.status !== 200) {
+          console.error("Error loading report [" + response.status + "]");
           throw "Error loading report [" + response.status + "]";
         }
         return response.json();
@@ -90,7 +90,10 @@ export class PowerBiService {
   }
 
   public static GetSharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
-    if(reportId=='') {
+    // console.log("PBISVC: GetSharedReport()");
+
+    if (reportId === undefined || reportId === null || reportId === '') {
+      console.warn("PBISVC: GetSharedReport() - No report id");
       throw 'Error: ReportId not provided';
     }
     let reportUrl = PowerBiService.restAPIBaseUrlReports + reportId + "/";
@@ -100,6 +103,7 @@ export class PowerBiService {
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         if (response.status !== 200) {
+          console.error("Error loading report [" + response.status + "]");
           throw "Error loading report [" + response.status + "]";
         }
         return response.json();
@@ -136,7 +140,7 @@ export class PowerBiService {
         });
       });
   }
-  
+
   public static GetDashboard = (serviceScope: ServiceScope, groupId: string, dashboardId: string): Promise<PowerBiDashboard> => {
     let dashboardUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/dashboards/" + dashboardId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
