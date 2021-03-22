@@ -53,6 +53,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
     private containerId: string = "PowerBIContainer_";
     private loadingId: string = "PowerBIContainerLoading_";
+    private mql2: MediaQueryList = window.matchMedia("(orientation: landscape)");
 
     public render(): void {
         // console.log("PBI: render(1)");
@@ -121,13 +122,28 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("rendered");
                 });
 
+                embeddedreport.on("dataSelected", () => {
+                    console.log("DATA SELECTED");
+                    // embeddedreport.off("dataSelected");
+                });
+
+                embeddedreport.on("buttonClicked", () => {
+                    console.log("BUTTON CLICKED");
+                    // embeddedreport.off("buttonClicked");
+                });
+
+                embeddedreport.on("pageChanged", () => {
+                    console.log("PAGE CHANGED");
+                    // embeddedreport.off("pageChanged");
+                });
+
                 embeddedreport.on("error", (event) => {
+                    console.error("REPORT ERROR: " + event.detail);
                     let ic = document.getElementById(this.containerId + this.instanceId);
                     let lc = document.getElementById(this.loadingId + this.instanceId);
                     ic.style.display = "";
                     lc.style.display = "none";
                     this.context.statusRenderer.clearLoadingIndicator(lc);
-                    console.error("REPORT ERROR: " + event.detail);
                     embeddedreport.off("error");
                     throw event;
                 });
@@ -147,32 +163,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private initializePropertyPaneSettings(): void {
-        // console.log("PBI: initializePropertyPaneSettings()");
-        orientation = (screen.orientation).type;
-        if (orientation === "landscape-primary" || orientation === "landscape-secondary") {
-            isLandscape = true;
-        }
-        else {
-            isLandscape = false;
-        }
-        // Listen for orientation changes
+        var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
+        isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
+        console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
+
         window.addEventListener("orientationchange", () => {
-            orientation = (screen.orientation).type;
-            console.log("Current window orientation:" + orientation);
-
-            if (orientation === "landscape-primary" || orientation === "landscape-secondary") {
-                isLandscape = true;
+            console.log("PBI: Orientation Changed Check");
+            let mql = window.matchMedia("(orientation: landscape)");
+            if (isLandscape !== (mql !== null && mql !== undefined && mql.matches)) {
+                console.log("PBI: Orientation Changed");
+                isLandscape = !isLandscape;
+                if (isIpad) {
+                    this.render();
+                }
             }
-            else {
-                isLandscape = false;
-            }
-
-            if (isIpad) {
-                this.render();
-            }
-
-            // Announce the new orientation number
-            console.log("landscape: " + isLandscape + " isIpad: " + isIpad);
+            console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
         }, false);
 
         enableFixedHeightField = this.properties.aspectRatio === "3";
