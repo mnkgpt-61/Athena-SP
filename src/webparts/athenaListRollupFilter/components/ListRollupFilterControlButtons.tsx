@@ -84,7 +84,7 @@ export default class ListRollupFilterControlButtons extends React.Component<ILis
             {this.props.element.options.map((element, index) => {
               return (
                 <Stack.Item styles={stackItemStyles}>
-                  <PrimaryButton id={element.key} disabled={false} checked={this.state.ActiveButtons.indexOf(element.key) >= 0} onClick={(e) => { this.onClick(e, element, this.props.element.key, this.props.element.multi); }} className={styles.button}>{element.text}</PrimaryButton>
+                  <PrimaryButton id={element.key} disabled={false} checked={this.state.ActiveButtons.indexOf(element.key) >= 0} onClick={(e) => { this.onClick(e, element, this.props.element.key, this.props.element.multi); }} className={this.state.ActiveButtons.indexOf(element.key) >= 0 ? styles.buttonSelected : styles.button}>{element.text}</PrimaryButton>
                 </Stack.Item>
               );
             })}
@@ -94,7 +94,7 @@ export default class ListRollupFilterControlButtons extends React.Component<ILis
             {this.props.element.options.map((element, index) => {
               return (
                 <Stack.Item styles={stackItemStylesHorizontal}>
-                  <PrimaryButton id={element.key} disabled={false} checked={this.state.ActiveButtons.indexOf(element.key) >= 0} onClick={(e) => { this.onClick(e, element, this.props.element.key, this.props.element.multi); }} className={styles.button}>{element.text}</PrimaryButton>
+                  <PrimaryButton id={element.key} disabled={false} checked={this.state.ActiveButtons.indexOf(element.key) >= 0} onClick={(e) => { this.onClick(e, element, this.props.element.key, this.props.element.multi); }} className={this.state.ActiveButtons.indexOf(element.key) >= 0 ? styles.buttonSelected : styles.button}>{element.text}</PrimaryButton>
                 </Stack.Item>
               );
             })}
