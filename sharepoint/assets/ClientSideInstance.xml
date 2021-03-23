@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
-    <ClientSideComponentInstance
-        Title="AthenaUIUpdates"
-        Location="ClientSideExtension.ApplicationCustomizer"
-        ComponentId="9b3be3a8-a26e-4825-89a1-6637e0de5a21"
-        Properties="">
-    </ClientSideComponentInstance>
-</Elements>

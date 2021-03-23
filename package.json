@@ -25,10 +25,7 @@
     "office-ui-fabric-react": "6.214.0",
     "powerbi-client": "^2.17.2",
     "react": "16.8.5",
-    "react-dom": "16.8.5",
-    "@microsoft/decorators": "1.11.0",
-    "@microsoft/sp-dialog": "1.11.0",
-    "@microsoft/sp-application-base": "1.11.0"
+    "react-dom": "16.8.5"
   },
   "devDependencies": {
     "@microsoft/rush-stack-compiler-3.3": "0.3.5",
