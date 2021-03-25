@@ -17,7 +17,7 @@
   .row {
     @include ms-Grid-row;
     @include ms-fontColor-white;
-    background-color: rgb(255, 202, 212);
+    background-color: $ms-color-themePrimary;
     padding: 20px;
     border: 0px;
     border-color: white;
@@ -54,9 +54,9 @@
 
     // Primary Button
     min-width: 80px;
-    background-color: rgb(212, 147, 152);
+    background-color: $ms-color-themeDark;
+    color: $ms-color-themeLight;
     border-color: $ms-color-themePrimary;
-    color: $ms-color-white;
 
     // Basic Button
     outline: transparent;
