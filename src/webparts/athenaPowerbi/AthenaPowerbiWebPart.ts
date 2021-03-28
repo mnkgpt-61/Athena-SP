@@ -410,8 +410,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             tokenType: models.TokenType.Aad,        //Aad selected because embeding for Organization is chosed over Application embedding
             permissions: models.Permissions.Read,   //Users can only read the report
             viewMode: models.ViewMode.View,         //Show in readonly mode
-            layoutType: models.LayoutType.Master,   //Set layout type not to mobile
             settings: {
+                layoutType: models.LayoutType.Master,   //Set layout type not to mobile
                 panes: {
                     pageNavigation: {
                         visible: this.properties.showPageNavigationDesktop
