@@ -94,7 +94,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.context.statusRenderer.displayLoadingIndicator(loadingContainer, "");
         iFrameContainer.style.display = "none";
         loadingContainer.style.display = "";
-        // console.log("PBI: Old Style: " + oldStyle);
 
         this.getTokenProvider()
             .then(this.getAccessToken)
