@@ -83,8 +83,9 @@ export class SharepointPageDataService {
                 return sitePagesInformation.value.map(s => ({
                     id: s.Id,
                     image: s.AthenaTeaserImage != null ? JSON.parse(s.AthenaTeaserImage).serverRelativeUrl : "",
-                    description: s.Description,
-                    title: s.Title
+                    AthenaTeaserText: s.AthenaTeaserText,
+                    Title: s.Title,
+                    AthenaReportType: s.AthenaReportType
                 }));
             });
     }
