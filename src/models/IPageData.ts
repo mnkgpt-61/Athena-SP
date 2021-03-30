@@ -3,9 +3,9 @@ export interface ISitePageRecord {
 
     id: number;
     image: string;
-    description: string;
-    title: string;
-
+    AthenaTeaserText: string;
+    Title: string;
+    AthenaReportType: string;
 }
 
 export interface IWebPageRecord {
