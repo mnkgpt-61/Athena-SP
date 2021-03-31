@@ -264,7 +264,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
         if (this.properties.listName) {
           if (this.properties.listName !== this.defaultListKeyValue) {
-            this.dataService.getListColumnNames(this.properties.listId, "Hidden eq false")
+            this.dataService.getListColumnNames(this.properties.listId, "Hidden eq false or EntityPropertyName eq 'PageLayoutType' or EntityPropertyName eq 'File_x0020_Type'")
               .then((columns) => {
                 columns.columnInternalNames.push(
                   { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
