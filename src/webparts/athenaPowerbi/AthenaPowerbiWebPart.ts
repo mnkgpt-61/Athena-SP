@@ -55,32 +55,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private loadingId: string = "PowerBIContainerLoading_";
     private mql2: MediaQueryList = window.matchMedia("(orientation: landscape)");
 
-    public render(): void {
-        // console.log("PBI: render(1)");
+    public render(currentPage? : string): void {
+
         this.initializePropertyPaneSettings();
-        // console.log("PBI: render(2)");
         this.initializeIsMobile();
-        // console.log("PBI: render(3)");
         this.clearWebPartMargin();
-        // console.log("PBI: render(4)");
         this.clearWebPartPadding();
-        // console.log("PBI: render(5)");
 
         if (this.shouldHideWebPart()) {
-            // console.log("PBI: render(5a)");
             this.hideWebPart();
             return;
         }
 
-        // console.log("PBI: render(6)");
         if (!this.validateWebPartProperties()) {
-            // console.log("PBI: render(6a)");
             this.createPlaceholderVisual();
             return;
         }
-        // console.log("PBI: render(7)");
-
-
+        
         if (this.properties.reportClickLinkEnabled) {
             this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" ></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" class="${styles.athenapowerbi}"></div>`;
         }
@@ -89,12 +80,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
-        const oldStyle = iFrameContainer.parentElement.style.display;
+        //const oldStyle = iFrameContainer.parentElement.style.display;
         const loadingContainer = document.getElementById(this.loadingId + this.instanceId);
         this.context.statusRenderer.displayLoadingIndicator(loadingContainer, "");
         iFrameContainer.style.display = "none";
         loadingContainer.style.display = "";
-        // console.log("PBI: Old Style: " + oldStyle);
 
         this.getTokenProvider()
             .then(this.getAccessToken)
@@ -103,7 +93,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 return this.getReportFromPowerBI(accessToken);
             })
             .then((report: PowerBiReport) => {
-                // console.log("PBI: PBI Report received [" + report.id + "] [" + report.accessToken + "] Embedding report");
+                console.log("PBI: PBI Report received [" + report.id + "] [" + report.accessToken + "] [" + currentPage + "] -> Embedding report");
+                if (currentPage !== undefined && currentPage !== null && currentPage !== "") {
+                    console.log("PBI: Setting Page: " + currentPage);
+                    report.pageName = currentPage;
+                }
                 const embeddedreport: pbi.Embed = this.embedReport(report);
 
                 embeddedreport.on("loaded", () => {
@@ -120,21 +114,28 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 embeddedreport.on("rendered", () => {
                     console.log("REPORT RENDERED");
                     embeddedreport.off("rendered");
+                    embeddedreport.on("pageChanged", (event: any) => {
+                        let page = event.detail.newPage;
+                        console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
+                        embeddedreport.off("loaded");
+                        embeddedreport.off("rendered");
+                        embeddedreport.off("dataSelected");
+                        embeddedreport.off("buttonClicked");
+                        embeddedreport.off("pageChanged");
+                        this.render(page.name);
+                    });
                 });
 
-                embeddedreport.on("dataSelected", () => {
-                    console.log("DATA SELECTED");
+                embeddedreport.on("dataSelected", (event: any) => {
+                    let data = event.detail;
+                    console.log("DATA SELECTED: " + data);
                     // embeddedreport.off("dataSelected");
                 });
 
-                embeddedreport.on("buttonClicked", () => {
-                    console.log("BUTTON CLICKED");
+                embeddedreport.on("buttonClicked", (event: any) => {
+                    let data = event.detail;
+                    console.log("BUTTON CLICKED: " + data);
                     // embeddedreport.off("buttonClicked");
-                });
-
-                embeddedreport.on("pageChanged", () => {
-                    console.log("PAGE CHANGED");
-                    // embeddedreport.off("pageChanged");
                 });
 
                 embeddedreport.on("error", (event) => {
@@ -166,7 +167,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
         console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
-
         window.addEventListener("orientationchange", () => {
             console.log("PBI: Orientation Changed Check");
             let mql = window.matchMedia("(orientation: landscape)");
@@ -410,8 +410,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             tokenType: models.TokenType.Aad,        //Aad selected because embeding for Organization is chosed over Application embedding
             permissions: models.Permissions.Read,   //Users can only read the report
             viewMode: models.ViewMode.View,         //Show in readonly mode
+            layoutType: models.LayoutType.Master,   //Set layout type not to mobile
+            pageName: (report.pageName === undefined || report.pageName === null || report.pageName === "") ? undefined : report.pageName,
             settings: {
-                layoutType: models.LayoutType.Master,   //Set layout type not to mobile
                 panes: {
                     pageNavigation: {
                         visible: this.properties.showPageNavigationDesktop
