@@ -38,7 +38,7 @@ export class SharepointPageDataService {
                     .then(viewCountData => {
                         let pageData = pageAdapter as IPageData;
                         pageData.viewCount = viewCountData.ViewCount;
-                        console.log(pageData)
+                        console.log(pageData);
                         return pageData;
                     })
             ));
