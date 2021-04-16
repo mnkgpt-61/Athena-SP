@@ -31,7 +31,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
 
       const dataService = new SharepointPageDataService(this.context, "AthenaPageType+eq+%27Report%27");
 
-      dataService.GetSavedForLaterPages()
+      dataService.GetFavoritePages()
       .then((resultdata: any) => {
           this.transformTemplate(resultdata, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {

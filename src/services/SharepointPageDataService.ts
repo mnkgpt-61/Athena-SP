@@ -12,12 +12,14 @@ export class SharepointPageDataService {
     ) { }
 
     protected get siteId() { return this.webPartContext.pageContext.site.id; } 
+    protected get userId() { return this.webPartContext.pageContext.user.loginName;}
     protected get webId() { return this.webPartContext.pageContext.web.id; } 
     protected get listId() { return this.webPartContext.pageContext.list.id; } 
     protected get absoluteUrl() { return this.webPartContext.pageContext.web.absoluteUrl; } 
     
 
     public GetAllPages(): Promise<Array<IPageData>> {
+        console.log("Getting AllPages");
         return Promise.all([
             this.GetAllPageAdapters(),
             this.GetExternalAPIData()
@@ -36,10 +38,41 @@ export class SharepointPageDataService {
                     .then(viewCountData => {
                         let pageData = pageAdapter as IPageData;
                         pageData.viewCount = viewCountData.ViewCount;
+                        console.log(pageData)
                         return pageData;
                     })
             ));
         });
+    }
+
+    // public GetAllReportSitePages(): Promise
+
+    public GetFavoritePages(): Promise<Array<IPageData>> {
+        return Promise.all([
+            this.GetFavoriteEntries(),
+            this.GetAllPages()
+        ]).then(([favoriteUrls, allPages]) => {
+            return allPages.filter(p => favoriteUrls.some(f => p.webUrl.toLowerCase().includes(f.toLowerCase())));
+        });
+    }
+
+    public GetFavoriteEntries(): Promise<Array<string>> {
+        console.log("Getting Favorite Entries");
+        return this.GetGrafClient()
+        .then(graphClient => {
+            return graphClient.api('/sites/' + this.siteId + '/lists/'+ "MyFavorites" +'/items?expand=fields')
+            .header('Content-Type','application/json')
+            .version("v1.0")
+            .get()
+            .then(favoritePages => {
+                console.log(favoritePages);
+                let filteredPages = favoritePages.value
+                .filter(page => page.fields.AthenaUser == this.userId.toLocaleLowerCase())
+                .map(page => page.fields.AthenaPageUrl);
+                console.log(filteredPages);                
+                return filteredPages;
+            });
+    });
     }
 
     public GetSavedForLaterPages(): Promise<Array<IPageData>> {
