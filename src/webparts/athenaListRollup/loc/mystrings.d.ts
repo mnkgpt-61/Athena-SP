@@ -32,6 +32,7 @@ declare interface IAthenaListRollupWebPartStrings {
   FilterByFieldLabel: string;
 
   IncludeLikesLabel: string;
+  FavoritesButton: string;
 
   ErrorLoadingListData: string;
 

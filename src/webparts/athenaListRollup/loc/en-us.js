@@ -35,5 +35,6 @@ define([], function () {
     "PlaceholderButton": "Configure",
     "filterWebpartGroupName": "Filter WebPart Connection",
     "IncludeLikesLabel": "Include Likes and Views data",
+    "FavoritesButton": "Enable Favorites button"
   }
 });
