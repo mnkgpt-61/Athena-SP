@@ -12,6 +12,7 @@ export interface IWebPageRecord {
 
     id: number;
     webUrl: string;
+    ServerUrl: string;
 
 }
 

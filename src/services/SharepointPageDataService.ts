@@ -36,9 +36,10 @@ export class SharepointPageDataService {
                     })
                     .then(externalResponse => externalResponse.json())
                     .then(viewCountData => {
+
                         let pageData = pageAdapter as IPageData;
                         pageData.viewCount = viewCountData.ViewCount;
-                        console.log(pageData);
+                        pageData.ServerUrl = pageData.webUrl.split(".com")[1];                        
                         return pageData;
                     })
             ));
@@ -65,11 +66,9 @@ export class SharepointPageDataService {
             .version("v1.0")
             .get()
             .then(favoritePages => {
-                console.log(favoritePages);
                 let filteredPages = favoritePages.value
                 .filter(page => page.fields.AthenaUser == this.userId.toLocaleLowerCase())
                 .map(page => page.fields.AthenaPageUrl);
-                console.log(filteredPages);                
                 return filteredPages;
             });
     });
@@ -93,8 +92,6 @@ export class SharepointPageDataService {
                 });
         });
     }
-
-
 
     // Singleton
     private _graphClient: MSGraphClient;
