@@ -243,7 +243,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private setWebPartHeight(height: number): void {
         // console.log("PBI: setWebPartHeight()");
 
-        if ((this.properties.reportFitToScreen == true && !isMobile) || (this.properties.reportFitToScreen == true && isMobile && isIpad && isLandscape)) {
+        if ((this.properties.reportFitToScreen == true && !isMobile)) {
             let barHeight = this.getSuiteBarAndHeaderHeight();
             let newHeight: number = window.innerHeight - barHeight;
             let newWidth: number;
