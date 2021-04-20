@@ -57,7 +57,6 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
                             buttonChildren[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.png");                     
                           }
                         }
-                        console.log(buttons[index]);
                         buttons[index].addEventListener('click',() => {this.onclickHeartIconBtn(buttons[index]);});  
                       } 
                     });
