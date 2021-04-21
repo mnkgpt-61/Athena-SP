@@ -243,7 +243,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private setWebPartHeight(height: number): void {
         // console.log("PBI: setWebPartHeight()");
 
-        if ((this.properties.reportFitToScreen == true && !isMobile)) {
+        if ((this.properties.reportFitToScreen === true && !isMobile)) {
             let barHeight = this.getSuiteBarAndHeaderHeight();
             let newHeight: number = window.innerHeight - barHeight;
             let newWidth: number;
@@ -321,7 +321,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private createErrorVisual(): void {
         // console.log("PBI: createErrorVisual()");
-        if (this.properties.notAuthorizedMessageSwitch == true) {
+        if (this.properties.notAuthorizedMessageSwitch === true) {
             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.notAuthorizedMessage}</div></div>`;
         }
         else {
@@ -485,7 +485,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelReportFitToScreen,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.reportFitToScreen === true
+                                    checked: this.properties.reportFitToScreen === true
                                 }),
                                 PropertyPaneTextField("fixedHeightOnDesktop", {
                                     label: strings.FieldLabelReportFixedHeight,
@@ -502,7 +502,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             groupFields: [
                                 PropertyPaneToggle('notAuthorizedMessageSwitch', {
                                     label: strings.FieldLabelNotAuthorizedMessageSwitch,
-                                    checked: !this.properties.notAuthorizedMessageSwitch === false
+                                    checked: this.properties.notAuthorizedMessageSwitch === true
                                 }),
                                 PropertyPaneTextField("notAuthorizedMessage", {
                                     label: strings.FieldLabelNotAuthorizedMessage,
@@ -515,7 +515,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             groupFields: [
                                 PropertyPaneToggle('reportClickLinkEnabled', {
                                     label: strings.FieldLabelEnableReportClickLink,
-                                    checked: !this.properties.reportClickLinkEnabled === false
+                                    checked: this.properties.reportClickLinkEnabled === true
                                 }),
                                 PropertyPaneTextField("ReportClickLinkUrl", {
                                     label: strings.FieldLabelReportClickLinkUrl,
@@ -530,37 +530,37 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelEnableHideOnMobile,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.hideOnMobile === false
+                                    checked: this.properties.hideOnMobile === true
                                 }),
                                 PropertyPaneToggle("showPageNavigationDesktop", {
                                     label: strings.FieldLabelEnablePageNavigationDesktop,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.showPageNavigationDesktop === false
+                                    checked: this.properties.showPageNavigationDesktop === true
                                 }),
                                 PropertyPaneToggle("showFilterPaneDesktop", {
                                     label: strings.FieldLabelEnableFilterPaneDesktop,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.showFilterPaneDesktop === false
+                                    checked: this.properties.showFilterPaneDesktop === true
                                 }),
                                 PropertyPaneToggle("showFilterPaneMobile", {
                                     label: strings.FieldLabelEnableFilterPaneMobile,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.showFilterPaneMobile === false
+                                    checked: this.properties.showFilterPaneMobile === true
                                 }),
                                 PropertyPaneToggle("showtransparentBackgroundOnDesktop", {
                                     label: strings.FieldLabelEnableTransparentBackgrounDesktop,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.showtransparentBackgroundOnDesktop === false
+                                    checked: this.properties.showtransparentBackgroundOnDesktop === true
                                 }),
                                 PropertyPaneToggle("showtransparentBackgroundOnMobile", {
                                     label: strings.FieldLabelEnableTransparentBackgrounMobile,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: !this.properties.showtransparentBackgroundOnMobile === false
+                                    checked: this.properties.showtransparentBackgroundOnMobile === true
                                 }),
                             ],
                         },
