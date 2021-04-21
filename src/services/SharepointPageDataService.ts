@@ -115,7 +115,8 @@ export class SharepointPageDataService {
                     image: s.AthenaTeaserImage != null ? JSON.parse(s.AthenaTeaserImage).serverRelativeUrl : "",
                     AthenaTeaserText: s.AthenaTeaserText,
                     Title: s.Title,
-                    AthenaReportType: s.AthenaReportType
+                    AthenaReportType: s.AthenaReportType,
+                    IsMobileFriendly: s.IsMobileFriendly
                 }));
             });
     }

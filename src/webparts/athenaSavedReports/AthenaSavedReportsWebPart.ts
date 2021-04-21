@@ -43,8 +43,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
               let favoritesArray;
                     this.getSavedInsights()
                     .then(saved => {
-                      favoritesArray = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());  
-                      console.log(favoritesArray);            
+                      favoritesArray = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());          
                     })
                     .then(() => {
                       let buttons = this.domElement.getElementsByClassName('favorite-button');
