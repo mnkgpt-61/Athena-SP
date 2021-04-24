@@ -9,6 +9,7 @@ import styles from "./AthenaPowerbiWebPart.module.scss";
 import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
 // https://github.com/microsoft/PowerBI-JavaScript
+import { Utilities } from '../../framework/Utilities';
 
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
@@ -55,7 +56,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private loadingId: string = "PowerBIContainerLoading_";
     private mql2: MediaQueryList = window.matchMedia("(orientation: landscape)");
 
-    public render(currentPage? : string): void {
+    public render(currentPage?: string): void {
+        if (this.properties.reportClickLinkEnabled) {
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; margin-right: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
+        }
+        else {
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; margin-right: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
+        }
 
         this.initializePropertyPaneSettings();
         this.initializeIsMobile();
@@ -71,25 +78,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.createPlaceholderVisual();
             return;
         }
-        
-        if (this.properties.reportClickLinkEnabled) {
-            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" ></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" class="${styles.athenapowerbi}"></div>`;
-        }
-        else {
-            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" ></div><div id="${this.containerId + this.instanceId}" class="${styles.athenapowerbi}"></div>`;
-        }
 
-        const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
-        //const oldStyle = iFrameContainer.parentElement.style.display;
         const loadingContainer = document.getElementById(this.loadingId + this.instanceId);
-        this.context.statusRenderer.displayLoadingIndicator(loadingContainer, "");
-        iFrameContainer.style.display = "none";
+        // this.context.statusRenderer.displayLoadingIndicator(loadingContainer, "");
         loadingContainer.style.display = "";
+
 
         this.getTokenProvider()
             .then(this.getAccessToken)
             .then((accessToken: string) => {
-                // console.log("PBI: Access token received [" + accessToken + "] Getting Report from PowerBI");
                 return this.getReportFromPowerBI(accessToken);
             })
             .then((report: PowerBiReport) => {
@@ -101,65 +98,54 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 const embeddedreport: pbi.Embed = this.embedReport(report);
 
                 embeddedreport.on("loaded", () => {
-                    console.log("REPORT LOADED");
-                    let ic = document.getElementById(this.containerId + this.instanceId);
                     let lc = document.getElementById(this.loadingId + this.instanceId);
-                    this.context.statusRenderer.displayLoadingIndicator(lc, "");
-                    ic.style.display = "";
+                    // this.context.statusRenderer.clearLoadingIndicator(lc);
                     lc.style.display = "none";
-                    this.context.statusRenderer.clearLoadingIndicator(lc);
+
                     embeddedreport.off("loaded");
                 });
 
                 embeddedreport.on("rendered", () => {
-                    console.log("REPORT RENDERED");
                     embeddedreport.off("rendered");
                     embeddedreport.on("pageChanged", (event: any) => {
                         let page = event.detail.newPage;
-                        console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
-                        embeddedreport.off("dataSelected");
-                        embeddedreport.off("buttonClicked");
+                        // embeddedreport.off("dataSelected");
+                        // embeddedreport.off("buttonClicked");
                         embeddedreport.off("pageChanged");
                         this.render(page.name);
                     });
                 });
 
-                embeddedreport.on("dataSelected", (event: any) => {
-                    let data = event.detail;
-                    console.log("DATA SELECTED: " + data);
-                    // embeddedreport.off("dataSelected");
-                });
+                // embeddedreport.on("dataSelected", (event: any) => {
+                //     let data = event.detail;
+                //     console.log("DATA SELECTED: " + data);
+                //     embeddedreport.off("dataSelected");
+                // });
 
-                embeddedreport.on("buttonClicked", (event: any) => {
-                    let data = event.detail;
-                    console.log("BUTTON CLICKED: " + data);
-                    // embeddedreport.off("buttonClicked");
-                });
+                // embeddedreport.on("buttonClicked", (event: any) => {
+                //     let data = event.detail;
+                //     console.log("BUTTON CLICKED: " + data);
+                //     embeddedreport.off("buttonClicked");
+                // });
 
                 embeddedreport.on("error", (event) => {
                     console.error("REPORT ERROR: " + event.detail);
-                    let ic = document.getElementById(this.containerId + this.instanceId);
                     let lc = document.getElementById(this.loadingId + this.instanceId);
-                    ic.style.display = "";
                     lc.style.display = "none";
-                    this.context.statusRenderer.clearLoadingIndicator(lc);
+                    // this.context.statusRenderer.clearLoadingIndicator(lc);
                     embeddedreport.off("error");
-                    throw event;
+                    this.createErrorVisual();
                 });
-
-                // this.context.statusRenderer.clearLoadingIndicator(this.domElement);
                 return embeddedreport;
             })
             .catch((error: any) => {
-                let ic = document.getElementById(this.containerId + this.instanceId);
-                let lc = document.getElementById(this.loadingId + this.instanceId);
-                ic.style.display = "";
-                lc.style.display = "none";
-                this.context.statusRenderer.clearLoadingIndicator(lc);
-                this.createErrorVisual();
                 console.error("render() - ERROR:", error);
+                let lc = document.getElementById(this.loadingId + this.instanceId);
+                lc.style.display = "none";
+                // this.context.statusRenderer.clearLoadingIndicator(lc);
+                this.createErrorVisual();
             });
     }
 
