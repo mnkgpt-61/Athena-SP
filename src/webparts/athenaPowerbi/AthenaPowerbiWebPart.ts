@@ -80,9 +80,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const loadingContainer = document.getElementById(this.loadingId + this.instanceId);
-        // this.context.statusRenderer.displayLoadingIndicator(loadingContainer, "");
         loadingContainer.style.display = "";
-
 
         this.getTokenProvider()
             .then(this.getAccessToken)
@@ -97,54 +95,95 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
                 const embeddedreport: pbi.Embed = this.embedReport(report);
 
-                embeddedreport.on("loaded", () => {
+                embeddedreport.on("loaded", (event: any)  => {
+                    console.log("SELECTED: [loaded] " + Object.getOwnPropertyNames(event.detail));
+                    // SELECTED: [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
-                    // this.context.statusRenderer.clearLoadingIndicator(lc);
                     lc.style.display = "none";
-
                     embeddedreport.off("loaded");
                 });
 
-                embeddedreport.on("rendered", () => {
+                embeddedreport.on("rendered", (revent: any)  => {
+                    console.log("SELECTED: [rendered] " + Object.getOwnPropertyNames(revent.detail));
+                    // SELECTED: [rendered] initiator
                     embeddedreport.off("rendered");
                     embeddedreport.on("pageChanged", (event: any) => {
                         let page = event.detail.newPage;
+                        console.log("SELECTED: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
+                        // SELECTED: [pageChanged] initiator,newPage
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
-                        // embeddedreport.off("dataSelected");
-                        // embeddedreport.off("buttonClicked");
                         embeddedreport.off("pageChanged");
                         this.render(page.name);
                     });
                 });
 
-                // embeddedreport.on("dataSelected", (event: any) => {
-                //     let data = event.detail;
-                //     console.log("DATA SELECTED: " + data);
-                //     embeddedreport.off("dataSelected");
+                // https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/handle-events
+                embeddedreport.on("dataSelected", (event: any) => {
+                    console.log("SELECTED: [dataSelected] " + Object.getOwnPropertyNames(event.detail));
+                    // embeddedreport.off("dataSelected");
+                });
+
+                embeddedreport.on("buttonClicked", (event: any) => {
+                    console.log("SELECTED: [buttonClicked] " + Object.getOwnPropertyNames(event.detail));
+                    // SELECTED: [buttonClicked] title,id,type,bookmark
+                    // embeddedreport.off("buttonClicked");
+                });
+
+                // embeddedreport.on("saved ", (event: any) => {
+                //     console.log("SELECTED: [saved] " + Object.getOwnPropertyNames(event.detail));
+                //     // embeddedreport.off("saved");
                 // });
 
-                // embeddedreport.on("buttonClicked", (event: any) => {
-                //     let data = event.detail;
-                //     console.log("BUTTON CLICKED: " + data);
-                //     embeddedreport.off("buttonClicked");
+                // embeddedreport.on("dataHyperlinkClicked", (event: any) => {
+                //     console.log("SELECTED: [dataHyperlinkClicked] " + Object.getOwnPropertyNames(event.detail));
+                //     // embeddedreport.off("dataHyperlinkClicked");
                 // });
 
-                embeddedreport.on("error", (event) => {
-                    console.error("REPORT ERROR: " + event.detail);
-                    let lc = document.getElementById(this.loadingId + this.instanceId);
-                    lc.style.display = "none";
-                    // this.context.statusRenderer.clearLoadingIndicator(lc);
-                    embeddedreport.off("error");
-                    this.createErrorVisual();
+                // embeddedreport.on("saveAsTriggered", (event: any) => {
+                //     console.log("SELECTED: [saveAsTriggered] " + Object.getOwnPropertyNames(event.detail));
+                //     // embeddedreport.off("saveAsTriggered");
+                // });
+
+                embeddedreport.on("selectionChanged", (event: any) => {
+                    console.log("SELECTED: [selectionChanged] " + Object.getOwnPropertyNames(event.detail));
+                    // SELECTED: [selectionChanged] report,page,visual,dataPoints,regions,filters
+                    // embeddedreport.off("selectionChanged");
+                });
+
+                embeddedreport.on("swipeStart", (event: any) => {
+                    console.log("SELECTED: [swipeStart] " + Object.getOwnPropertyNames(event.detail));
+                    // SELECTED: [swipeStart] initiator,swipeEvent
+                    // embeddedreport.off("swipeStart");
+                });
+
+                embeddedreport.on("swipeEnd", (event: any) => {
+                    console.log("SELECTED: [swipeEnd]" + Object.getOwnPropertyNames(event.detail));
+                    // SELECTED: [swipeEnd]initiator,swipeEvent
+                    // embeddedreport.off("swipeEnd");
+                });
+
+                embeddedreport.on("error", (event: any) => {
+                    if (event.detail.message === "mobileLayoutError") {
+                        console.warn("WARNING: " + event.detail.message + " [" + event.detail.detailedMessage + "]");
+                    }
+                    else {
+                        console.error("SELECTED: [error] " + event.detail.message + " [" + event.detail.detailedMessage + "]");
+                        // console.error("SELECTED: [error] " + Object.getOwnPropertyNames(event.detail));
+                        // SELECTED: [error] message,detailedMessage
+                        let lc = document.getElementById(this.loadingId + this.instanceId);
+                        lc.style.display = "none";
+                        embeddedreport.off("error");
+                        this.createErrorVisual();
+                    }
+
                 });
                 return embeddedreport;
             })
             .catch((error: any) => {
-                console.error("render() - ERROR:", error);
+                console.error("REPORT RENDER ERROR: " + error);
                 let lc = document.getElementById(this.loadingId + this.instanceId);
                 lc.style.display = "none";
-                // this.context.statusRenderer.clearLoadingIndicator(lc);
                 this.createErrorVisual();
             });
     }
@@ -152,7 +191,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private initializePropertyPaneSettings(): void {
         var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-        console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
         window.addEventListener("orientationchange", () => {
             console.log("PBI: Orientation Changed Check");
             let mql = window.matchMedia("(orientation: landscape)");
