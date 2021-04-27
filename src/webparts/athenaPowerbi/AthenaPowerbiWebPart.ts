@@ -114,7 +114,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
                         embeddedreport.off("pageChanged");
-                        this.render(page.name);
+                        //this.render(page.name);
                     });
                 });
 
@@ -194,9 +194,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         window.addEventListener("orientationchange", () => {
             console.log("PBI: Orientation Changed Check");
             let mql = window.matchMedia("(orientation: landscape)");
-            if (isLandscape !== (mql !== null && mql !== undefined && mql.matches)) {
+            if (mql.matches) {
                 console.log("PBI: Orientation Changed");
-                isLandscape = !isLandscape;
+                isLandscape = true;
+                if (isIpad) {
+                    this.render();
+                }
+            }
+            else{
+                isLandscape = false;
                 if (isIpad) {
                     this.render();
                 }
@@ -385,7 +391,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // If it is a mobile device, then overrule the calculated height, and set it to the fixed mobile height
         // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
         // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
-        if (isMobile && (!isIpad && !isLandscape)) {
+        if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
             if (this.properties.fixedHeightOnMobile) {
                 calculatedHeight = this.properties.fixedHeightOnMobile;
             } else {
