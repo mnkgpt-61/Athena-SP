@@ -14,6 +14,7 @@ define([], function () {
     "FieldLabelAspectRatioDropdown": "Select a display ratio",
     "FieldLabelReportFixedHeight": "Fixed report height on non-mobile devices",
     "FieldLabelReportHeightOnMobile": "Fixed report height on Mobile (clear field if report is not mobile enabled)",
+    "FieldLabelReportHeightOnMobileUnit": "Fix mobile height unit",
 
     // Communication setup
     "PropertyPaneGroupCommunication": "Communication",

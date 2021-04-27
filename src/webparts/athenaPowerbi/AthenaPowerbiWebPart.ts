@@ -28,6 +28,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     fixedHeightOnDesktop: number;
     fixedWidthOnDesktop: number;
     fixedHeightOnMobile: number;
+    fixedHeightOnMobileUnit: boolean;
     // Communication setup
     notAuthorizedMessageSwitch: boolean;
     notAuthorizedMessage: string;
@@ -95,7 +96,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
                 const embeddedreport: pbi.Embed = this.embedReport(report);
 
-                embeddedreport.on("loaded", (event: any)  => {
+                embeddedreport.on("loaded", (event: any) => {
                     console.log("SELECTED: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // SELECTED: [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -103,7 +104,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("loaded");
                 });
 
-                embeddedreport.on("rendered", (revent: any)  => {
+                embeddedreport.on("rendered", (revent: any) => {
                     console.log("SELECTED: [rendered] " + Object.getOwnPropertyNames(revent.detail));
                     // SELECTED: [rendered] initiator
                     embeddedreport.off("rendered");
@@ -286,8 +287,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.style.width = newWidth + "px";
         }
         else {
-            // this.domElement.style.height = height + "px";
-            this.domElement.style.height ="200vh";
+            if (isMobile === true) {
+                console.log("UNIT: " + this.properties.fixedHeightOnMobileUnit);
+                this.domElement.style.height = height + (this.properties.fixedHeightOnMobileUnit === true ? "vh" : "px");
+            }
+            else {
+                this.domElement.style.height = height + "px";
+            }
         }
     }
 
@@ -387,10 +393,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
         // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
         if (isMobile && (!isIpad && !isLandscape)) {
-            if (this.properties.fixedHeightOnMobile) {
+            if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
                 calculatedHeight = this.properties.fixedHeightOnMobile;
             } else {
                 calculatedHeight = calculatedHeight + 10;
+                this.properties.fixedHeightOnMobileUnit = false;
             }
         }
 
@@ -522,7 +529,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelReportHeightOnMobile,
                                     disabled: false,
                                 }),
-                            ],
+                                PropertyPaneToggle("fixedHeightOnMobileUnit", {
+                                    label: strings.FieldLabelReportHeightOnMobileUnit,
+                                    onText: "vh",
+                                    offText: "px",
+                                    checked: this.properties.fixedHeightOnMobileUnit === true
+                                }),],
                         },
                         {
                             groupName: strings.PropertyPaneGroupCommunication,
