@@ -392,7 +392,9 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 columns.columnInternalNames.push(
                   { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
                 );
-
+                columns.columnInternalNames.push(
+                  { key: "Content Type", value: "ContentType", istype: "Text", lookupField: null }
+                );
                 columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
                 columns.columnInternalNames.map((column: any) => {
                   if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
