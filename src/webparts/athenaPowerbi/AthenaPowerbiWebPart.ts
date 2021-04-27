@@ -114,7 +114,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
                         embeddedreport.off("pageChanged");
-                        this.render(page.name);
+                        // this.render(page.name);
                     });
                 });
 
@@ -286,7 +286,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.style.width = newWidth + "px";
         }
         else {
-            this.domElement.style.height = height + "px";
+            // this.domElement.style.height = height + "px";
+            this.domElement.style.height ="200vh";
         }
     }
 
@@ -417,7 +418,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         );
         powerbi.reset(iFrameContainer);
 
-        return powerbi.embed(iFrameContainer, configuration);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+
+        // return powerbi.embed(iFrameContainer, configuration);
     }
 
     private createPowerBiConfiguration(report: PowerBiReport) {
