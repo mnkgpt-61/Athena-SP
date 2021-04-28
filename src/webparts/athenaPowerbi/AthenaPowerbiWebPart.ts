@@ -114,7 +114,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         // SELECTED: [pageChanged] initiator,newPage
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
-                        embeddedreport.off("pageChanged");
+                        // embeddedreport.off("pageChanged");
                         // this.render(page.name);
                     });
                 });
