@@ -318,7 +318,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private createPlaceholderVisual(): void {
         // console.log("PBI: createPlaceholderVisual()");
-        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a a Power BI report embedding here.</div></div>`;
+        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a Power BI report embedding here.</div></div>`;
     }
 
     private getTokenProvider(): any {
