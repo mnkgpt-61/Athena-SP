@@ -117,11 +117,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         try {
             azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
-            if (!Utilities.IsNullOrEmpty(azureAccessToken)) {
+            if (Utilities.IsNotNullOrEmpty(azureAccessToken)) {
                 let report: PowerBiReport = await this.getReportFromPowerBI(azureAccessToken);
                 if (report !== undefined && report !== null) {
                     console.log("PBI: PBI Report retrieved [" + report.id + "] [" + report.accessToken + "] [" + currentPage + "] -> Embedding report");
-                    if (!Utilities.IsNullOrEmpty(currentPage)) {
+                    if (Utilities.IsNotNullOrEmpty(currentPage)) {
                         console.log("PBI: Setting Report Page: " + currentPage);
                         report.pageName = currentPage;
                     }
@@ -308,9 +308,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private validateWebPartProperties(): boolean {
         console.log("PBI: validateWebPartProperties()");
         if (
-            (!Utilities.IsNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId)) 
+            (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId)) 
             || 
-            (!Utilities.IsNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId)) 
+            (Utilities.IsNotNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId)) 
             ||
             (Utilities.IsNullOrEmpty(this.properties.sharedReportId) && Utilities.IsNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
         ) {
@@ -331,7 +331,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private async getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
-        if (!Utilities.IsNullOrEmpty(this.properties.sharedReportId)) {
+        if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
             return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
             return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });

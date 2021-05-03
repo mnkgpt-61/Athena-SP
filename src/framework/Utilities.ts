@@ -182,6 +182,11 @@ export class Utilities {
         return str === undefined || str === null || str === "";
     }
 
+
+    public static IsNotNullOrEmpty(str: string): boolean {
+        return !this.IsNullOrEmpty(str);
+    }
+
     /*
  * Returns the Current Site relative Url
  *      "/sites/somesite/Pages/Home.aspx"
