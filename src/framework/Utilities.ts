@@ -178,6 +178,10 @@ export class Utilities {
         return '';
     }
 
+    public static IsNullOrEmpty(str: string): boolean {
+        return str === undefined || str === null || str === "";
+    }
+
     /*
  * Returns the Current Site relative Url
  *      "/sites/somesite/Pages/Home.aspx"
