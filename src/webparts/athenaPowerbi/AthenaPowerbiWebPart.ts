@@ -66,11 +66,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async updateToken() {
         if (this.validateWebPartProperties() && this.currentReport !== undefined && this.currentReport !== null) {
-            console.log("PBI Checking Token Update");
+            // console.log("PBI Checking Token Update");
             let accessToken: string = await PowerBiService.GetAccessToken(await this.getTokenProvider());
-            console.log("PBI Checking Token Update - AccessToken");
             if (this.lastToken === undefined || this.lastToken === null || accessToken !== this.lastToken) {
-                console.log("PBI Token To Be Updated()");
+                // console.log("PBI Token To Be Updated()");
                 this.lastToken = accessToken;
                 await this.currentReport.setAccessToken(accessToken);
                 console.log("PBI Token Updated()");
@@ -120,9 +119,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             if (Utilities.IsNotNullOrEmpty(azureAccessToken)) {
                 let report: PowerBiReport = await this.getReportFromPowerBI(azureAccessToken);
                 if (report !== undefined && report !== null) {
-                    console.log("PBI: PBI Report retrieved [" + report.id + "] [" + report.accessToken + "] [" + currentPage + "] -> Embedding report");
+                    console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
                     if (Utilities.IsNotNullOrEmpty(currentPage)) {
-                        console.log("PBI: Setting Report Page: " + currentPage);
+                        // console.log("PBI: Setting Report Page: " + currentPage);
                         report.pageName = currentPage;
                     }
                     const embeddedreport: pbi.Embed = await this.embedReport(report);
@@ -211,7 +210,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private initializeIsMobile(): void {
-        console.log("PBI: initializeIsMobile()");
+        // console.log("PBI: initializeIsMobile()");
         isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
             navigator.userAgent
         );
@@ -230,7 +229,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private shouldHideWebPart(): boolean {
-        console.log("PBI: shouldHideWebPart()");
+        // console.log("PBI: shouldHideWebPart()");
 
         //Never hide webpart if we are in edit mode
         if (this.displayMode == DisplayMode.Edit) {
@@ -249,26 +248,26 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private hideWebPart(): void {
-        console.log("PBI: Hiding PowerBI embedding webpart");
+        // console.log("PBI: Hiding PowerBI embedding webpart");
         this.domElement.style.display = "none";
     }
 
     private clearWebPartMargin(): void {
-        console.log("PBI: clearWebPartMargin()");
+        // console.log("PBI: clearWebPartMargin()");
         if (!this.renderedOnce) {
             this.domElement.style.margin = "0";
         }
     }
 
     private clearWebPartPadding(): void {
-        console.log("PBI: clearWebPartPadding()");
+        // console.log("PBI: clearWebPartPadding()");
         if (!this.renderedOnce) {
             this.domElement.style.padding = "0";
         }
     }
 
     private setWebPartHeight(height: number): void {
-        console.log("PBI: setWebPartHeight()");
+        // console.log("PBI: setWebPartHeight()");
 
         if ((this.properties.reportFitToScreen === true && !isMobile)) {
             let barHeight = this.getSuiteBarAndHeaderHeight();
@@ -299,14 +298,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private getSuiteBarAndHeaderHeight(): number {
-        console.log("PBI: getSuiteBarAndHeaderHeight()");
+        // console.log("PBI: getSuiteBarAndHeaderHeight()");
         let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
         let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
         return suiteBarHeight + headerHeight;
     }
 
     private validateWebPartProperties(): boolean {
-        console.log("PBI: validateWebPartProperties()");
+        // console.log("PBI: validateWebPartProperties()");
         if (
             (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId)) 
             || 
@@ -321,8 +320,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createPlaceholderVisual(): void {
-        console.log("PBI: createPlaceholderVisual()");
-        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a a Power BI report embedding here.</div></div>`;
+        // console.log("PBI: createPlaceholderVisual()");
+        this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a Power BI report embedding here.</div></div>`;
     }
 
     private async getTokenProvider(): Promise<AadTokenProvider> {
@@ -339,7 +338,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private createErrorVisual(): void {
-        console.log("PBI: createErrorVisual()");
+        // console.log("PBI: createErrorVisual()");
         if (this.properties.notAuthorizedMessageSwitch === true) {
             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.notAuthorizedMessage}</div></div>`;
         }
@@ -349,7 +348,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private calculateWebPartHeight(): number {
-        console.log("PBI: calculateWebPartHeight()");
+        // console.log("PBI: calculateWebPartHeight()");
         let domElementWidth: number = this.domElement.offsetWidth;
         let wideScreenHeight: number = Number(
             ((domElementWidth / 16) * 9).toFixed(0)
@@ -414,7 +413,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private async createPowerBiConfiguration(report: PowerBiReport) {
-        console.log("PBI: createPowerBiConfiguration()");
+        // console.log("PBI: createPowerBiConfiguration()");
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
         //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
