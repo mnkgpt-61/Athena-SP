@@ -14,6 +14,8 @@ import { Utilities } from '../../framework/Utilities';
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
 
+import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
+
 import { PowerBiReport } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 
@@ -28,6 +30,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     fixedHeightOnDesktop: number;
     fixedWidthOnDesktop: number;
     fixedHeightOnMobile: number;
+    fixedHeightOnMobileUnit: boolean;
     // Communication setup
     notAuthorizedMessageSwitch: boolean;
     notAuthorizedMessage: string;
@@ -49,25 +52,54 @@ var azureAccessToken: string;
 var enableFixedHeightField: boolean;
 var isLandscape: boolean;
 var orientation: string;
+const MINUTES_BEFORE_EXPIRATION = 10;
+const INTERVAL_TIME = 1000 * 120;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
     private containerId: string = "PowerBIContainer_";
     private loadingId: string = "PowerBIContainerLoading_";
     private mql2: MediaQueryList = window.matchMedia("(orientation: landscape)");
+    private intervalTimerId: any = null;
+    private lastToken: string = null;
+    private currentReport: pbi.Embed = null;
 
-    public render(currentPage?: string): void {
+    public async updateToken() {
+        if (this.validateWebPartProperties() && this.currentReport !== undefined && this.currentReport !== null) {
+            // console.log("PBI Checking Token Update");
+            let accessToken: string = await PowerBiService.GetAccessToken(await this.getTokenProvider());
+            if (this.lastToken === undefined || this.lastToken === null || accessToken !== this.lastToken) {
+                // console.log("PBI Token To Be Updated()");
+                this.lastToken = accessToken;
+                await this.currentReport.setAccessToken(accessToken);
+                console.log("PBI Token Updated()");
+            }
+        }
+    }
+
+    public async render(currentPage?: string) {
         if (this.properties.reportClickLinkEnabled) {
-            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; margin-right: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
         }
         else {
-            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; margin-right: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
         }
 
         this.initializePropertyPaneSettings();
         this.initializeIsMobile();
         this.clearWebPartMargin();
         this.clearWebPartPadding();
+
+        if (this.intervalTimerId === undefined || this.intervalTimerId === null) {
+            this.intervalTimerId = setInterval(() => this.updateToken(), INTERVAL_TIME);
+            // // Add a listener to make sure token is updated after tab was inactive
+            // document.addEventListener('visibilitychange', (event) => {
+            //     console.log("PBI Tab Changed");
+            //     if (!document.hidden) {
+            //         this.updateToken();
+            //     }
+            // });
+        }
 
         if (this.shouldHideWebPart()) {
             this.hideWebPart();
@@ -82,132 +114,98 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const loadingContainer = document.getElementById(this.loadingId + this.instanceId);
         loadingContainer.style.display = "";
 
-        this.getTokenProvider()
-            .then(this.getAccessToken)
-            .then((accessToken: string) => {
-                return this.getReportFromPowerBI(accessToken);
-            })
-            .then((report: PowerBiReport) => {
-                console.log("PBI: PBI Report received [" + report.id + "] [" + report.accessToken + "] [" + currentPage + "] -> Embedding report");
-                if (currentPage !== undefined && currentPage !== null && currentPage !== "") {
-                    console.log("PBI: Setting Page: " + currentPage);
-                    report.pageName = currentPage;
-                }
-                const embeddedreport: pbi.Embed = this.embedReport(report);
-
-                embeddedreport.on("loaded", (event: any)  => {
-                    console.log("SELECTED: [loaded] " + Object.getOwnPropertyNames(event.detail));
-                    // SELECTED: [loaded] initiator
-                    let lc = document.getElementById(this.loadingId + this.instanceId);
-                    lc.style.display = "none";
-                    embeddedreport.off("loaded");
-                });
-
-                embeddedreport.on("rendered", (revent: any)  => {
-                    console.log("SELECTED: [rendered] " + Object.getOwnPropertyNames(revent.detail));
-                    // SELECTED: [rendered] initiator
-                    embeddedreport.off("rendered");
-                    embeddedreport.on("pageChanged", (event: any) => {
-                        let page = event.detail.newPage;
-                        console.log("SELECTED: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
-                        // SELECTED: [pageChanged] initiator,newPage
-                        embeddedreport.off("loaded");
-                        embeddedreport.off("rendered");
-                        embeddedreport.off("pageChanged");
-                        //this.render(page.name);
-                    });
-                });
-
-                // https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/handle-events
-                embeddedreport.on("dataSelected", (event: any) => {
-                    console.log("SELECTED: [dataSelected] " + Object.getOwnPropertyNames(event.detail));
-                    // embeddedreport.off("dataSelected");
-                });
-
-                embeddedreport.on("buttonClicked", (event: any) => {
-                    console.log("SELECTED: [buttonClicked] " + Object.getOwnPropertyNames(event.detail));
-                    // SELECTED: [buttonClicked] title,id,type,bookmark
-                    // embeddedreport.off("buttonClicked");
-                });
-
-                // embeddedreport.on("saved ", (event: any) => {
-                //     console.log("SELECTED: [saved] " + Object.getOwnPropertyNames(event.detail));
-                //     // embeddedreport.off("saved");
-                // });
-
-                // embeddedreport.on("dataHyperlinkClicked", (event: any) => {
-                //     console.log("SELECTED: [dataHyperlinkClicked] " + Object.getOwnPropertyNames(event.detail));
-                //     // embeddedreport.off("dataHyperlinkClicked");
-                // });
-
-                // embeddedreport.on("saveAsTriggered", (event: any) => {
-                //     console.log("SELECTED: [saveAsTriggered] " + Object.getOwnPropertyNames(event.detail));
-                //     // embeddedreport.off("saveAsTriggered");
-                // });
-
-                embeddedreport.on("selectionChanged", (event: any) => {
-                    console.log("SELECTED: [selectionChanged] " + Object.getOwnPropertyNames(event.detail));
-                    // SELECTED: [selectionChanged] report,page,visual,dataPoints,regions,filters
-                    // embeddedreport.off("selectionChanged");
-                });
-
-                embeddedreport.on("swipeStart", (event: any) => {
-                    console.log("SELECTED: [swipeStart] " + Object.getOwnPropertyNames(event.detail));
-                    // SELECTED: [swipeStart] initiator,swipeEvent
-                    // embeddedreport.off("swipeStart");
-                });
-
-                embeddedreport.on("swipeEnd", (event: any) => {
-                    console.log("SELECTED: [swipeEnd]" + Object.getOwnPropertyNames(event.detail));
-                    // SELECTED: [swipeEnd]initiator,swipeEvent
-                    // embeddedreport.off("swipeEnd");
-                });
-
-                embeddedreport.on("error", (event: any) => {
-                    if (event.detail.message === "mobileLayoutError") {
-                        console.warn("WARNING: " + event.detail.message + " [" + event.detail.detailedMessage + "]");
+        try {
+            azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
+            if (Utilities.IsNotNullOrEmpty(azureAccessToken)) {
+                let report: PowerBiReport = await this.getReportFromPowerBI(azureAccessToken);
+                if (report !== undefined && report !== null) {
+                    console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
+                    if (Utilities.IsNotNullOrEmpty(currentPage)) {
+                        // console.log("PBI: Setting Report Page: " + currentPage);
+                        report.pageName = currentPage;
                     }
-                    else {
-                        console.error("SELECTED: [error] " + event.detail.message + " [" + event.detail.detailedMessage + "]");
-                        // console.error("SELECTED: [error] " + Object.getOwnPropertyNames(event.detail));
-                        // SELECTED: [error] message,detailedMessage
+                    const embeddedreport: pbi.Embed = await this.embedReport(report);
+                    this.currentReport = embeddedreport;
+
+                    embeddedreport.on("loaded", (event: any) => {
+                        console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
+                        // [loaded] initiator
                         let lc = document.getElementById(this.loadingId + this.instanceId);
                         lc.style.display = "none";
-                        embeddedreport.off("error");
-                        this.createErrorVisual();
-                    }
+                        embeddedreport.off("loaded");
+                    });
 
-                });
-                return embeddedreport;
-            })
-            .catch((error: any) => {
-                console.error("REPORT RENDER ERROR: " + error);
+                    embeddedreport.on("rendered", (revent: any) => {
+                        console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
+                        // [rendered] initiator
+                        embeddedreport.off("rendered");
+                        embeddedreport.on("pageChanged", (event: any) => {
+                            let page = event.detail.newPage;
+                            console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
+                            // [pageChanged] initiator,newPage
+                            embeddedreport.off("loaded");
+                            embeddedreport.off("rendered");
+                            // embeddedreport.off("pageChanged");
+                            // this.render(page.name);
+                        });
+                    });
+
+                    embeddedreport.on("error", (event: any) => {
+                        if (event.detail.message === "Missing_References") {
+                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                        }
+                        else if (event.detail.message === "mobileLayoutError") {
+                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                        }
+                        else {
+                            console.error("PBI: [error] [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                            // console.error("PBI: [error] " + Object.getOwnPropertyNames(event.detail));
+                            // [error] message,detailedMessage
+                            let lc = document.getElementById(this.loadingId + this.instanceId);
+                            lc.style.display = "none";
+                            embeddedreport.off("error");
+                            this.createErrorVisual();
+                        }
+                    });
+                    return embeddedreport;
+                }
+            }
+            else {
+                console.error("PBI: REPORT RENDER ERROR: TokenProvider is null or undefined");
                 let lc = document.getElementById(this.loadingId + this.instanceId);
                 lc.style.display = "none";
                 this.createErrorVisual();
-            });
+            }
+        }
+        catch (error) {
+            console.error("PBI: REPORT RENDER ERROR:  [" + error + "]");
+            let lc = document.getElementById(this.loadingId + this.instanceId);
+            lc.style.display = "none";
+            this.createErrorVisual();
+        }
     }
 
     private initializePropertyPaneSettings(): void {
         var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
         window.addEventListener("orientationchange", () => {
-            console.log("PBI: Orientation Changed Check");
+            // console.log("PBI: Orientation Changed Check");
             let mql = window.matchMedia("(orientation: landscape)");
             if (mql.matches) {
-                console.log("PBI: Orientation Changed");
+                // console.log("PBI: Orientation Changed -> Landscape");
                 isLandscape = true;
                 if (isIpad) {
                     this.render();
                 }
             }
-            else{
+            else {
+                // console.log("PBI: Orientation Changed -> Portrait");
                 isLandscape = false;
                 if (isIpad) {
                     this.render();
                 }
             }
-            console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
+            // console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
         }, false);
 
         enableFixedHeightField = this.properties.aspectRatio === "3";
@@ -292,7 +290,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.style.width = newWidth + "px";
         }
         else {
-            this.domElement.style.height = height + "px";
+            if (isMobile === true) {
+                this.domElement.style.height = height + (this.properties.fixedHeightOnMobileUnit === true ? "vh" : "px");
+            }
+            else {
+                this.domElement.style.height = height + "px";
+            }
         }
     }
 
@@ -306,9 +309,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private validateWebPartProperties(): boolean {
         // console.log("PBI: validateWebPartProperties()");
         if (
-            (this.properties.groupId != "" &&
-                this.properties.reportId == "") || (this.properties.reportId != "" && this.properties.groupId == "") ||
-            (this.properties.sharedReportId == "" && this.properties.groupId == "" && this.properties.reportId == "")
+            (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
+            ||
+            (Utilities.IsNotNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId))
+            ||
+            (Utilities.IsNullOrEmpty(this.properties.sharedReportId) && Utilities.IsNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
         ) {
             console.warn("PBI: Please configure the PowerBI ReportID and WorkspaceID");
             return false;
@@ -321,31 +326,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">Configure a Power BI report embedding here.</div></div>`;
     }
 
-    private getTokenProvider(): any {
-        // console.log("PBI: getTokenProvider()");
+    private async getTokenProvider(): Promise<AadTokenProvider> {
         return this.context.aadTokenProviderFactory.getTokenProvider();
     }
 
-    private getAccessToken(tokenProvider: any): Promise<string> {
-        // console.log("PBI: Attempting to get Access token received from SP Token Factory...");
-        return tokenProvider.getToken(AthenaPowerbiWebPart.powerbiApiResourceId);
-    }
-
-    private getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
-        // console.log("PBI: getReportFromPowerBI()");
-        if (accessToken !== undefined && accessToken !== null && accessToken != "") {
-            console.log("PBI: AccessToken received");
-        } else {
-            // console.log("PBI: No AccessToken received");
-            throw "AccessToken not received";
-        }
-        azureAccessToken = accessToken;
-
+    private async getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
-        if (this.properties.sharedReportId != "") {
-            return PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId).catch((err) => { throw err; });
+        if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
+            return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
-            return PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId).catch((err) => { throw err; });
+            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
         }
     }
 
@@ -391,11 +381,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // If it is a mobile device, then overrule the calculated height, and set it to the fixed mobile height
         // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
         // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
+
         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
-            if (this.properties.fixedHeightOnMobile) {
+            if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
                 calculatedHeight = this.properties.fixedHeightOnMobile;
             } else {
                 calculatedHeight = calculatedHeight + 10;
+                this.properties.fixedHeightOnMobileUnit = false;
             }
         }
 
@@ -403,10 +395,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     // Embed the report
-    private embedReport(report: PowerBiReport): pbi.Embed {
-        // console.log("PBI: embedReport()");
+    private async embedReport(report: PowerBiReport): Promise<pbi.Embed> {
+        console.log("PBI: embedReport()");
         if (report === undefined || report === null) {
-            // console.log("PBI: Report not received");
+            console.log("PBI: Report not received");
             throw "Argument error: PowerBi Report not received";
         }
 
@@ -414,19 +406,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         iFrameContainer.parentElement.style.margin = "auto";
         let calculatedHeight = this.calculateWebPartHeight();
         this.setWebPartHeight(calculatedHeight);
-        let configuration: any = this.createPowerBiConfiguration(report);
+        let configuration: any = await this.createPowerBiConfiguration(report);
 
-        const powerbi = new pbi.service.Service(
-            pbi.factories.hpmFactory,
-            pbi.factories.wpmpFactory,
-            pbi.factories.routerFactory
-        );
+        const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
         powerbi.reset(iFrameContainer);
-
-        return powerbi.embed(iFrameContainer, configuration);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+        // return powerbi.embed(iFrameContainer, configuration);
     }
 
-    private createPowerBiConfiguration(report: PowerBiReport) {
+    private async createPowerBiConfiguration(report: PowerBiReport) {
         // console.log("PBI: createPowerBiConfiguration()");
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
@@ -441,7 +429,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             permissions: models.Permissions.Read,   //Users can only read the report
             viewMode: models.ViewMode.View,         //Show in readonly mode
             layoutType: models.LayoutType.Master,   //Set layout type not to mobile
-            pageName: (report.pageName === undefined || report.pageName === null || report.pageName === "") ? undefined : report.pageName,
+            pageName: Utilities.IsNullOrEmpty(report.pageName) ? undefined : report.pageName,
             settings: {
                 panes: {
                     pageNavigation: {
@@ -466,7 +454,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return configuration;
     }
 
-    // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
     // @ts-ignore
     protected get dataVersion(): Version {
         return Version.parse("1.0");
@@ -525,7 +512,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelReportHeightOnMobile,
                                     disabled: false,
                                 }),
-                            ],
+                                PropertyPaneToggle("fixedHeightOnMobileUnit", {
+                                    label: strings.FieldLabelReportHeightOnMobileUnit,
+                                    onText: "vh",
+                                    offText: "px",
+                                    checked: this.properties.fixedHeightOnMobileUnit === true
+                                }),],
                         },
                         {
                             groupName: strings.PropertyPaneGroupCommunication,

@@ -13,6 +13,7 @@ declare interface IAthenaPowerbiWebPartStrings {
     FieldLabelAspectRatioDropdown: string;
     FieldLabelReportFixedHeight: string;
     FieldLabelReportHeightOnMobile: string;
+    FieldLabelReportHeightOnMobileUnit: string;
   
     // Communication setup
     PropertyPaneGroupCommunication: string;

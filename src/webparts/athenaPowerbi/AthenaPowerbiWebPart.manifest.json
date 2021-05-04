@@ -32,7 +32,8 @@
         "aspectRatio": "1",
         "reportFitToScreen": "true",
         "fixedHeightOnDesktop": 200,
-        "fixedHeightOnMobile": 1000,
+        "fixedHeightOnMobile": 2000,
+        "fixedHeightOnMobileUnit": "false",
         
         "notAuthorizedMessageSwitch": false,
         "notAuthorizedMessage": "",

@@ -1,11 +1,8 @@
 import { PowerBiWorkspace, PowerBiDashboard, PowerBiReport, PowerBiDataset, PowerBiDashboardTile } from "./../models/PowerBiModels";
 
-import { AadHttpClient, HttpClientResponse } from '@microsoft/sp-http';
+import { AadHttpClient, HttpClientResponse, AadTokenProvider } from '@microsoft/sp-http';
 import { ServiceScope } from '@microsoft/sp-core-library';
-
-// import * as powerbi from "powerbi-client";
-// import * as pbimodels from "powerbi-models";
-// import { IPowerBiElement } from 'service';
+import { Utilities } from "../framework/Utilities";
 
 require('powerbi-models');
 require('powerbi-client');
@@ -14,7 +11,7 @@ export class PowerBiService {
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
   private static restAPIBaseUrlGroups = "https://api.powerbi.com/v1.0/myorg/groups/";
   private static restAPIBaseUrlReports = "https://api.powerbi.com/v1.0/myorg/reports/";
-  private static adalAccessTokenStorageKey: string = "adal.access.token.keyhttps://analysis.windows.net/powerbi/api";
+
   public static GetWorkspaces = (serviceScope: ServiceScope): Promise<PowerBiWorkspace[]> => {
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
 
@@ -29,7 +26,7 @@ export class PowerBiService {
       });
   }
 
-  public static GetReports = (serviceScope: ServiceScope, groupId: string): Promise<PowerBiReport[]> => {
+  public static GetReports = (serviceScope: ServiceScope, groupId: string, accessToken: string): Promise<PowerBiReport[]> => {
     console.log("PBISVC: GetReports()");
     let reportsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
@@ -47,22 +44,22 @@ export class PowerBiService {
             name: report.name,
             webUrl: report.webUrl,
             datasetId: report.datasetId,
-            accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+            accessToken: accessToken
           };
         });
       });
   }
 
-  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string): Promise<PowerBiReport> => {
-    // console.log("PBISVC: GetReport()");
-    if (groupId === undefined || groupId === null || groupId === '') {
-      console.warn("PBISVC: GetSharedReport() - No group id");
-      throw 'Error: GroupId not provided';
+  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string): Promise<PowerBiReport> => {
+    console.log("PBISVC: GetReport()");
+    if (Utilities.IsNullOrEmpty(groupId)) {
+      console.warn("PBISVC: GetSharedReport() - GroupId not provided");
+      throw "PBISVC: Error: GroupId not provided";
     }
 
-    if (reportId === undefined || reportId === null || reportId === '') {
-      console.warn("PBISVC: GetSharedReport() - No report id");
-      throw 'Error: ReportId not provided';
+    if (Utilities.IsNullOrEmpty(reportId)) {
+      console.warn("PBISVC: GetSharedReport() - ReportId not provided");
+      throw "PBISVC: Error: ReportId not provided";
     }
 
     let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
@@ -84,17 +81,17 @@ export class PowerBiService {
           name: reportsOdataResult.name,
           webUrl: reportsOdataResult.webUrl,
           datasetId: reportsOdataResult.datasetId,
-          accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+          accessToken: accessToken
         };
       });
   }
 
-  public static GetSharedReport = (serviceScope: ServiceScope, reportId: string): Promise<PowerBiReport> => {
-    // console.log("PBISVC: GetSharedReport()");
+  public static GetSharedReport = (serviceScope: ServiceScope, reportId: string, accessToken: string): Promise<PowerBiReport> => {
+    console.log("PBISVC: GetSharedReport()");
 
-    if (reportId === undefined || reportId === null || reportId === '') {
+    if (Utilities.IsNullOrEmpty(reportId)) {
       console.warn("PBISVC: GetSharedReport() - No report id");
-      throw 'Error: ReportId not provided';
+      throw "PBISVC: Error: ReportId not provided";
     }
     let reportUrl = PowerBiService.restAPIBaseUrlReports + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
@@ -103,8 +100,8 @@ export class PowerBiService {
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         if (response.status !== 200) {
-          console.error("Error loading report [" + response.status + "]");
-          throw "Error loading report [" + response.status + "]";
+          console.error("PBISVC: Error loading report [" + response.status + "]");
+          throw "PBISVC: Error loading report [" + response.status + "]";
         }
         return response.json();
       })
@@ -115,12 +112,12 @@ export class PowerBiService {
           name: reportsOdataResult.name,
           webUrl: reportsOdataResult.webUrl,
           datasetId: reportsOdataResult.datasetId,
-          accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+          accessToken: accessToken
         };
       });
   }
 
-  public static GetDashboards = (serviceScope: ServiceScope, groupId: string): Promise<PowerBiDashboard[]> => {
+  public static GetDashboards = (serviceScope: ServiceScope, groupId: string, accessToken: string): Promise<PowerBiDashboard[]> => {
     let dashboardsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/dashboards/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -135,13 +132,13 @@ export class PowerBiService {
             id: dashboard.id,
             embedUrl: dashboard.embedUrl,
             displayName: dashboard.displayName,
-            accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+            accessToken: accessToken
           };
         });
       });
   }
 
-  public static GetDashboard = (serviceScope: ServiceScope, groupId: string, dashboardId: string): Promise<PowerBiDashboard> => {
+  public static GetDashboard = (serviceScope: ServiceScope, groupId: string, dashboardId: string, accessToken: string): Promise<PowerBiDashboard> => {
     let dashboardUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/dashboards/" + dashboardId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -155,8 +152,35 @@ export class PowerBiService {
           id: dashboardOdataResult.id,
           embedUrl: dashboardOdataResult.embedUrl,
           displayName: dashboardOdataResult.displayName,
-          accessToken: window.sessionStorage[PowerBiService.adalAccessTokenStorageKey]
+          accessToken: accessToken
         };
       });
+  }
+
+
+  public static async GetAccessToken(tokenProvider: AadTokenProvider): Promise<string> {
+    console.log("PBISVC: Attempting to retrieve Access token from SPFx Token Factory");
+
+    if (tokenProvider !== undefined && tokenProvider !== null) {
+      try {
+        let token: string = await tokenProvider.getToken(PowerBiService.powerbiApiResourceId);
+        if (Utilities.IsNotNullOrEmpty(token)) {
+          console.log("PBISVC: AccessToken Retrieved");
+          return token;
+        }
+        else {
+          console.error("PBISVC: [ERROR] No token received");
+          return null;
+        }
+      }
+      catch (error) {
+        console.error("PBISVC: [ERROR] Error getting access token: [" + error + "]");
+        return null;
+      }
+    }
+    else {
+      console.error("PBISVC: [ERROR] Token provider is null or undefined");
+      return null;
+    }
   }
 }
