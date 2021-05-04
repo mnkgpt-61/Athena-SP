@@ -151,7 +151,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     });
 
                     embeddedreport.on("error", (event: any) => {
-                        if (event.detail.message === "Missing_References") {
+                        if (event.detail.message === "Missing_References" || event.detail.message.toString().startsWith("VisualWarningSeeDetails_")) {
                             console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
                         }
                         else if (event.detail.message === "mobileLayoutError") {
