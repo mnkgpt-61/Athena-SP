@@ -165,7 +165,7 @@ export class PowerBiService {
       try {
         let token: string = await tokenProvider.getToken(PowerBiService.powerbiApiResourceId);
         if (Utilities.IsNotNullOrEmpty(token)) {
-          console.log("PBISVC: AccessToken: " + token);
+          console.log("PBISVC: AccessToken Retrieved");
           return token;
         }
         else {

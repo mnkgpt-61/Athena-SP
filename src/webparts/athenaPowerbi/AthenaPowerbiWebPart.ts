@@ -151,11 +151,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     });
 
                     embeddedreport.on("error", (event: any) => {
-                        if (event.detail.message === "mobileLayoutError") {
-                            console.warn("PBI: WARNING: " + event.detail.message + " [" + event.detail.detailedMessage + "]");
+                        if (event.detail.message === "Missing_References") {
+                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                        }
+                        else if (event.detail.message === "mobileLayoutError") {
+                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
                         }
                         else {
-                            console.error("PBI: [error] " + event.detail.message + " [" + event.detail.detailedMessage + "]");
+                            console.error("PBI: [error] [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
                             // console.error("PBI: [error] " + Object.getOwnPropertyNames(event.detail));
                             // [error] message,detailedMessage
                             let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -167,8 +170,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     return embeddedreport;
                 }
             }
-            else
-            {
+            else {
                 console.error("PBI: REPORT RENDER ERROR: TokenProvider is null or undefined");
                 let lc = document.getElementById(this.loadingId + this.instanceId);
                 lc.style.display = "none";
@@ -176,7 +178,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         }
         catch (error) {
-            console.error("PBI: REPORT RENDER ERROR: " + error);
+            console.error("PBI: REPORT RENDER ERROR:  [" + error + "]");
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual();
@@ -307,9 +309,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private validateWebPartProperties(): boolean {
         // console.log("PBI: validateWebPartProperties()");
         if (
-            (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId)) 
-            || 
-            (Utilities.IsNotNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId)) 
+            (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
+            ||
+            (Utilities.IsNotNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId))
             ||
             (Utilities.IsNullOrEmpty(this.properties.sharedReportId) && Utilities.IsNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
         ) {
