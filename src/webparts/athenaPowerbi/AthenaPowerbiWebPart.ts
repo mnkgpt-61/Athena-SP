@@ -16,6 +16,8 @@ import * as pbi from "powerbi-client";
 
 import { PowerBiReport } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
+import { Embed } from "embed";
+import { HighContrastSelector } from "office-ui-fabric-react";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
@@ -93,8 +95,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     console.log("PBI: Setting Page: " + currentPage);
                     report.pageName = currentPage;
                 }
-                const embeddedreport: pbi.Embed = this.embedReport(report);
+                let embeddedreport: pbi.Embed = this.embedReport(report);
 
+                if(!isMobile && !isIpad){
+                    this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
+                }
+                
+                console.log("Report value from getToken: ", embeddedreport);
                 embeddedreport.on("loaded", (event: any)  => {
                     console.log("SELECTED: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // SELECTED: [loaded] initiator
@@ -186,6 +193,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 lc.style.display = "none";
                 this.createErrorVisual();
             });
+    }
+
+    private setFullScreenBtn(embeddedreport: pbi.Embed): HTMLElement{
+        let fullScreenBtn = document.createElement("button");
+        fullScreenBtn.innerText = "Full Screen Mode";
+        fullScreenBtn.setAttribute("id","fullScreenPowerBiBtn");
+        fullScreenBtn.onclick = () => {
+            embeddedreport.fullscreen();
+        };
+
+        let styleOnHover = document.createElement("style");
+        styleOnHover.appendChild(document.createTextNode("#fullScreenPowerBiBtn {background: white; border: none; transition: 0.25s; margin-left: 1em;} #fullScreenPowerBiBtn:hover {box-shadow: 0 0.5em 0.5em -0.4em var(--hover); transform: translateY(-0.10em); cursor: pointer;}"));
+        document.querySelector("head").appendChild(styleOnHover);
+
+        return fullScreenBtn;
     }
 
     private initializePropertyPaneSettings(): void {
@@ -422,7 +444,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             pbi.factories.routerFactory
         );
         powerbi.reset(iFrameContainer);
-
         return powerbi.embed(iFrameContainer, configuration);
     }
 
