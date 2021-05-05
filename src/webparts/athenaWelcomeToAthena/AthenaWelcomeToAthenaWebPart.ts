@@ -15,6 +15,7 @@ import { Layer } from 'office-ui-fabric-react/lib/Layer';
 import styles from './AthenaWelcomeToAthenaWebPart.module.scss';
 import * as strings from 'AthenaWelcomeToAthenaWebPartStrings';
 import { LocalStorageCache } from '../../framework/cache/LocalStorageCache';
+const CONTAINER_OFFSET = 20;
 
 export interface IAthenaWelcomeToAthenaWebPartProps {
   title: string;
@@ -47,7 +48,7 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
         this.properties.visible = false;  //set to false
       }
     }
-    pictureWidth = this.domElement.offsetWidth;
+    pictureWidth = this.domElement.offsetWidth + CONTAINER_OFFSET;
     pictureHeight = Number((( pictureWidth / 16) * 9).toFixed(0));
 
     if(this.properties.filePickerResult){
