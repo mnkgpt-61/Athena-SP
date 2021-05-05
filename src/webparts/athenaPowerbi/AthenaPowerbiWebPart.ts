@@ -127,6 +127,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     const embeddedreport: pbi.Embed = await this.embedReport(report);
                     this.currentReport = embeddedreport;
 
+                    if(!isMobile && !isIpad){
+                        this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
+                    }
+
                     embeddedreport.on("loaded", (event: any) => {
                         console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
                         // [loaded] initiator
@@ -183,6 +187,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             lc.style.display = "none";
             this.createErrorVisual();
         }
+    }
+
+    private setFullScreenBtn(embeddedreport: pbi.Embed): HTMLElement{
+        let fullScreenBtn = document.createElement("button");
+        fullScreenBtn.innerText = "Full Screen Mode";
+        fullScreenBtn.setAttribute("id","fullScreenPowerBiBtn");
+        fullScreenBtn.onclick = () => {
+            embeddedreport.fullscreen();
+        };
+        
+        let styleOnHover = document.createElement("style");
+        styleOnHover.appendChild(document.createTextNode("#fullScreenPowerBiBtn {background: white; border: none; transition: 0.25s; margin-left: 1em;} #fullScreenPowerBiBtn:hover {box-shadow: 0 0.5em 0.5em -0.4em var(--hover); transform: translateY(-0.10em); cursor: pointer;}"));
+        document.querySelector("head").appendChild(styleOnHover);
+
+        return fullScreenBtn;
     }
 
     private initializePropertyPaneSettings(): void {
