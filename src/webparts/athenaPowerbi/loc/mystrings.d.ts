@@ -15,6 +15,9 @@ declare interface IAthenaPowerbiWebPartStrings {
     FieldLabelReportHeightOnMobile: string;
     FieldLabelReportHeightOnMobileUnit: string;
   
+    // Error handling
+    NoAccessMessage: string;
+    
     // Communication setup
     PropertyPaneGroupCommunication: string;
     FieldLabelNotAuthorizedMessageSwitch: string;
