@@ -16,6 +16,9 @@ define([], function () {
     "FieldLabelReportHeightOnMobile": "Fixed report height on Mobile (clear field if report is not mobile enabled)",
     "FieldLabelReportHeightOnMobileUnit": "Fix mobile height unit",
 
+    // Error handling
+    "NoAccessMessage": "You do not have access to the report. If you want to access it, please open a Service Desk request. Click on 'Support & Feedback' and select 'Request access to insights'",
+    
     // Communication setup
     "PropertyPaneGroupCommunication": "Communication",
     "FieldLabelNotAuthorizedMessageSwitch": "Turn on user message when not authorized",

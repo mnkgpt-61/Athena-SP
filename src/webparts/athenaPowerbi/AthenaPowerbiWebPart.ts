@@ -168,7 +168,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             let lc = document.getElementById(this.loadingId + this.instanceId);
                             lc.style.display = "none";
                             embeddedreport.off("error");
-                            this.createErrorVisual();
+                            this.createErrorVisual(event);
                         }
                     });
                     return embeddedreport;
@@ -185,7 +185,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             console.error("PBI: REPORT RENDER ERROR:  [" + error + "]");
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
-            this.createErrorVisual();
+            this.createErrorVisual(error);
         }
     }
 
@@ -358,9 +358,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
     }
 
-    private createErrorVisual(): void {
+    private createErrorVisual(error?: any): void {
         // console.log("PBI: createErrorVisual()");
-        if (this.properties.notAuthorizedMessageSwitch === true) {
+        if(error == "Error loading report [401]" && this.properties.reportClickLinkEnabled === false){
+            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${strings.NoAccessMessage}</div></div>`;
+        }
+        else if (this.properties.notAuthorizedMessageSwitch === true) {
             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.notAuthorizedMessage}</div></div>`;
         }
         else {
