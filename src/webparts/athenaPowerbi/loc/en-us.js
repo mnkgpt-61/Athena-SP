@@ -31,6 +31,7 @@ define([], function () {
     
     // Advanced Configuration
     "PropertyPaneGroupAdvancedConfiguration": "Advanced setup",
+    "FieldLabelEnableFullScreen" : "Enable Full Screen Option - desktop",
     "FieldLabelEnableHideOnMobile": "Hide on mobile devices",
     "FieldLabelEnablePageNavigationDesktop": "Show Page Navigation",
     "FieldLabelEnableFilterPaneDesktop": "Show Filter Pane - desktop",

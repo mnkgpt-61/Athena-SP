@@ -31,6 +31,7 @@ declare interface IAthenaPowerbiWebPartStrings {
     // Advanced Configuration
     PropertyPaneGroupAdvancedConfiguration: string;
     PropertyPaneGroupAdvancedConfiguration: string;
+    FieldLabelEnableFullScreen: string;
     FieldLabelEnableHideOnMobile: string;
     FieldLabelEnablePageNavigationDesktop: string;
     FieldLabelEnableFilterPaneDesktop: string;
