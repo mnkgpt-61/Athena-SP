@@ -171,7 +171,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             let lc = document.getElementById(this.loadingId + this.instanceId);
                             lc.style.display = "none";
                             embeddedreport.off("error");
-                            this.createErrorVisual(event);
+                            //this.createErrorVisual(event);
                         }
                     });
                     return embeddedreport;
