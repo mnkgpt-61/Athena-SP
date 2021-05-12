@@ -327,10 +327,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private getSuiteBarAndHeaderHeight(): number {
-        // console.log("PBI: getSuiteBarAndHeaderHeight()");
-        let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
-        let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
-        return suiteBarHeight + headerHeight;
+        //console.log("PBI: getSuiteBarAndHeaderHeight()");
+        if(document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")){
+            let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
+            let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
+            return suiteBarHeight + headerHeight;
+        }
+        else{
+            return 0;
+        }
     }
 
     private validateWebPartProperties(): boolean {
