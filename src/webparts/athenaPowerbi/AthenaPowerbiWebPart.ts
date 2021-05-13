@@ -83,7 +83,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
         }
         else {
-            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + Utilities.getCurrentSiteRelativeCollectionUrl() + `/_layouts/images/progress.gif"></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div id="${this.containerId + this.instanceId}" style="height:100%" class="${styles.athenapowerbi}"></div>`;
         }
 
         this.initializePropertyPaneSettings();
