@@ -26,7 +26,7 @@ export default class HandlebarUtilities {
         handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
         handlebars.registerHelper('getThumbnailUrl', HandlebarUtilities.getThumbnailUrl);
         handlebars.registerHelper('registerAccordion', HandlebarUtilities.registerAccordion);
-
+        handlebars.registerHelper('isNull', HandlebarUtilities.isNull);
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
 
         handlebars.registerHelper({
