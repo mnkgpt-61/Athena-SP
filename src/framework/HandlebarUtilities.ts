@@ -25,7 +25,7 @@ export default class HandlebarUtilities {
         handlebars.registerHelper('isMemberOf', HandlebarUtilities.isMemberOfHelper);
         handlebars.registerHelper('createArray', HandlebarUtilities.createArrayHelper);
         handlebars.registerHelper('getThumbnailUrl', HandlebarUtilities.getThumbnailUrl);
-
+        handlebars.registerHelper('registerAccordion', HandlebarUtilities.registerAccordion);
 
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
 
@@ -229,5 +229,41 @@ export default class HandlebarUtilities {
     public static createArrayHelper(varname, options) {
         let value = Array.prototype.slice.call(arguments, 1, -1);
         arguments[arguments.length - 1].data.root[varname] = value;
+    }
+
+    public static isNull (value: any){
+        return value === null;
+    }
+
+    public static registerAccordion() {
+        const containers = document.getElementsByClassName("athena-faq-container");
+        if (containers.length > 0) {
+            for(let container of containers as any)
+            {
+                const accordions = container.getElementsByClassName("athena-faq-accordion");
+                for(let accordion of accordions as any) {
+                    console.log("Accordion: ", accordion);
+                    const headers = accordion.getElementsByClassName("accordion-header");
+                    for(let header of headers) {
+                        header.addEventListener("click", () => {
+                            accordion.classList.toggle("accordion-opened");
+                        });
+                    }
+                }
+            }
+        }
+        else
+        {
+            HandlebarUtilities.await(100)
+                .then(() => {
+                    HandlebarUtilities.registerAccordion();
+                });
+        }
+    }
+
+    private static await(ms: number): Promise<void> {
+        return new Promise((resolve) => {
+            setTimeout(() => resolve(), ms);
+        });
     }
 }
