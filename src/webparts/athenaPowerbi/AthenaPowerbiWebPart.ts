@@ -127,10 +127,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                     const embeddedreport: pbi.Embed = await this.embedReport(report);
                     this.currentReport = embeddedreport;
-
-                    if(this.properties.enableFullScreen){
-                        if(!isMobile && !isIpad){
-                            document.querySelector("[role=menubar][class=ms-HorizontalNavItems]").appendChild(this.setFullScreenBtn(embeddedreport));
+                    if (this.properties.enableFullScreen) {
+                        if (!isMobile && !isIpad) {
+                            if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
+                              document.querySelector("[role=menubar][class=ms-HorizontalNavItems]").appendChild(this.setFullScreenBtn(embeddedreport));
+                            }
+                        }
+                    } else {
+                        if (!isMobile && !isIpad) {
+                            if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
+                              document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
+                            }
                         }
                     }
 
