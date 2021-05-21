@@ -10,6 +10,7 @@ import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
 // https://github.com/microsoft/PowerBI-JavaScript
 import { Utilities } from '../../framework/Utilities';
+// import { escape } from '@microsoft/sp-lodash-subset';
 
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
@@ -18,6 +19,7 @@ import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 
 import { PowerBiReport } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
+import { Constants } from "../../framework/Constants";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
@@ -34,6 +36,9 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // Communication setup
     notAuthorizedMessageSwitch: boolean;
     notAuthorizedMessage: string;
+    notAuthorizedMessageLink: string;
+    notAuthorizedMessageLinkText: string;
+
     // Link configuration
     reportClickLinkEnabled: boolean;
     ReportClickLinkUrl: string;
@@ -129,16 +134,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     this.currentReport = embeddedreport;
                     if (this.properties.enableFullScreen) {
                         if (!isMobile && !isIpad) {
-                          if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
-                            this.domElement.style.display = "flex";
-                            this.domElement.style.flexDirection = "row-reverse";
-                              this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
-                            }
+                            if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
+                                this.domElement.style.display = "flex";
+                                this.domElement.style.flexDirection = "row-reverse";
+                                  this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
+                                }
                         }
                     } else {
                         if (!isMobile && !isIpad) {
                             if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
-                              document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
+                                document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
                             }
                         }
                     }
@@ -190,7 +195,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 console.error("PBI: REPORT RENDER ERROR: TokenProvider is null or undefined");
                 let lc = document.getElementById(this.loadingId + this.instanceId);
                 lc.style.display = "none";
-                this.createErrorVisual();
+                this.createErrorVisual("TOKEN");
             }
         }
         catch (error) {
@@ -336,12 +341,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private getSuiteBarAndHeaderHeight(): number {
         //console.log("PBI: getSuiteBarAndHeaderHeight()");
-        if(document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")){
+        if (document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")) {
             let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
             let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
             return suiteBarHeight + headerHeight;
         }
-        else{
+        else {
             return 0;
         }
     }
@@ -381,11 +386,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private createErrorVisual(error?: any): void {
         // console.log("PBI: createErrorVisual()");
-        if(error == "Error loading report [401]" && this.properties.reportClickLinkEnabled === false){
-            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${strings.NoAccessMessage}</div></div>`;
-        }
-        else if (this.properties.notAuthorizedMessageSwitch === true) {
-            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${this.properties.notAuthorizedMessage}</div></div>`;
+        if (this.properties.notAuthorizedMessageSwitch === true) {
+            let errLinkText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessageLinkText) ? this.properties.notAuthorizedMessageLinkText : strings.NoAccessLinkTextDefault)}`;
+            let errLink: string = `${encodeURI(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessageLink) ? this.properties.notAuthorizedMessageLink : strings.NoAccessLinkDefault)}`;
+            let errMessageText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessage) ? this.properties.notAuthorizedMessage : strings.NoAccessMessage)}`;
+            let errCodeText: string = (error !== undefined && error !== null && error.toString().indexOf("[401]") < 0) ? '<div class="' + styles.athenapowerbiplaceholdertexterror + '">' + strings.ErrorPreText + error + "</div>" : "";
+            this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}</div>`;
         }
         else {
             this.domElement.innerHTML = "";
@@ -503,6 +509,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
+        // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessage)) {
+        //     this.properties.notAuthorizedMessage = strings.NoAccessMessage;
+        // }
+
+        // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessageLink)) {
+        //     this.properties.notAuthorizedMessageLink = strings.NoAccessLinkDefault;
+        // }
+
+        // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessageLinkText)) {
+        //     this.properties.notAuthorizedMessageLinkText = strings.NoAccessLinkTextDefault;
+        // }
+
         return {
             pages: [
                 {
@@ -572,6 +590,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 PropertyPaneTextField("notAuthorizedMessage", {
                                     label: strings.FieldLabelNotAuthorizedMessage,
                                     disabled: !this.properties.notAuthorizedMessageSwitch,
+                                    description: "Default message: " + strings.NoAccessMessage
+                                }),
+                                PropertyPaneTextField("notAuthorizedMessageLink", {
+                                    label: strings.FieldLabelNotAuthorizedMessageLink,
+                                    disabled: !this.properties.notAuthorizedMessageSwitch,
+                                    description: "Default link: " + strings.NoAccessLinkDefault
+                                }),
+                                PropertyPaneTextField("notAuthorizedMessageLinkText", {
+                                    label: strings.FieldLabelNotAuthorizedMessageLinkText,
+                                    disabled: !this.properties.notAuthorizedMessageSwitch,
+                                    description: "Default text: " + strings.NoAccessLinkTextDefault
                                 }),
                             ],
                         },

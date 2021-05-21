@@ -18,11 +18,16 @@ define([], function () {
 
     // Error handling
     "NoAccessMessage": "You do not have access to the report. If you want to access it, please open a Service Desk request. Click on 'Support & Feedback' and select 'Request access to insights'",
+    "NoAccessLinkDefault": "https://pandora.service-now.com/sp?id=sc_cat_item&sys_id=596e5f17db30c01082f89c44db9619b1&sysparm_category=13f02601db658c5079f33acc7c96190f",
+    "NoAccessLinkTextDefault": "LINK",
+    "ErrorPreText": "Report error: ",
     
     // Communication setup
     "PropertyPaneGroupCommunication": "Communication",
-    "FieldLabelNotAuthorizedMessageSwitch": "Turn on user message when not authorized",
-    "FieldLabelNotAuthorizedMessage": "Message to user when not authorized to see the report",
+    "FieldLabelNotAuthorizedMessageSwitch": "Show message if end user is missing access",
+    "FieldLabelNotAuthorizedMessage": "Message displayed to the end user if access is denied (clear for default text)",
+    "FieldLabelNotAuthorizedMessageLink": "Authorization error link reference (clear for default link)",
+    "FieldLabelNotAuthorizedMessageLinkText": "Error link description text (clear for default text)",
 
     // Link configuration
     "PropertyPaneGroupLink": "Configure click on report",

@@ -17,12 +17,18 @@ declare interface IAthenaPowerbiWebPartStrings {
   
     // Error handling
     NoAccessMessage: string;
+    NoAccessLinkDefault: string;
+    NoAccessLinkTextDefault: string;
+    ErrorPreText: string;
+
     
     // Communication setup
     PropertyPaneGroupCommunication: string;
     FieldLabelNotAuthorizedMessageSwitch: string;
     FieldLabelNotAuthorizedMessage: string;
-  
+    FieldLabelNotAuthorizedMessageLink: string;
+    FieldLabelNotAuthorizedMessageLinkText: string;
+
     // Link configuration
     PropertyPaneGroupLink: string;
     FieldLabelEnableReportClickLink: string;

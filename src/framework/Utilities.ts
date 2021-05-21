@@ -187,6 +187,10 @@ export class Utilities {
         return !this.IsNullOrEmpty(str);
     }
 
+    public static SimpleEncode(str: string): string {
+        return str.split('<').join('&lt;').split('>').join('&gt;');
+    }
+
     /*
  * Returns the Current Site relative Url
  *      "/sites/somesite/Pages/Home.aspx"
