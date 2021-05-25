@@ -34,6 +34,28 @@
   padding-bottom: 50px;
 }
 
+.athenapowerbiplaceholdertextlink a {
+  color: black;
+}
+
+.athenapowerbiplaceholdertextlink a:link {
+  color: black;
+}
+
+.athenapowerbiplaceholdertextlink a:visited {
+  color: black;
+}
+
+.athenapowerbiplaceholdertextlink a:hover {
+  color: black;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.athenapowerbiplaceholdertextlink a:active {
+  color: black;
+}
+
 .athenapowerbiplaceholdertexterror {
   width: 65%;
   color: #605e5c;
