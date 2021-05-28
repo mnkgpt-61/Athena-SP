@@ -4,7 +4,7 @@
 // https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/
 //
 import { Version, DisplayMode } from "@microsoft/sp-core-library";
-import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneDropdown, } from "@microsoft/sp-property-pane";
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneDropdown,IPropertyPaneGroup } from "@microsoft/sp-property-pane";
 import styles from "./AthenaPowerbiWebPart.module.scss";
 import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
@@ -17,16 +17,21 @@ import * as pbi from "powerbi-client";
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 
-import { PowerBiReport } from "./../../models/PowerBiModels";
+import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
+    pbiVisual: string;
     groupId: string;
     reportId: string;
     sharedReportId: string;
+    dashboardId: string;
+    tileId: string;
     // Report size configuration
+    tileHeight: number;
+    tileWidth: number;
     aspectRatio: string;
     reportFitToScreen: boolean;
     fixedHeightOnDesktop: number;
@@ -123,14 +128,47 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         try {
             azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
             if (Utilities.IsNotNullOrEmpty(azureAccessToken)) {
-                let report: PowerBiReport = await this.getReportFromPowerBI(azureAccessToken);
-                if (report !== undefined && report !== null) {
-                    console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
-                    if (Utilities.IsNotNullOrEmpty(currentPage)) {
-                        // console.log("PBI: Setting Report Page: " + currentPage);
-                        report.pageName = currentPage;
+                let report : PowerBiReport;
+                let dashboard : PowerBiDashboard;
+                let tile: PowerBiDashboardTile;
+                let embeddedreport: pbi.Embed;
+
+                if(this.properties.pbiVisual == "1" || this.properties.pbiVisual == "4" ){
+                    report = await this.getReportFromPowerBI(azureAccessToken);
+                    if (report !== undefined && report !== null) {
+                        console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
+                        if (Utilities.IsNotNullOrEmpty(currentPage)) {
+                            // console.log("PBI: Setting Report Page: " + currentPage);
+                            report.pageName = currentPage;
+                        }
+                        embeddedreport = await this.embedReport(report);
                     }
-                    const embeddedreport: pbi.Embed = await this.embedReport(report);
+                }
+                //Dashboard
+                else if (this.properties.pbiVisual == "2"){
+                    dashboard = await this.getDashboardFromPowerBI(azureAccessToken);
+                    if (dashboard !== undefined && dashboard !== null) {
+                        console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
+                        if (Utilities.IsNotNullOrEmpty(currentPage)) {
+                            // console.log("PBI: Setting Report Page: " + currentPage);
+                           report.pageName = currentPage;
+                        }
+                        embeddedreport = await this.embedDashboard(dashboard);
+                    }
+                }
+                //Tile
+                else if (this.properties.pbiVisual == "3"){
+                    tile = await this.getTileFromPowerBI(azureAccessToken);
+                    console.log("Embedding tile DZ");
+                    if (tile !== undefined && tile !== null) {
+                        console.log("PBI: PBI Report retrieved [" + tile.dashboardId + "] [" + tile.tileId + "] -> Embedding report");
+                        if (Utilities.IsNotNullOrEmpty(currentPage)) {
+                            // console.log("PBI: Setting Report Page: " + currentPage);
+                           report.pageName = currentPage;
+                        }
+                        embeddedreport = await this.embedTile(tile);
+                    }
+                }
                     this.currentReport = embeddedreport;
                     if (this.properties.enableFullScreen) {
                         if (!isMobile && !isIpad) {
@@ -189,7 +227,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         }
                     });
                     return embeddedreport;
-                }
             }
             else {
                 console.error("PBI: REPORT RENDER ERROR: TokenProvider is null or undefined");
@@ -384,6 +421,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
     }
 
+    private async getDashboardFromPowerBI(accessToken: string): Promise<PowerBiDashboard> {
+        //Use the shared service created to fetch the report metadata/manifest from PowerBI
+        if(Utilities.IsNotNullOrEmpty(this.properties.dashboardId)){
+            return await PowerBiService.GetDashboard(this.context.serviceScope, this.properties.groupId, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+
+    private async getTileFromPowerBI(accessToken: string): Promise<PowerBiDashboardTile> {
+        //Use the shared service created to fetch the report metadata/manifest from PowerBI
+        if(Utilities.IsNotNullOrEmpty(this.properties.dashboardId)){
+            return await PowerBiService.GetTile(this.context.serviceScope, this.properties.tileId, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+
     private createErrorVisual(error?: any): void {
         // console.log("PBI: createErrorVisual()");
         if (this.properties.notAuthorizedMessageSwitch === true) {
@@ -463,6 +514,47 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
+    private async embedDashboard(dashboard: PowerBiDashboard): Promise<pbi.Embed> {
+        console.log("PBI: embedReport()");
+        if (dashboard === undefined || dashboard === null) {
+            console.log("PBI: Report not received");
+            throw "Argument error: PowerBi Report not received";
+        }
+
+        const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
+        iFrameContainer.parentElement.style.margin = "auto";
+        let calculatedHeight = this.calculateWebPartHeight();
+        this.setWebPartHeight(calculatedHeight);
+        let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
+
+        const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+        powerbi.reset(iFrameContainer);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+        // return powerbi.embed(iFrameContainer, configuration);
+    }
+
+    private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Embed> {
+        console.log("PBI: embedReport()");
+        if (tile === undefined || tile === null) {
+            console.log("PBI: Report not received");
+            throw "Argument error: PowerBi Report not received";
+        }
+
+        const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
+        iFrameContainer.parentElement.style.margin = "auto";
+     //   let calculatedHeight = this.calculateWebPartHeight();
+        this.domElement.style.height = this.properties.tileHeight + "px";
+        this.domElement.style.width = this.properties.tileWidth + "px";
+
+       // this.setWebPartHeight(calculatedHeight);
+        let configuration: any = await this.createPowerBiTileConfiguration(tile);
+
+        const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+        powerbi.reset(iFrameContainer);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+        // return powerbi.embed(iFrameContainer, configuration);
+    }
+
     private async createPowerBiConfiguration(report: PowerBiReport) {
         // console.log("PBI: createPowerBiConfiguration()");
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
@@ -503,6 +595,42 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return configuration;
     }
 
+    private async createPowerBiDashboardConfiguration(dashboard: PowerBiDashboard) {
+        // console.log("PBI: createPowerBiConfiguration()");
+        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+
+        let configuration: any = {
+            type: 'dashboard',
+            tokenType: models.TokenType.Aad, 
+            accessToken: azureAccessToken, 
+            embedUrl: dashboard.embedUrl,
+            id: dashboard.id,
+            pageView: 'fitToWidth'
+        };
+
+        return configuration;
+    }
+
+    private async createPowerBiTileConfiguration(tile: PowerBiDashboardTile) {
+        // console.log("PBI: createPowerBiConfiguration()");
+        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+
+        let configuration: any = {
+            accessToken: azureAccessToken,
+            dashboardId: tile.dashboardId,
+            embedUrl: tile.embedUrl,
+            id: tile.tileId,
+            tokenType: models.TokenType.Aad,
+            type: 'tile'
+        };
+
+        return configuration;
+    }
+
     // @ts-ignore
     protected get dataVersion(): Version {
         return Version.parse("1.0");
@@ -521,6 +649,63 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //     this.properties.notAuthorizedMessageLinkText = strings.NoAccessLinkTextDefault;
         // }
 
+        const conditionalGroupFields: IPropertyPaneGroup["groupFields"] = [
+            PropertyPaneDropdown("pbiVisual", {
+                label: strings.FieldLabelPBIVisualDropdown,
+                options: [
+                    { key: "1", text: "Report" },
+                    { key: "2", text: "Dashboard" },
+                    { key: "3", text: "Tile" },
+                    { key: "4", text: "SharedReport"},
+                ],
+                selectedKey: "1",
+            }),
+          ];
+
+          if (this.properties.pbiVisual === "1") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneTextField("reportId", {
+                    label: strings.FieldLabelReportId,
+                }),
+            );
+          }
+          else if (this.properties.pbiVisual === "2") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneTextField("dashboardId", {
+                    label: strings.FieldLabelDashboardId,
+                }),
+            );
+          }
+          else if (this.properties.pbiVisual === "3") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("dashboardId", {
+                    label: strings.FieldLabelDashboardId,
+                }),
+                PropertyPaneTextField("tileId", {
+                    label: strings.FieldLabelTileId,
+                }),
+                PropertyPaneTextField("tileHeight", {
+                    label: strings.FieldLabelTileHeight,
+                }),
+                PropertyPaneTextField("tileWidth", {
+                    label: strings.FieldLabelTileWidth,
+                }),
+            );
+          }
+          else if (this.properties.pbiVisual === "4") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("sharedReportId", {
+                    label: strings.FieldLabelReportId,
+                }),
+            );
+          }
+
         return {
             pages: [
                 {
@@ -530,22 +715,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     groups: [
                         {
                             groupName: strings.PropertyPaneGroupReport,
-                            groupFields: [
-                                PropertyPaneTextField("groupId", {
-                                    label: strings.FieldLabelGroupId,
-                                }),
-                                PropertyPaneTextField("reportId", {
-                                    label: strings.FieldLabelReportId,
-                                }),
-                            ],
-                        },
-                        {
-                            groupName: strings.PropertyPaneGroupMyReport,
-                            groupFields: [
-                                PropertyPaneTextField("sharedReportId", {
-                                    label: strings.FieldLabelReportId,
-                                }),
-                            ],
+                            groupFields: conditionalGroupFields
                         },
                         {
                             groupName: strings.PropertyPaneGroupReportSize,

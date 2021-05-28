@@ -3,12 +3,18 @@ define([], function () {
     "PropertyPaneDescription": "Embedded PowerBI Report. Reference the source report here and configure the size of the embedding. You need access to the report in PowerBI to be able to see it as embedded.",
 
     // PowerBI Report reference
+    "FieldLabelPBIVisualDropdown": "PBI Visual dropdown",
     "PropertyPaneGroupReport": "Report not shared with users",
     "PropertyPaneGroupMyReport": "Report is shared with users",
     "FieldLabelReportId": "Report Id",
     "FieldLabelGroupId": "Group Id",
+    "FieldLabelDashboardId": "Dashboard Id",
+    "FieldLabelTileId": "Tile Id",
+
 
     // Report size configuration
+    "FieldLabelTileHeight": "Tile height",
+    "FieldLabelTileWidth": "Tile width",
     "PropertyPaneGroupReportSize": "Configure report size",
     "FieldLabelReportFitToScreen": "Fit to screen",
     "FieldLabelAspectRatioDropdown": "Select a display ratio",

@@ -2,12 +2,17 @@ declare interface IAthenaPowerbiWebPartStrings {
     PropertyPaneDescription: string;
   
     // PowerBI Report reference
+    FieldLabelPBIVisualDropdown: string;
     PropertyPaneGroupReport: string;
     PropertyPaneGroupMyReport: string;
     FieldLabelReportId: string;
     FieldLabelGroupId: string;
+    FieldLabelDashboardId: string;
+    FieldLabelTileId: string;
   
     // Report size configuration
+    FieldLabelTileHeight: string;
+    FieldLabelTileWidth: string;
     PropertyPaneGroupReportSize: string;
     FieldLabelReportFitToScreen: string;
     FieldLabelAspectRatioDropdown: string;

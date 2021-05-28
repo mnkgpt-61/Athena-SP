@@ -11,6 +11,7 @@ export class PowerBiService {
   private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
   private static restAPIBaseUrlGroups = "https://api.powerbi.com/v1.0/myorg/groups/";
   private static restAPIBaseUrlReports = "https://api.powerbi.com/v1.0/myorg/reports/";
+  private static restAPIBaseUrlDashboards = "https://api.powerbi.com/v1.0/myorg/dashboards/";
 
   public static GetWorkspaces = (serviceScope: ServiceScope): Promise<PowerBiWorkspace[]> => {
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
@@ -152,6 +153,29 @@ export class PowerBiService {
           id: dashboardOdataResult.id,
           embedUrl: dashboardOdataResult.embedUrl,
           displayName: dashboardOdataResult.displayName,
+          name: dashboardOdataResult.name,
+          webUrl: dashboardOdataResult.webUrl,
+          datasetId: dashboardOdataResult.datasetId,
+          accessToken: accessToken
+        };
+      });
+  }
+
+  public static GetTile = (serviceScope: ServiceScope, tileId: string, dashboardId: string, accessToken: string): Promise<PowerBiDashboardTile> => {
+    let dashboardUrl = PowerBiService.restAPIBaseUrlDashboards + dashboardId + "/tiles/" + tileId + "/";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(dashboardUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        return response.json();
+      })
+      .then((tileOdataResult: any): PowerBiDashboardTile => {
+        return {
+          dashboardId: tileOdataResult.dashboardId,
+          embedUrl: tileOdataResult.embedUrl,
+          title: tileOdataResult.title,
+          tileId: tileOdataResult.tileId,
           accessToken: accessToken
         };
       });
