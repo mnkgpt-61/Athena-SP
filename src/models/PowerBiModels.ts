@@ -17,6 +17,9 @@ export interface PowerBiDashboard {
   embedUrl: string;
   id: string;
   accessToken: string;
+  datasetId: string;
+  name: string;
+  webUrl: string;
 }
 
 export interface PowerBiReport {

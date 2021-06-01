@@ -29,6 +29,8 @@
         "reportId": "",
         "sharedReportId": "",
         
+        "tileHeight": 200,
+        "tileWidth": 200,
         "aspectRatio": "1",
         "reportFitToScreen": "true",
         "fixedHeightOnDesktop": 200,

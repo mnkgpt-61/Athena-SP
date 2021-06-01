@@ -4,7 +4,7 @@
 // https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/
 //
 import { Version, DisplayMode } from "@microsoft/sp-core-library";
-import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneDropdown, } from "@microsoft/sp-property-pane";
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneDropdown, IPropertyPaneGroup } from "@microsoft/sp-property-pane";
 import styles from "./AthenaPowerbiWebPart.module.scss";
 import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
@@ -17,16 +17,21 @@ import * as pbi from "powerbi-client";
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 
-import { PowerBiReport } from "./../../models/PowerBiModels";
+import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
+    pbiVisual: string;
     groupId: string;
     reportId: string;
     sharedReportId: string;
+    dashboardId: string;
+    tileId: string;
     // Report size configuration
+    tileHeight: number;
+    tileWidth: number;
     aspectRatio: string;
     reportFitToScreen: boolean;
     fixedHeightOnDesktop: number;
@@ -60,6 +65,7 @@ var isLandscape: boolean;
 var orientation: string;
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
+const enum pbiVisuals {Report = "1" , Dashboard = "2", Tile = "3", SharedReport = "4"}
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
@@ -85,10 +91,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
         if (this.properties.reportClickLinkEnabled) {
-          this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="width:100%" class="${styles.athenapowerbi}"></div>`;
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="width:100%" class="${styles.athenapowerbi}"></div>`;
         }
         else {
-          this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div id="${this.containerId + this.instanceId}" style="width:100%" class="${styles.athenapowerbi}"></div>`;
+            this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div id="${this.containerId + this.instanceId}" style="width:100%" class="${styles.athenapowerbi}"></div>`;
         }
 
         this.initializePropertyPaneSettings();
@@ -123,73 +129,105 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         try {
             azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
             if (Utilities.IsNotNullOrEmpty(azureAccessToken)) {
-                let report: PowerBiReport = await this.getReportFromPowerBI(azureAccessToken);
-                if (report !== undefined && report !== null) {
-                    console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
-                    if (Utilities.IsNotNullOrEmpty(currentPage)) {
-                        // console.log("PBI: Setting Report Page: " + currentPage);
-                        report.pageName = currentPage;
+                let report: PowerBiReport;
+                let dashboard: PowerBiDashboard;
+                let tile: PowerBiDashboardTile;
+                let embeddedreport: pbi.Embed;
+
+                if (this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
+                    report = await this.getReportFromPowerBI(azureAccessToken);
+                    if (report !== undefined && report !== null) {
+                        console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
+                        if (Utilities.IsNotNullOrEmpty(currentPage)) {
+                            // console.log("PBI: Setting Report Page: " + currentPage);
+                            report.pageName = currentPage;
+                        }
+                        embeddedreport = await this.embedReport(report);
                     }
-                    const embeddedreport: pbi.Embed = await this.embedReport(report);
-                    this.currentReport = embeddedreport;
-                    if (this.properties.enableFullScreen) {
-                        if (!isMobile && !isIpad) {
-                            if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
-                                this.domElement.style.display = "flex";
-                                this.domElement.style.flexDirection = "row-reverse";
-                                  this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
-                                }
-                        }
-                    } else {
-                        if (!isMobile && !isIpad) {
-                            if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
-                                document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
-                            }
-                        }
+                }
+                //Dashboard
+                else if (this.properties.pbiVisual == pbiVisuals.Dashboard) {
+                    dashboard = await this.getDashboardFromPowerBI(azureAccessToken);
+                    if (dashboard !== undefined && dashboard !== null) {
+                        console.log("PBI: PBI Dashboard retrieved [" + dashboard.id + "] [" + dashboard.name + "] -> Embedding report");
+                        embeddedreport = await this.embedDashboard(dashboard);
                     }
+                }
+                //Tile
+                else if (this.properties.pbiVisual == pbiVisuals.Tile) {
+                    tile = await this.getTileFromPowerBI(azureAccessToken);
+                    if (tile !== undefined && tile !== null) {
+                        console.log("PBI: PBI Report retrieved [" + tile.dashboardId + "] [" + tile.tileId + "] -> Embedding report");
+                        embeddedreport = await this.embedTile(tile);
 
-                    embeddedreport.on("loaded", (event: any) => {
-                        console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
-                        // [loaded] initiator
-                        let lc = document.getElementById(this.loadingId + this.instanceId);
-                        lc.style.display = "none";
-                        embeddedreport.off("loaded");
-                    });
-
-                    embeddedreport.on("rendered", (revent: any) => {
-                        console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
-                        // [rendered] initiator
-                        embeddedreport.off("rendered");
-                        embeddedreport.on("pageChanged", (event: any) => {
-                            let page = event.detail.newPage;
-                            console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
-                            // [pageChanged] initiator,newPage
-                            embeddedreport.off("loaded");
-                            embeddedreport.off("rendered");
-                            // embeddedreport.off("pageChanged");
-                            // this.render(page.name);
-                        });
-                    });
-
-                    embeddedreport.on("error", (event: any) => {
-                        if (event.detail.message === "Missing_References" || event.detail.message.toString().startsWith("VisualWarningSeeDetails_")) {
-                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
-                        }
-                        else if (event.detail.message === "mobileLayoutError") {
-                            console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
-                        }
-                        else {
-                            console.error("PBI: [error] [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
-                            // console.error("PBI: [error] " + Object.getOwnPropertyNames(event.detail));
-                            // [error] message,detailedMessage
+                        embeddedreport.on("tileLoaded", (event: any) => {
+                            console.log("PBI: [tileLoaded] " + Object.getOwnPropertyNames(event.detail));
+                            // [loaded] initiator
                             let lc = document.getElementById(this.loadingId + this.instanceId);
                             lc.style.display = "none";
-                            embeddedreport.off("error");
-                            //this.createErrorVisual(event);
-                        }
-                    });
-                    return embeddedreport;
+                            embeddedreport.off("tileLoaded");
+                        });
+                    }
                 }
+
+                this.currentReport = embeddedreport;
+                if (this.properties.enableFullScreen) {
+                    if (!isMobile && !isIpad) {
+                        if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
+                            this.domElement.style.display = "flex";
+                            this.domElement.style.flexDirection = "row-reverse";
+                            this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
+                        }
+                    }
+                } else {
+                    if (!isMobile && !isIpad) {
+                        if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
+                            document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
+                        }
+                    }
+                }
+
+                embeddedreport.on("loaded", (event: any) => {
+                    console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
+                    // [loaded] initiator
+                    let lc = document.getElementById(this.loadingId + this.instanceId);
+                    lc.style.display = "none";
+                    embeddedreport.off("loaded");
+                });
+
+                embeddedreport.on("rendered", (revent: any) => {
+                    console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
+                    // [rendered] initiator
+                    embeddedreport.off("rendered");
+                    embeddedreport.on("pageChanged", (event: any) => {
+                        let page = event.detail.newPage;
+                        console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
+                        // [pageChanged] initiator,newPage
+                        embeddedreport.off("loaded");
+                        embeddedreport.off("rendered");
+                        // embeddedreport.off("pageChanged");
+                        // this.render(page.name);
+                    });
+                });
+
+                embeddedreport.on("error", (event: any) => {
+                    if (event.detail.message === "Missing_References" || event.detail.message.toString().startsWith("VisualWarningSeeDetails_")) {
+                        console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                    }
+                    else if (event.detail.message === "mobileLayoutError") {
+                        console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                    }
+                    else {
+                        console.error("PBI: [error] [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
+                        // console.error("PBI: [error] " + Object.getOwnPropertyNames(event.detail));
+                        // [error] message,detailedMessage
+                        let lc = document.getElementById(this.loadingId + this.instanceId);
+                        lc.style.display = "none";
+                        embeddedreport.off("error");
+                        //this.createErrorVisual(event);
+                    }
+                });
+                return embeddedreport;
             }
             else {
                 console.error("PBI: REPORT RENDER ERROR: TokenProvider is null or undefined");
@@ -206,16 +244,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
     }
 
-    private setFullScreenBtn(embeddedreport: pbi.Embed): HTMLElement{
+    private setFullScreenBtn(embeddedreport: pbi.Embed): HTMLElement {
         let fullScreenBtn = document.createElement("button");
-        fullScreenBtn.setAttribute("id","fullScreenPowerBiBtn");
-        fullScreenBtn.setAttribute("title","Full screen");
+        fullScreenBtn.setAttribute("id", "fullScreenPowerBiBtn");
+        fullScreenBtn.setAttribute("title", "Full screen");
         fullScreenBtn.onclick = () => {
             embeddedreport.fullscreen();
         };
 
         let fullScreenIcon = document.createElement("i");
-        fullScreenIcon.setAttribute("class","ms-Icon ms-Icon--FullScreenReportMode");
+        fullScreenIcon.setAttribute("class", "ms-Icon ms-Icon--FullScreenReportMode");
         fullScreenBtn.append(fullScreenIcon);
 
         let styleOnHover = document.createElement("style");
@@ -309,7 +347,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private setWebPartHeight(height: number): void {
-        // console.log("PBI: setWebPartHeight()");
+        console.log("PBI: setWebPartHeight()");
 
         if ((this.properties.reportFitToScreen === true && !isMobile)) {
             let barHeight = this.getSuiteBarAndHeaderHeight();
@@ -340,7 +378,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private getSuiteBarAndHeaderHeight(): number {
-        //console.log("PBI: getSuiteBarAndHeaderHeight()");
+        console.log("PBI: getSuiteBarAndHeaderHeight()");
         if (document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")) {
             let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
             let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
@@ -381,6 +419,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
             return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+
+    private async getDashboardFromPowerBI(accessToken: string): Promise<PowerBiDashboard> {
+        //Use the shared service created to fetch the report metadata/manifest from PowerBI
+        if (Utilities.IsNotNullOrEmpty(this.properties.dashboardId)) {
+            return await PowerBiService.GetDashboard(this.context.serviceScope, this.properties.groupId, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+
+    private async getTileFromPowerBI(accessToken: string): Promise<PowerBiDashboardTile> {
+        //Use the shared service created to fetch the report metadata/manifest from PowerBI
+        if (Utilities.IsNotNullOrEmpty(this.properties.dashboardId)) {
+            return await PowerBiService.GetTile(this.context.serviceScope, this.properties.tileId, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
         }
     }
 
@@ -463,6 +515,47 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
+    private async embedDashboard(dashboard: PowerBiDashboard): Promise<pbi.Embed> {
+        console.log("PBI: embedDashboard()");
+        if (dashboard === undefined || dashboard === null) {
+            console.log("PBI: Report not received");
+            throw "Argument error: PowerBi Report not received";
+        }
+
+        const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
+        iFrameContainer.parentElement.style.margin = "auto";
+        let calculatedHeight = this.calculateWebPartHeight();
+        this.setWebPartHeight(calculatedHeight);
+        let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
+
+        const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+        powerbi.reset(iFrameContainer);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+        // return powerbi.embed(iFrameContainer, configuration);
+    }
+
+    private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Embed> {
+        console.log("PBI: embedTile()");
+        if (tile === undefined || tile === null) {
+            console.log("PBI: Report not received");
+            throw "Argument error: PowerBi Report not received";
+        }
+
+        const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
+        iFrameContainer.parentElement.style.margin = "auto";
+        //   let calculatedHeight = this.calculateWebPartHeight();
+        this.domElement.style.height = this.properties.tileHeight + "px";
+        this.domElement.style.width = this.properties.tileWidth + "px";
+
+        // this.setWebPartHeight(calculatedHeight);
+        let configuration: any = await this.createPowerBiTileConfiguration(tile);
+
+        const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+        powerbi.reset(iFrameContainer);
+        return powerbi.bootstrap(iFrameContainer, configuration);
+        // return powerbi.embed(iFrameContainer, configuration);
+    }
+
     private async createPowerBiConfiguration(report: PowerBiReport) {
         // console.log("PBI: createPowerBiConfiguration()");
         //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
@@ -503,6 +596,42 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return configuration;
     }
 
+    private async createPowerBiDashboardConfiguration(dashboard: PowerBiDashboard) {
+        // console.log("PBI: createPowerBiConfiguration()");
+        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+
+        let configuration: any = {
+            type: 'dashboard',
+            tokenType: models.TokenType.Aad,
+            accessToken: azureAccessToken,
+            embedUrl: dashboard.embedUrl,
+            id: dashboard.id,
+            pageView: 'fitToWidth'
+        };
+
+        return configuration;
+    }
+
+    private async createPowerBiTileConfiguration(tile: PowerBiDashboardTile) {
+        // console.log("PBI: createPowerBiConfiguration()");
+        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+
+        let configuration: any = {
+            accessToken: azureAccessToken,
+            dashboardId: tile.dashboardId,
+            embedUrl: tile.embedUrl,
+            id: tile.tileId,
+            tokenType: models.TokenType.Aad,
+            type: 'tile'
+        };
+
+        return configuration;
+    }
+
     // @ts-ignore
     protected get dataVersion(): Version {
         return Version.parse("1.0");
@@ -521,6 +650,63 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //     this.properties.notAuthorizedMessageLinkText = strings.NoAccessLinkTextDefault;
         // }
 
+        const conditionalGroupFields: IPropertyPaneGroup["groupFields"] = [
+            PropertyPaneDropdown("pbiVisual", {
+                label: strings.FieldLabelPBIVisualDropdown,
+                options: [
+                    { key: pbiVisuals.Report, text: "Report" },
+                    { key: pbiVisuals.Dashboard, text: "Dashboard" },
+                    { key: pbiVisuals.Tile, text: "Tile" },
+                    { key: pbiVisuals.SharedReport, text: "SharedReport" },
+                ],
+                selectedKey: pbiVisuals.Report,
+            }),
+        ];
+
+        if (this.properties.pbiVisual === "1") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneTextField("reportId", {
+                    label: strings.FieldLabelReportId,
+                }),
+            );
+        }
+        else if (this.properties.pbiVisual === "2") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneTextField("dashboardId", {
+                    label: strings.FieldLabelDashboardId,
+                }),
+            );
+        }
+        else if (this.properties.pbiVisual === "3") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("dashboardId", {
+                    label: strings.FieldLabelDashboardId,
+                }),
+                PropertyPaneTextField("tileId", {
+                    label: strings.FieldLabelTileId,
+                }),
+                PropertyPaneTextField("tileHeight", {
+                    label: strings.FieldLabelTileHeight,
+                }),
+                PropertyPaneTextField("tileWidth", {
+                    label: strings.FieldLabelTileWidth,
+                }),
+            );
+        }
+        else if (this.properties.pbiVisual === "4") {
+            conditionalGroupFields.push(
+                PropertyPaneTextField("sharedReportId", {
+                    label: strings.FieldLabelReportId,
+                }),
+            );
+        }
+
         return {
             pages: [
                 {
@@ -530,22 +716,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     groups: [
                         {
                             groupName: strings.PropertyPaneGroupReport,
-                            groupFields: [
-                                PropertyPaneTextField("groupId", {
-                                    label: strings.FieldLabelGroupId,
-                                }),
-                                PropertyPaneTextField("reportId", {
-                                    label: strings.FieldLabelReportId,
-                                }),
-                            ],
-                        },
-                        {
-                            groupName: strings.PropertyPaneGroupMyReport,
-                            groupFields: [
-                                PropertyPaneTextField("sharedReportId", {
-                                    label: strings.FieldLabelReportId,
-                                }),
-                            ],
+                            groupFields: conditionalGroupFields
                         },
                         {
                             groupName: strings.PropertyPaneGroupReportSize,
