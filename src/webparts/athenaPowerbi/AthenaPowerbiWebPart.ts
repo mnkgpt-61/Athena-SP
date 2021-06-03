@@ -392,11 +392,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private validateWebPartProperties(): boolean {
         // console.log("PBI: validateWebPartProperties()");
         if (
-            (Utilities.IsNotNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
+            ((Utilities.IsNullOrEmpty(this.properties.groupId) || Utilities.IsNullOrEmpty(this.properties.reportId)) && (this.properties.pbiVisual == pbiVisuals.Report))
             ||
-            (Utilities.IsNotNullOrEmpty(this.properties.reportId) && Utilities.IsNullOrEmpty(this.properties.groupId))
+            ((Utilities.IsNullOrEmpty(this.properties.groupId) || Utilities.IsNullOrEmpty(this.properties.dashboardId)) && (this.properties.pbiVisual == pbiVisuals.Dashboard))
             ||
-            (Utilities.IsNullOrEmpty(this.properties.sharedReportId) && Utilities.IsNullOrEmpty(this.properties.groupId) && Utilities.IsNullOrEmpty(this.properties.reportId))
+            ((Utilities.IsNullOrEmpty(this.properties.sharedReportId)) && (this.properties.pbiVisual == pbiVisuals.SharedReport))
+            ||
+            ((Utilities.IsNullOrEmpty(this.properties.dashboardId) || Utilities.IsNullOrEmpty(this.properties.tileId)) && (this.properties.pbiVisual == pbiVisuals.Tile))
         ) {
             console.warn("PBI: Please configure the PowerBI ReportID and WorkspaceID");
             return false;
@@ -715,7 +717,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     },
                     groups: [
                         {
-                            groupName: strings.PropertyPaneGroupReport,
                             groupFields: conditionalGroupFields
                         },
                         {
