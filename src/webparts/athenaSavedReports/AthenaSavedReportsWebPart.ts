@@ -53,7 +53,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
                           let isFavoriteButton = favoritesArray.filter(p => p.fields.AthenaPageUrl == dataUrl);
                           if(!!isFavoriteButton && isFavoriteButton.length > 0){
                             let buttonChildren = buttons[index].children;  
-                            buttonChildren[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.png");                     
+                            buttonChildren[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.svg");                     
                           }
                         }
                         buttons[index].addEventListener('click',() => {this.onclickHeartIconBtn(buttons[index]);});  
@@ -125,11 +125,11 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
       let isAlreadyFavorite = favorites.filter(p => p.fields.AthenaPageUrl == dataUrl);
       if(isAlreadyFavorite.length > 0){
         this.deleteSavedInsight(dataUrl);
-        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/Heart.png"); 
+        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartBorder.svg"); 
       }
       else{
         this.postNewItem(dataUrl);
-        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.png");
+        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.svg");
       }                             
     });
     }
