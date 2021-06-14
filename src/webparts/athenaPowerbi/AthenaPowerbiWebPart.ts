@@ -49,6 +49,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     ReportClickLinkUrl: string;
     // Advanced Configuration
     enableFullScreen: boolean;
+    enableResetFilter: boolean;
     hideOnMobile: boolean;
     showPageNavigationDesktop: boolean;
     showFilterPaneDesktop: boolean;
@@ -171,15 +172,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
 
                 this.currentReport = embeddedreport;
-                if (this.properties.enableFullScreen) {
-                    if (!isMobile && !isIpad) {
-                        if (document.querySelector("button[id='fullScreenPowerBiBtn']") === null) {
-                            this.domElement.style.display = "flex";
-                            this.domElement.style.flexDirection = "row-reverse";
-                            this.domElement.insertBefore(this.setFullScreenBtn(embeddedreport), this.domElement.children[0]);
-                        }
+                if (!isMobile && !isIpad) {
+                    if (document.querySelector("button[id='ButtonContainer']") === null) {
+                        this.domElement.style.display = "flex";
+                        this.domElement.style.flexDirection = "row-reverse";
+                        this.domElement.insertBefore(this.setBtnContainer(embeddedreport), this.domElement.children[0]);
                     }
-                } else {
+                }
+                 else {
                     if (!isMobile && !isIpad) {
                         if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
                             document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
@@ -188,6 +188,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
 
                 embeddedreport.on("loaded", (event: any) => {
+                    
                     console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -244,23 +245,48 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
     }
 
-    private setFullScreenBtn(embeddedreport: pbi.Embed): HTMLElement {
-        let fullScreenBtn = document.createElement("button");
-        fullScreenBtn.setAttribute("id", "fullScreenPowerBiBtn");
-        fullScreenBtn.setAttribute("title", "Full screen");
-        fullScreenBtn.onclick = () => {
-            embeddedreport.fullscreen();
-        };
+    private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
+        let buttonContainer = document.createElement("div");
+        buttonContainer.setAttribute("class", "ButtonContainer"); 
+        let fullScreenBtn;
+        let resetFilterBtn;
 
-        let fullScreenIcon = document.createElement("i");
-        fullScreenIcon.setAttribute("class", "ms-Icon ms-Icon--FullScreenReportMode");
-        fullScreenBtn.append(fullScreenIcon);
+        if(this.properties.enableFullScreen){
+            fullScreenBtn = document.createElement("button");
+            fullScreenBtn.setAttribute("id", "fullScreenPowerBiBtn");
+            fullScreenBtn.setAttribute("title", "Full screen");
+            fullScreenBtn.onclick = () => {
+                embeddedreport.fullscreen();
+            };
 
-        let styleOnHover = document.createElement("style");
-        styleOnHover.appendChild(document.createTextNode("button#fullScreenPowerBiBtn{background:none;border:none;margin: 0 auto auto auto;cursor: pointer;padding: 0px 2px 0 2px;}@font-face{font-family:FabricMDL2Icons;src:url('data:font/truetype;charset=utf-8;base64, d09GRgABAAAAAAhcAA4AAAAAEAgABEzNAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABRAAAAEYAAABgMYZtD2NtYXAAAAGMAAAAMgAAAUIADejmY3Z0IAAAAcAAAAAgAAAAKgnZCa9mcGdtAAAB4AAAAPAAAAFZ/J7mjmdhc3AAAALQAAAADAAAAAwACAAbZ2x5ZgAAAtwAAABoAAAAaKEttEFoZWFkAAADRAAAADUAAAA2A8/6jGhoZWEAAAN8AAAAGwAAACQQAQiDaG10eAAAA5gAAAAIAAAACA0qASZsb2NhAAADoAAAAAYAAAAGADQAFm1heHAAAAOoAAAAHAAAACAAGQFobmFtZQAAA8QAAAP3AAAJ+o+L8lJwb3N0AAAHvAAAABQAAAAg/1EAeXByZXAAAAfQAAAAiQAAANN4vfIOeJxjYGGbyjiBgZWBgXUWqzEDA6M0hGa+yJDGJMTBysrFyMQIBgxAIMCAAL7BCgoMDs+BkAPMh5AMYHUsEJ4CAwMA2R0ILgAAeJxjYGBgZoBgGQZGBhCwAfIYwXwWBgUgzQKEQP5zh///IaTEQahKBkY2hhEPAHs0B9gAAHicY9BiCGUoYGhgWMXIwNjA7MB4gMEBiwgQAACqHAeVeJxdj79Ow0AMxnMktIQnQDohnXUqQ5WInemGSyTUJSUM56WA1Eqk74CUhcUDz+JuGfNiCMwR/i62v8/6fL9zp/nJfHacpUcqKVacN+Gg1AsO6u2Z/fkhT+82ZWFM1XlW92XBagmia04X9U2waMjQ9ZZMbR4ftpwtYpfFjvDScNKGTuptAHaov8cd4lU8ksUjhBLfT/F9jEv6tSxWhtOLJqwD916z86gBTMVjE3j0GhB/yKQ/dWcT42w5ZdvATnOCRJ/KAvdEmoT7S49/9aCS/4b7bci/q0H1Tdz0FvSHYcGCsKGXZ9tQCRpg+Q6E/GTGAAEAAgAIAAr//wAPAAIApgAABIQFdgADAAcAADcRIRElIREhpgPe/LYCtv1KAAV2+oqUBE4AAAAAAQCAAIAHgAeAAA0AAAERIxEBIRUhETMRASE1B4CA+lsBpf2AgAWl/lsHgP2AAaX6W4ACgP5bBaWAAAB4nGNgZGBgYPE5+7//8p94fpuvDNwcDCCw/+/BBhB9Z8P8gwxAFnsDO4jPycAEEgUAtVINsAAAAHicY2BkYOBgAAEg2cDQwN7AwMiACpgAIjYBnAAFKgCmCAAAgAAAABYANAAAeJxjYGRgYGBi4ANiEGAEk1wgzBgJYgIABIkAg3ictVRPaxw3FH/r3cQuaUwpFHLUoRTHLLOOHQhNTiZpTvHFCYZcCtoZ7YzI7EhImgxTcsgxh36MXgL9FKWFHnvuJ+i5px773pNmdx1vg1voDqP56en9/b2nBYA7o69gBPF3gm/EI/gcdxHvwC58k/AY5c8SniD+NuEb8CnYhG/CZ/Am4V34Gr5PeA++gF8SvgWH8HvCt0c/jyYJ78Phzq8YZTT5BHfFzp8Jj+DL8UXCO7A//i7hMcrfJTxB/GPCN+DO+LeEb4IY/5HwLrjJXsJ7cDgZ/NyCF5MfEr49fjf5K+F9eLH39qf34vjo3gNxpnNnvFkE8dg4a5wM2jSZOK1rca7LKnhxrrxyr1WRPZVzp3Nx9uTZsTj1XgV/rsq2lu7qwVXJhXIePYv72clRPKXDePZclUYJ7YUUwclCLaV7JcxChEpt5Fc601oS52ZpZaOVz7YmX4VgH85mXddly+E8Q5tZ6K0pnbRVP1uYJvjZ2ty31tZaFYIOMvHStGIpe9F6hUlgYiQWwYjcKRnUVBTa21r2UyGbQlin8TRHFYVf6YVVbqlDQHfznouoda4a8oUHXhg3gAVFmF4t1TpTtHmYCmIebadkMwTQjegqnVcbmXUYVDd53RbYplX2pql7caDvCrWcYy5rdfTwsWxZvdBNKZzyATtFrK4DkPnK1yNm4EBjlKCW1AKnMWphuqY2srjMnoxUKUflGAyFaxtsG0ShqEzSqVRtLzOKw9j0SZ0agg6Rn0rPNeacXb/b8B4EHMMR3IMHiM5AQw4ODHh8FxBQ9hiRwztPq0SJRtRAhienUOMj4BxlJVR45nmn8KtQ+zWuBWo+Rbs57sk3xXiC/yzHbO9Zk+zIqoQW/UnUvI7FdXQuOA+fchZwH7M5wWo3bQfLTbvnnI3BVaAOVSXxDcxAgdIlZ/kKZcQSnVSsu42/kvctMjho5/hd4l5iTprZyv4F88RzQOlDmOHT8ZOhvw/tsxRnhrhnLyX7seihR+mCvVG1s63RPedssSOa+yhWFtT7l1yTYCZ6/LbMXWQiMjZok8xw1Q41qA4FU9wXrGe54z1LiA+KY7kz0TZPXlTaS/Ztua9Uc+AzsppzHkMnaq6IrIa8ooXnLrgrksWqhum1ump5X6BNjvsp8xVnPsadruJ8WIHmSeyYpxzX7Zx1qVLSzrGalueu2Mo92dSMDlD/Ln5pQueJl23eYw7/ldu194I9lShzPMch3alhVrdVMES/mtejjRmgSmItgeMNt4D8x1oLlHRcueFb+bHZk5emSnFfTFpjVRG3fLNatqRsh24Ofkiz5pv8zzMa/xmb1Jm19+GG6MQyzQ/lO2emY2//h7v9Nw9IOIgAeJxjYGYAg/9+DOUMmIAJACksAcp4nNvAoM2wiZGTSZtxExeI3M7Vmhtqq8rAob2dOzXYQU8GxOKJ8LDQkASxeJ3NteWFQSw+HRUZER4Qi19OQpiPA8QS4OPhZGcBsQTBAMQS2jChIMAAyGLYzgg3mgluNDPcaBa40axwo9nkJKFGs8ON5oAbzQk3epMwI7v2BgYF19pMCRcAxAEoGgAAAA==') format('truetype')}button#fullScreenPowerBiBtn .ms-Icon--FullScreenReportMode:before{content:'\\E740'}button#fullScreenPowerBiBtn .ms-Icon--FullScreenReportMode{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-family:FabricMDL2Icons;font-style:normal;font-weight:400;}"));
-        document.querySelector("head").appendChild(styleOnHover);
+            let fullScreenIcon = document.createElement("i");
+            fullScreenIcon.setAttribute("class", "ms-Icon ms-Icon--FullScreenReportMode");
+            fullScreenBtn.append(fullScreenIcon);
+            buttonContainer.appendChild(fullScreenBtn);
 
-        return fullScreenBtn;
+            let styleOnHover = document.createElement("style");
+            styleOnHover.appendChild(document.createTextNode("button#fullScreenPowerBiBtn{background:none;border:none;margin: 0 auto auto auto;cursor: pointer;padding: 0px 2px 0 2px;}@font-face{font-family:FabricMDL2Icons;src:url('data:font/truetype;charset=utf-8;base64, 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') format('truetype')}button#fullScreenPowerBiBtn .ms-Icon--FullScreenReportMode:before{content:'\\E740'}button#fullScreenPowerBiBtn .ms-Icon--FullScreenReportMode{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-family:FabricMDL2Icons;font-style:normal;font-weight:400;}"));
+            document.querySelector("head").appendChild(styleOnHover);
+        }
+
+        if(this.properties.enableResetFilter){
+            resetFilterBtn = document.createElement("button");
+            resetFilterBtn.setAttribute("id", "resetFilterPowerBiBtn");
+            resetFilterBtn.setAttribute("title", "Reset filter");
+            resetFilterBtn.onclick = () => {
+              embeddedreport.reload();
+            };
+            buttonContainer.appendChild(resetFilterBtn);  
+    
+            let resetFilterIcon = document.createElement("i");
+            resetFilterIcon.setAttribute("class", "ms-Icon ms-Icon--ClearFilter");
+            resetFilterBtn.append(resetFilterIcon);
+
+            let styleOnHover = document.createElement("style");
+            styleOnHover.appendChild(document.createTextNode("button#resetFilterPowerBiBtn{background:none;border:none;margin: 0 auto auto auto;cursor: pointer;padding: 0px 2px 0 2px;}@font-face{font-family:FabricMDL2Icons;src:url('data:font/truetype;charset=utf-8;base64, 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') format('truetype')}button#resetFilterPowerBiBtn .ms-Icon--FullScreenReportMode:before{content:'\\E740'}button#resetFilterPowerBiBtn .ms-Icon--FullScreenReportMode{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-family:FabricMDL2Icons;font-style:normal;font-weight:400;}"));
+            document.querySelector("head").appendChild(styleOnHover);
+        }
+        return buttonContainer;
     }
 
     private initializePropertyPaneSettings(): void {
@@ -797,6 +823,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     onText: "Yes",
                                     offText: "No",
                                     checked: this.properties.enableFullScreen === true
+                                }),
+                                PropertyPaneToggle("enableResetFilter", {
+                                    label: strings.FieldLabelEnableResetFilter,
+                                    onText: "Yes",
+                                    offText: "No",
+                                    checked: this.properties.enableResetFilter === true
                                 }),
                                 PropertyPaneToggle("hideOnMobile", {
                                     label: strings.FieldLabelEnableHideOnMobile,
