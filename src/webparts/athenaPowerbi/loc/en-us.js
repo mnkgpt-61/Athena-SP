@@ -42,7 +42,8 @@ define([], function () {
     
     // Advanced Configuration
     "PropertyPaneGroupAdvancedConfiguration": "Advanced setup",
-    "FieldLabelEnableFullScreen" : "Enable Full Screen Option - desktop",
+    "FieldLabelEnableFullScreen": "Enable Full Screen Option - desktop",
+    "FieldLabelEnableResetFilter": "Enable Reset Filter Option",
     "FieldLabelEnableHideOnMobile": "Hide on mobile devices",
     "FieldLabelEnablePageNavigationDesktop": "Show Page Navigation",
     "FieldLabelEnableFilterPaneDesktop": "Show Filter Pane - desktop",
