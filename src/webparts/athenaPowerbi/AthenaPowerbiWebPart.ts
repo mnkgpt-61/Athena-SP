@@ -32,6 +32,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // Report size configuration
     tileHeight: number;
     tileWidth: number;
+    dashboardHeight: number;
+    dashboardWidth: number;
     aspectRatio: string;
     reportFitToScreen: boolean;
     fixedHeightOnDesktop: number;
@@ -158,7 +160,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 else if (this.properties.pbiVisual == pbiVisuals.Tile) {
                     tile = await this.getTileFromPowerBI(azureAccessToken);
                     if (tile !== undefined && tile !== null) {
-                        console.log("PBI: PBI Report retrieved [" + tile.dashboardId + "] [" + tile.tileId + "] -> Embedding report");
+                        console.log("PBI: PBI Tile retrieved [" + tile.dashboardId + "] [" + tile.tileId + "] -> Embedding report");
                         embeddedreport = await this.embedTile(tile);
 
                         embeddedreport.on("tileLoaded", (event: any) => {
@@ -552,8 +554,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
-        let calculatedHeight = this.calculateWebPartHeight();
-        this.setWebPartHeight(calculatedHeight);
+        this.domElement.style.height = this.properties.dashboardHeight + "px";
+        this.domElement.style.width = this.properties.dashboardWidth + "px";
         let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
@@ -571,7 +573,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
-        //   let calculatedHeight = this.calculateWebPartHeight();
+
         this.domElement.style.height = this.properties.tileHeight + "px";
         this.domElement.style.width = this.properties.tileWidth + "px";
 
@@ -708,6 +710,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
                 PropertyPaneTextField("dashboardId", {
                     label: strings.FieldLabelDashboardId,
+                }),
+                PropertyPaneTextField("dashboardHeight", {
+                    label: strings.FieldLabelDashboardHeight,
+                }),
+                PropertyPaneTextField("dashboardWidth", {
+                    label: strings.FieldLabelDashboardWidth,
                 }),
             );
         }

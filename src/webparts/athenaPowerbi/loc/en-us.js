@@ -11,10 +11,11 @@ define([], function () {
     "FieldLabelDashboardId": "Dashboard Id",
     "FieldLabelTileId": "Tile Id",
 
-
     // Report size configuration
     "FieldLabelTileHeight": "Tile height",
     "FieldLabelTileWidth": "Tile width",
+    "FieldLabelDashboardHeight": "Dashboard height",
+    "FieldLabelDashboardWidth": "Dashboard width",
     "PropertyPaneGroupReportSize": "Configure report size",
     "FieldLabelReportFitToScreen": "Fit to screen",
     "FieldLabelAspectRatioDropdown": "Select a display ratio",
