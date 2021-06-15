@@ -27,6 +27,7 @@ export default class HandlebarUtilities {
         handlebars.registerHelper('getThumbnailUrl', HandlebarUtilities.getThumbnailUrl);
         handlebars.registerHelper('registerAccordion', HandlebarUtilities.registerAccordion);
         handlebars.registerHelper('isNull', HandlebarUtilities.isNull);
+        handlebars.registerHelper('concatinateArrayElements', HandlebarUtilities.concatinateArrayElements);
         // handlebars.registerHelper('dateformat', HandlebarUtilities.formatDateHelper);
 
         handlebars.registerHelper({
@@ -229,6 +230,11 @@ export default class HandlebarUtilities {
     public static createArrayHelper(varname, options) {
         let value = Array.prototype.slice.call(arguments, 1, -1);
         arguments[arguments.length - 1].data.root[varname] = value;
+    }
+
+    public static concatinateArrayElements (value: Array<any>, separator: string = " ") {
+        value = value.filter(v => v != null);
+        return value.reduce((v1, v2) => v1 + separator + v2);
     }
 
     public static isNull (value: any){
