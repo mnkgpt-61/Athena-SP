@@ -13,6 +13,8 @@ declare interface IAthenaPowerbiWebPartStrings {
     // Report size configuration
     FieldLabelTileHeight: string;
     FieldLabelTileWidth: string;
+    FieldLabelDashboardHeight: string;
+    FieldLabelDashboardWidth: string;
     PropertyPaneGroupReportSize: string;
     FieldLabelReportFitToScreen: string;
     FieldLabelAspectRatioDropdown: string;
