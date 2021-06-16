@@ -233,6 +233,7 @@ export default class HandlebarUtilities {
     }
 
     public static concatinateArrayElements (value: Array<any>, separator: string = " ") {
+        if (!value) return null;
         value = value.filter(v => v != null);
         return value.reduce((v1, v2) => v1 + separator + v2);
     }
