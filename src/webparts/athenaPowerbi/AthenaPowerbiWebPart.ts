@@ -66,6 +66,7 @@ var azureAccessToken: string;
 var enableFixedHeightField: boolean;
 var isLandscape: boolean;
 var orientation: string;
+var currentReportPage: string;
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals {Report = "1" , Dashboard = "2", Tile = "3", SharedReport = "4"}
@@ -204,12 +205,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("rendered");
                     embeddedreport.on("pageChanged", (event: any) => {
                         let page = event.detail.newPage;
+                        currentReportPage = page.name;
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
+                        console.log("page NameDZ: " + page );
                         // [pageChanged] initiator,newPage
-                        embeddedreport.off("loaded");
-                        embeddedreport.off("rendered");
                         // embeddedreport.off("pageChanged");
                         // this.render(page.name);
+                        console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
+                        embeddedreport.off("loaded");
+                        embeddedreport.off("rendered");
                     });
                 });
 
@@ -274,9 +278,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if(this.properties.enableResetFilter){
             resetFilterBtn = document.createElement("button");
             resetFilterBtn.setAttribute("id", "resetFilterPowerBiBtn");
-            resetFilterBtn.setAttribute("title", "Reset filter");
+            resetFilterBtn.setAttribute("title", "Reset all filters");
             resetFilterBtn.onclick = () => {
-              embeddedreport.reload();
+              this.render(currentReportPage);
             };
             buttonContainer.appendChild(resetFilterBtn);  
     
