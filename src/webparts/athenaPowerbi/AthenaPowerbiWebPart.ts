@@ -558,8 +558,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
-        this.domElement.style.height = this.properties.dashboardHeight + "px";
-        this.domElement.style.width = this.properties.dashboardWidth + "px";
+
+        if(isMobile){
+            this.domElement.style.width = this.domElement.offsetWidth + "px";
+        }
+        else{
+            this.domElement.style.width = this.properties.dashboardWidth + "px";
+        }
+        if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+            this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
+        }
+        else{
+            this.domElement.style.height = this.properties.dashboardHeight + "px";
+        }
+      
         let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
@@ -636,14 +648,28 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
         //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
 
-        let configuration: any = {
-            type: 'dashboard',
-            tokenType: models.TokenType.Aad,
-            accessToken: azureAccessToken,
-            embedUrl: dashboard.embedUrl,
-            id: dashboard.id,
-            pageView: 'fitToWidth'
-        };
+        let configuration: any;
+
+        if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
+            console.log("One coilumn loading DZ1");
+            configuration = {
+                type: 'dashboard',
+                tokenType: models.TokenType.Aad,
+                accessToken: azureAccessToken,
+                embedUrl: dashboard.embedUrl,
+                id: dashboard.id,
+                pageView: 'oneColumn',
+            };     
+        }else{
+            configuration = {
+                type: 'dashboard',
+                tokenType: models.TokenType.Aad,
+                accessToken: azureAccessToken,
+                embedUrl: dashboard.embedUrl,
+                id: dashboard.id,
+                pageView: 'fitToWidth',
+            };
+        }
 
         return configuration;
     }
