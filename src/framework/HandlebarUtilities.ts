@@ -232,8 +232,9 @@ export default class HandlebarUtilities {
         arguments[arguments.length - 1].data.root[varname] = value;
     }
 
-    public static concatinateArrayElements (value: Array<any>, separator: string = " ") {
+    public static concatinateArrayElements (value: Array<any> | string, separator: string = " ") {
         if (!value) return null;
+        if (typeof(value) === "string") return value;
         value = value.filter(v => v != null);
         return value.reduce((v1, v2) => v1 + separator + v2);
     }
