@@ -69,7 +69,7 @@ var orientation: string;
 var currentReportPage: string;
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
-const enum pbiVisuals {Report = "1" , Dashboard = "2", Tile = "3", SharedReport = "4"}
+const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4" }
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
@@ -138,7 +138,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 let tile: PowerBiDashboardTile;
                 let embeddedreport: pbi.Embed;
 
-                if (this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
+                if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
                         console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
@@ -182,7 +182,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         this.domElement.insertBefore(this.setBtnContainer(embeddedreport), this.domElement.children[0]);
                     }
                 }
-                 else {
+                else {
                     if (!isMobile && !isIpad) {
                         if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
                             document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
@@ -191,7 +191,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
 
                 embeddedreport.on("loaded", (event: any) => {
-                    
+
                     console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -207,7 +207,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         let page = event.detail.newPage;
                         currentReportPage = page.name;
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
-                        console.log("page NameDZ: " + page );
+                        console.log("page NameDZ: " + page);
                         // [pageChanged] initiator,newPage
                         // embeddedreport.off("pageChanged");
                         // this.render(page.name);
@@ -253,11 +253,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
         let buttonContainer = document.createElement("div");
-        buttonContainer.setAttribute("class", "ButtonContainer"); 
+        buttonContainer.setAttribute("class", "ButtonContainer");
         let fullScreenBtn;
         let resetFilterBtn;
 
-        if(this.properties.enableFullScreen){
+        if (this.properties.enableFullScreen) {
             fullScreenBtn = document.createElement("button");
             fullScreenBtn.setAttribute("id", "fullScreenPowerBiBtn");
             fullScreenBtn.setAttribute("title", "Full screen");
@@ -275,15 +275,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             document.querySelector("head").appendChild(styleOnHover);
         }
 
-        if(this.properties.enableResetFilter){
+        if (this.properties.enableResetFilter) {
             resetFilterBtn = document.createElement("button");
             resetFilterBtn.setAttribute("id", "resetFilterPowerBiBtn");
             resetFilterBtn.setAttribute("title", "Reset all filters");
             resetFilterBtn.onclick = () => {
-              this.render(currentReportPage);
+                this.render(currentReportPage);
             };
-            buttonContainer.appendChild(resetFilterBtn);  
-    
+            buttonContainer.appendChild(resetFilterBtn);
+
             let resetFilterIcon = document.createElement("i");
             resetFilterIcon.setAttribute("class", "ms-Icon ms-Icon--ClearFilter");
             resetFilterBtn.append(resetFilterIcon);
@@ -559,19 +559,19 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        if(isMobile){
+        if (isMobile) {
             this.domElement.style.width = this.domElement.offsetWidth + "px";
         }
-        else{
+        else {
             this.domElement.style.width = this.properties.dashboardWidth + "px";
         }
         if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
             this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
         }
-        else{
+        else {
             this.domElement.style.height = this.properties.dashboardHeight + "px";
         }
-      
+
         let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
@@ -659,8 +659,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 embedUrl: dashboard.embedUrl,
                 id: dashboard.id,
                 pageView: 'oneColumn',
-            };     
-        }else{
+            };
+        } else {
             configuration = {
                 type: 'dashboard',
                 tokenType: models.TokenType.Aad,
@@ -710,6 +710,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //     this.properties.notAuthorizedMessageLinkText = strings.NoAccessLinkTextDefault;
         // }
 
+
         const conditionalGroupFields: IPropertyPaneGroup["groupFields"] = [
             PropertyPaneDropdown("pbiVisual", {
                 label: strings.FieldLabelPBIVisualDropdown,
@@ -723,7 +724,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }),
         ];
 
-        if (this.properties.pbiVisual === "1") {
+        if (this.properties.pbiVisual === undefined) {
+            this.properties.pbiVisual = (this.properties.sharedReportId === undefined || this.properties.sharedReportId === null) ? pbiVisuals.Report : pbiVisuals.SharedReport;
+        }
+
+        if (this.properties.pbiVisual === pbiVisuals.Report) {
             conditionalGroupFields.push(
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
@@ -733,7 +738,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
             );
         }
-        else if (this.properties.pbiVisual === "2") {
+        else if (this.properties.pbiVisual === pbiVisuals.Dashboard) {
             conditionalGroupFields.push(
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
@@ -749,7 +754,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
             );
         }
-        else if (this.properties.pbiVisual === "3") {
+        else if (this.properties.pbiVisual === pbiVisuals.Tile) {
             conditionalGroupFields.push(
                 PropertyPaneTextField("dashboardId", {
                     label: strings.FieldLabelDashboardId,
@@ -765,7 +770,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
             );
         }
-        else if (this.properties.pbiVisual === "4") {
+        else if (this.properties.pbiVisual === pbiVisuals.SharedReport) {
             conditionalGroupFields.push(
                 PropertyPaneTextField("sharedReportId", {
                     label: strings.FieldLabelReportId,
