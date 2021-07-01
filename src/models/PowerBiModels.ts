@@ -12,6 +12,14 @@ export interface PowerBiDashboardTile {
   accessToken: string;
 }
 
+export interface PowerBiReportVisual {
+  embedUrl: string;
+  accessToken: string;
+  visualName: string;
+  pageName: string;
+  reportId: string;
+}
+
 export interface PowerBiDashboard {
   displayName: string;
   embedUrl: string;
