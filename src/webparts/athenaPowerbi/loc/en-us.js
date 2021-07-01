@@ -10,8 +10,12 @@ define([], function () {
     "FieldLabelGroupId": "Group Id",
     "FieldLabelDashboardId": "Dashboard Id",
     "FieldLabelTileId": "Tile Id",
+    "FieldLabelReportPage": "Report page",
+    "FieldLabelReportVisualName": "Report visual name",
 
     // Report size configuration
+    "FieldLabelVisualHeight": "Visual height",
+    "FieldLabelVisualWidth": "Visual width",
     "FieldLabelTileHeight": "Tile height",
     "FieldLabelTileWidth": "Tile width",
     "FieldLabelDashboardHeight": "Dashboard height",
