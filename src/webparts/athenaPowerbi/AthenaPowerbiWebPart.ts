@@ -70,6 +70,7 @@ var isMobile: boolean;
 var isIpad: boolean;
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
+var enableFixedWidthField: boolean;
 var isLandscape: boolean;
 var orientation: string;
 //var currentReportPage: string;
@@ -349,7 +350,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             // console.log("PBI: isLandscape: [" + isLandscape + "] - isIpad: [" + isIpad + "]");
         }, false);
 
-        enableFixedHeightField = this.properties.aspectRatio === "3";
+        enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
+        enableFixedWidthField = this.properties.aspectRatio === "4";
     }
 
     private initializeIsMobile(): void {
@@ -436,6 +438,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
             else {
                 this.domElement.style.height = height + "px";
+                if (this.properties.aspectRatio === "4") {
+                    this.domElement.style.width = this.properties.fixedWidthOnDesktop + "px";
+                    this.domElement.parentElement.parentElement.parentElement.style.backgroundColor = "transparent";
+                    this.domElement.parentElement.parentElement.style.backgroundColor = "transparent";
+                }
             }
         }
     }
@@ -542,6 +549,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 calculatedHeight = oldStandardScreenHeight;
                 break;
             case "3":
+            case "4":
                 calculatedHeight = this.properties.fixedHeightOnDesktop;
                 break;
         }
@@ -887,6 +895,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                         { key: "1", text: "16:9" },
                                         { key: "2", text: "4:3" },
                                         { key: "3", text: "Fixed height" },
+                                        { key: "4", text: "Fixed height and width" }
                                     ],
                                     selectedKey: "1",
                                 }),
@@ -898,7 +907,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 }),
                                 PropertyPaneTextField("fixedHeightOnDesktop", {
                                     label: strings.FieldLabelReportFixedHeight,
-                                    disabled: !enableFixedHeightField,
+                                    disabled: !enableFixedHeightField
+                                }),
+                                PropertyPaneTextField("fixedWidthOnDesktop", {
+                                    label: strings.FieldLabelReportFixedWidth,
+                                    disabled: !enableFixedWidthField
                                 }),
                                 PropertyPaneTextField("fixedHeightOnMobile", {
                                     label: strings.FieldLabelReportHeightOnMobile,

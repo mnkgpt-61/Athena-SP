@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "094ab49d-ad68-47f5-a087-99496854ca4d",
+  "alias": "AthenaTextWebPart",
+  "componentType": "WebPart",
+
+  "supportsThemeVariants": true,
+  
+  "version": "*",
+  "manifestVersion": 2,
+
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "Other" },
+    "title": { "default": "Athena Text" },
+    "description": { "default": "Web part for text customization" },
+    "officeFabricIconFontName": "InsertTextBox",
+    "properties": {
+      "displayedText": "Add text here..."
+    }
+  }]
+}

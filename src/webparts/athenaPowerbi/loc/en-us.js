@@ -24,6 +24,7 @@ define([], function () {
     "FieldLabelReportFitToScreen": "Fit to screen",
     "FieldLabelAspectRatioDropdown": "Select a display ratio",
     "FieldLabelReportFixedHeight": "Fixed report height on non-mobile devices",
+    "FieldLabelReportFixedWidth": "Fixed report width on non-mobile devices",
     "FieldLabelReportHeightOnMobile": "Fixed report height on Mobile (clear field if report is not mobile enabled)",
     "FieldLabelReportHeightOnMobileUnit": "Fix mobile height unit",
 

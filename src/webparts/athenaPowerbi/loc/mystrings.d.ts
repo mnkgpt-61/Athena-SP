@@ -23,6 +23,7 @@ declare interface IAthenaPowerbiWebPartStrings {
     FieldLabelReportFitToScreen: string;
     FieldLabelAspectRatioDropdown: string;
     FieldLabelReportFixedHeight: string;
+    FieldLabelReportFixedWidth: string;
     FieldLabelReportHeightOnMobile: string;
     FieldLabelReportHeightOnMobileUnit: string;
   

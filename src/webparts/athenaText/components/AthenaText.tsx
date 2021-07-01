@@ -1,0 +1,26 @@
+import * as React from 'react';
+import styles from './AthenaText.module.scss';
+import { IAthenaTextProps } from './IAthenaTextProps';
+import { escape } from '@microsoft/sp-lodash-subset';
+
+export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
+  public render(): React.ReactElement<IAthenaTextProps> {
+    let lines = escape(this.props.displayedText).split('\n');
+    let shownElements = [];
+    lines.forEach((line, i) => {
+      shownElements.push(<span>{line}</span>);
+      if (i < (lines.length - 1))
+        shownElements.push(<br/>);
+    });
+    
+    const { semanticColors } = this.props.themeVariant;
+
+    return (
+      <div className={ styles.athenaText } style={{backgroundColor: semanticColors.bodyBackground}}>
+        <div className={ styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '')}>
+          { shownElements }
+        </div>
+      </div>
+    );
+  }
+}

@@ -65,6 +65,14 @@
           "manifest": "./src/webparts/athenaWelcomeToAthena/AthenaWelcomeToAthenaWebPart.manifest.json"
         }
       ]
+    },
+    "athena-text-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaText/AthenaTextWebPart.js",
+          "manifest": "./src/webparts/athenaText/AthenaTextWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -78,6 +86,7 @@
     "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",
     "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js",
     "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js",
-    "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js"
+    "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
+    "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js"
   }
 }
