@@ -44,6 +44,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     reportFitToScreen: boolean;
     fixedHeightOnDesktop: number;
     fixedWidthOnDesktop: number;
+    fixedBackgroundColor: string;
     fixedHeightOnMobile: number;
     fixedHeightOnMobileUnit: boolean;
     // Communication setup
@@ -71,6 +72,7 @@ var isIpad: boolean;
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
 var enableFixedWidthField: boolean;
+var enableFixedBackgroundColor: boolean;
 var isLandscape: boolean;
 var orientation: string;
 //var currentReportPage: string;
@@ -352,6 +354,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
+        enableFixedBackgroundColor = this.properties.aspectRatio === "4";
     }
 
     private initializeIsMobile(): void {
@@ -440,8 +443,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 this.domElement.style.height = height + "px";
                 if (this.properties.aspectRatio === "4") {
                     this.domElement.style.width = this.properties.fixedWidthOnDesktop + "px";
-                    this.domElement.parentElement.parentElement.parentElement.style.backgroundColor = "transparent";
-                    this.domElement.parentElement.parentElement.style.backgroundColor = "transparent";
+                    //this.domElement.parentElement.parentElement.parentElement.style.backgroundColor = "transparent";
+                    //this.domElement.parentElement.parentElement.style.backgroundColor = "transparent";
+                    this.domElement.parentElement.style.backgroundColor = this.properties.fixedBackgroundColor;
                 }
             }
         }
@@ -913,6 +917,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelReportFixedWidth,
                                     disabled: !enableFixedWidthField
                                 }),
+                                PropertyPaneTextField("fixedBackgroundColor", {
+                                    label: strings.FieldLabelReportFixedBackgroundColor,
+                                    disabled: !enableFixedBackgroundColor
+                                }),
                                 PropertyPaneTextField("fixedHeightOnMobile", {
                                     label: strings.FieldLabelReportHeightOnMobile,
                                     disabled: false,
@@ -922,7 +930,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     onText: "vh",
                                     offText: "px",
                                     checked: this.properties.fixedHeightOnMobileUnit === true
-                                }),],
+                                })
+                            ],
                         },
                         {
                             groupName: strings.PropertyPaneGroupCommunication,

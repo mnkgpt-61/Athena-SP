@@ -26,6 +26,7 @@ declare interface IAthenaPowerbiWebPartStrings {
     FieldLabelReportFixedWidth: string;
     FieldLabelReportHeightOnMobile: string;
     FieldLabelReportHeightOnMobileUnit: string;
+    FieldLabelReportFixedBackgroundColor: string;
   
     // Error handling
     NoAccessMessage: string;
