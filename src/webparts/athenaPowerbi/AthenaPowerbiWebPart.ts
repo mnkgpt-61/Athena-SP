@@ -796,7 +796,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 options: [
                     { key: pbiVisuals.Report, text: "Report" },
                     { key: pbiVisuals.Dashboard, text: "Dashboard" },
- //                   { key: pbiVisuals.Tile, text: "Tile" },
+                    { key: pbiVisuals.Tile, text: "Tile" },
                     { key: pbiVisuals.SharedReport, text: "SharedReport" },
                     { key: pbiVisuals.ReportVisual, text: "ReportVisual"},
                 ],
