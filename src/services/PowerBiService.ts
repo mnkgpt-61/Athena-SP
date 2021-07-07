@@ -161,7 +161,7 @@ export class PowerBiService {
       });
   }
 
-  public static GetTile = (serviceScope: ServiceScope, tileId: string, dashboardId: string, accessToken: string): Promise<PowerBiDashboardTile> => {
+    public static GetTile = (serviceScope: ServiceScope, tileId: string, dashboardId: string, accessToken: string): Promise<PowerBiDashboardTile> => {
     let dashboardUrl = PowerBiService.restAPIBaseUrlDashboards + dashboardId + "/tiles/" + tileId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -172,11 +172,12 @@ export class PowerBiService {
       })
       .then((tileOdataResult: any): PowerBiDashboardTile => {
         return {
-          dashboardId: tileOdataResult.dashboardId,
+          dashboardId: dashboardId,
           embedUrl: tileOdataResult.embedUrl,
           title: tileOdataResult.title,
           tileId: tileOdataResult.tileId,
-          accessToken: accessToken
+          accessToken: accessToken,
+          id: tileOdataResult.id
         };
       });
   }
