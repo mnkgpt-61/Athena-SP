@@ -10,6 +10,7 @@ export interface PowerBiDashboardTile {
   title: string;
   embedUrl: string;
   accessToken: string;
+  id: string;
 }
 
 export interface PowerBiReportVisual {
