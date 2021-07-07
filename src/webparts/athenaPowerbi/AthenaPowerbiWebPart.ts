@@ -177,7 +177,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 else if (this.properties.pbiVisual == pbiVisuals.Tile) {
                     tile = await this.getTileFromPowerBI(azureAccessToken);
                     if (tile !== undefined && tile !== null) {
-                        console.log("PBI: PBI Tile retrieved [" + tile.dashboardId + "] [" + tile.tileId + "] -> Embedding tile");
+                        console.log("PBI: PBI Tile retrieved [" + tile.dashboardId + "] [" + tile.id + "] -> Embedding tile");
                         embeddedreport = await this.embedTile(tile);
 
                         embeddedreport.on("tileLoaded", (event: any) => {
@@ -749,7 +749,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             accessToken: azureAccessToken,
             dashboardId: tile.dashboardId,
             embedUrl: tile.embedUrl,
-            id: tile.tileId,
+            id: tile.id,
             tokenType: models.TokenType.Aad,
             type: 'tile'
         };
