@@ -14,11 +14,11 @@ import { Utilities } from '../../framework/Utilities';
 
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
-import { Report } from 'report'; 
+import { Report } from 'report';
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 
-import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual} from "./../../models/PowerBiModels";
+import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
 
@@ -150,7 +150,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embedUrl: "",
                     accessToken: "",
                     visualName: "",
-                    pageName: ""       
+                    pageName: ""
                 };
                 let embeddedreport: pbi.Embed;
 
@@ -194,15 +194,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     console.log("Getting visual:");
                     report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
-                            console.log(this.properties.reportPage);
-                            reportVisual.accessToken = report.accessToken;
-                            reportVisual.embedUrl = report.embedUrl;
-                            reportVisual.pageName = this.properties.reportPage;
-                            reportVisual.reportId = report.id;
-                            reportVisual.visualName = this.properties.reportVisualName;
-                            //console.log(reportVisual);
+                        console.log(this.properties.reportPage);
+                        reportVisual.accessToken = report.accessToken;
+                        reportVisual.embedUrl = report.embedUrl;
+                        reportVisual.pageName = this.properties.reportPage;
+                        reportVisual.reportId = report.id;
+                        reportVisual.visualName = this.properties.reportVisualName;
+                        //console.log(reportVisual);
                         console.log("PBI: PBI visual retrieved [" + reportVisual.reportId + "] [" + reportVisual.visualName + "] -> Embedding visual");
-                        embeddedreport = await this.embedVisual(reportVisual);              
+                        embeddedreport = await this.embedVisual(reportVisual);
                     }
                 }
                 this.currentReport = embeddedreport;
@@ -222,7 +222,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
 
                 embeddedreport.on("loaded", (event: any) => {
-                 //   reportPages = await embeddedreport.getPages();
+                    //   reportPages = await embeddedreport.getPages();
                     console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -232,14 +232,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
                 embeddedreport.on("rendered", (revent: any) => {
                     console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
-                
+
                     // [rendered] initiator
                     embeddedreport.off("rendered");
 
                     embeddedreport.on("pageChanged", (event: any) => {
                         let page = event.detail.newPage;
                         page.getVisuals()
-                        .then(visuals => { console.log(visuals) ;});
+                            .then(visuals => { console.log(visuals); });
                         this.properties.reportPage = page.name;
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         // [pageChanged] initiator,newPage
@@ -610,7 +610,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else {
             this.domElement.style.width = this.properties.dashboardWidth + "px";
         }
-        if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
             this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
         }
         else {
@@ -635,8 +635,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        this.domElement.style.height = this.properties.tileHeight + "px";
-        this.domElement.style.width = this.properties.tileWidth + "px";
+        if (isMobile) {
+            this.domElement.style.width = this.domElement.offsetWidth + "px";
+        }
+        else {
+            this.domElement.style.width = this.properties.tileWidth + "px";
+        }
+        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+            this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
+        }
+        else {
+            this.domElement.style.height = this.properties.tileHeight + "px";
+        }
 
         // this.setWebPartHeight(calculatedHeight);
         let configuration: any = await this.createPowerBiTileConfiguration(tile);
@@ -656,8 +666,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        this.domElement.style.height = this.properties.visualHeight + "px";
         this.domElement.style.width = this.properties.visualWidth + "px";
+
+        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+            this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
+        }
+        else {
+            this.domElement.style.height = this.properties.visualHeight + "px";
+        }
 
         // this.setWebPartHeight(calculatedHeight);
         let configuration: any = await this.createPowerBiVisualConfiguration(reportVisual);
@@ -798,7 +814,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     { key: pbiVisuals.Dashboard, text: "Dashboard" },
                     { key: pbiVisuals.Tile, text: "Tile" },
                     { key: pbiVisuals.SharedReport, text: "SharedReport" },
-                    { key: pbiVisuals.ReportVisual, text: "ReportVisual"},
+                    { key: pbiVisuals.ReportVisual, text: "ReportVisual" },
                 ],
                 selectedKey: pbiVisuals.Report,
             }),
@@ -857,13 +873,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
             );
         }
-        else if (this.properties.pbiVisual === pbiVisuals.ReportVisual){
+        else if (this.properties.pbiVisual === pbiVisuals.ReportVisual) {
             conditionalGroupFields.push(
-                PropertyPaneTextField("reportId", {
-                    label: strings.FieldLabelReportId,
-                }),
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneTextField("reportId", {
+                    label: strings.FieldLabelReportId,
                 }),
                 PropertyPaneTextField("reportPage", {
                     label: strings.FieldLabelReportPage,
