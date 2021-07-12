@@ -666,16 +666,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        this.domElement.style.width = this.properties.visualWidth + "px";
+        if(this.properties.visualHeight !== undefined &&  this.properties.visualHeight !== null && this.properties.visualHeight > 0){
+         
+            this.domElement.style.width = this.properties.visualWidth + "px";
 
-        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
-            this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
+            if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+                this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
+            }
+            else {
+                this.domElement.style.height = this.properties.visualHeight + "px";
+            }
         }
-        else {
-            this.domElement.style.height = this.properties.visualHeight + "px";
+        else{
+            let calculatedHeight = this.calculateWebPartHeight();
+            console.log("Calculated height:" +  calculatedHeight);
+            this.setWebPartHeight(calculatedHeight);
         }
-
-        // this.setWebPartHeight(calculatedHeight);
+        
         let configuration: any = await this.createPowerBiVisualConfiguration(reportVisual);
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
