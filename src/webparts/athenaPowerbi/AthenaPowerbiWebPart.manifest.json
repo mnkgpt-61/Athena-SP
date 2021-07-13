@@ -25,7 +25,7 @@
       },
       "officeFabricIconFontName": "PowerBILogo",
       "properties": {
-        "pbiVisual": "",
+        "pbiVisual": "1",
         "groupId": "",
         "reportId": "",
         "sharedReportId": "",
