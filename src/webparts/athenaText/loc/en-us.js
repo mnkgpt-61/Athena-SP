@@ -3,6 +3,7 @@ define([], function() {
     "PropertyPaneDescription": "Web part for text customization",
     "BasicGroupName": "General Properties",
     "DisplayesTextFieldLabel": "Displayed text",
-    "StyleFieldLabel": "Text style"
+    "StyleFieldLabel": "Text style",
+    "LayoutFieldLabel": "Text layout"
   }
 });

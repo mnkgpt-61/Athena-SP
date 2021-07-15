@@ -17,7 +17,7 @@ export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
 
     return (
       <div className={ styles.athenaText } style={{backgroundColor: semanticColors.bodyBackground}}>
-        <div className={ styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '')}>
+        <div className={ styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '') + ' ' +(this.props.textLayout > 0 ? styles['layout' + this.props.textLayout] : '')}>
           { shownElements }
         </div>
       </div>

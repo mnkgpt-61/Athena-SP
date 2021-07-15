@@ -37,7 +37,8 @@ export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaText
       {
         displayedText: this.properties.displayedText,
         selectedStyle: this.properties.selectedStyle,
-        themeVariant: this._themeVariant
+        themeVariant: this._themeVariant,
+        textLayout: this.properties.textLayout
       }
     );
 
@@ -88,6 +89,16 @@ export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaText
                     { key: "6", text: "Heading 28px" },
                     { key: "7", text: "Heading 20px" },
                     { key: "8", text: "Heading 16px" }
+                ],
+                selectedKey: "0",
+                }),
+                PropertyPaneDropdown('textLayout', {
+                  label: strings.LayoutFieldLabel,
+                  options: [
+                    { key: "0", text: "Left" },
+                    { key: "1", text: "Center" },
+                    { key: "2", text: "Right" },
+                    { key: "3", text: "Justify" }
                 ],
                 selectedKey: "0",
                 })

@@ -3,6 +3,7 @@ declare interface IAthenaTextWebPartStrings {
   BasicGroupName: string;
   DisplayesTextFieldLabel: string;
   StyleFieldLabel: string;
+  LayoutFieldLabel: string;
 }
 
 declare module 'AthenaTextWebPartStrings' {

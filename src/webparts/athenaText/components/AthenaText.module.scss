@@ -1,7 +1,6 @@
 @import '~office-ui-fabric-react/dist/sass/References.scss';
 
 .athenaText {
-    // background-color: transparent !important;
   .displayedText {
     position: relative;
     z-index: 1;
@@ -10,15 +9,19 @@
     overflow: hidden;
     white-space: pre-wrap;
     margin: 0px auto;
+
+    --heading-size: 14px;
+    font-size: var(--heading-size);
   }
   .displayedText > span {
     position: relative;
   }
   .heading1 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 32px;
     font-weight: bold;
     text-transform: uppercase;
+    
+    --heading-size: 32px;
   }
   .heading1 > span:nth-of-type(2)::before,
   .heading1 > span:first-of-type:last-of-type::before {
@@ -32,44 +35,80 @@
   }
   .heading2 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 14px;
     font-weight: 500;
     text-transform: uppercase;
+
+    --heading-size: 14px;
   }
   .heading2::before {
     content: "— ";
   }
   .heading3 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 28px;
     font-weight: bold;
     text-transform: uppercase;
+
+    --heading-size: 28px;
   }
   .heading4 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 20px;
     font-weight: bold;
     text-transform: uppercase;
+    
+    --heading-size: 20px;
   }
   .heading5 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 16px;
     font-weight: bold;
     text-transform: uppercase;
+    
+    --heading-size: 16px;
   }
   .heading6 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 28px;
     font-weight: bold;
+
+    --heading-size: 28px;
   }
   .heading7 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 20px;
     font-weight: bold;
+    
+    --heading-size: 20px;
   }
   .heading8 {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 16px;
     font-weight: bold;
+    
+    --heading-size: 16px;
   }
+  .layout0 {
+    text-align: left;
+  }
+  .layout1 {
+    text-align: center;
+  }
+  .layout2 {
+    text-align: right;
+  }
+  .layout3 {
+    text-align: justify;
+  }
+
+  @media only screen and (max-width: 800px) {
+    .displayedText {
+      font-size: calc(0.85 * var(--heading-size));
+    }
+  }
+  @media only screen and (max-width: 600px) {
+    .displayedText {
+      font-size: calc(0.75 * var(--heading-size));
+    }
+  }
+  @media only screen and (max-width: 500px) {
+    .displayedText {
+      font-size: calc(0.65 * var(--heading-size));
+    }
+  }
+  
 }
