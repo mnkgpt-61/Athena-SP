@@ -73,6 +73,14 @@
           "manifest": "./src/webparts/athenaText/AthenaTextWebPart.manifest.json"
         }
       ]
+    },
+    "athena-powerbi-navigation-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaPowerbiNavigation/AthenaPowerbiNavigationWebPart.js",
+          "manifest": "./src/webparts/athenaPowerbiNavigation/AthenaPowerbiNavigationWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -87,6 +95,7 @@
     "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js",
     "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js",
     "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
-    "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js"
+    "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js",
+    "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js"
   }
 }

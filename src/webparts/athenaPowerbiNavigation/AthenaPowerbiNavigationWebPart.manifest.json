@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "e8c277d7-7855-4ea9-8b98-53453206a924",
+  "alias": "AthenaPowerbiNavigationWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": [
+    "SharePointWebPart", "SharePointFullPage"
+  ],
+  "supportsFullBleed": true,
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70", 
+      "group": {
+        "default": "Other"
+      },
+      "title": {
+        "default": "Athena PowerBI Navigation WebPart"
+      },
+      "description": {
+        "default": "Filters for the Athena List WebPart"
+      },
+      "officeFabricIconFontName": "PageListFilter",
+      "properties": {
+        "description": "Filters for the Athena List WebPart",
+        "displayLayout": "Horisontal"
+      }
+    }
+  ]
+}

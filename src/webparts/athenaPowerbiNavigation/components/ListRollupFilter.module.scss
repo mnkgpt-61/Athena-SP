@@ -1,0 +1,97 @@
+@import "~office-ui-fabric-react/dist/sass/References.scss";
+
+.ListRollupFilter {
+  .container {
+    margin: 0px auto;
+  }
+
+  .row {
+    @include ms-Grid-row;
+    background-color: $ms-color-white;
+    padding: 2px;
+    margin: 0px;
+    border: 0px;
+    display: block;
+  }
+
+  .empty {
+    background-color: $ms-color-white;
+  }
+
+  .columnHorisontal {
+    @include ms-Grid-col;
+    @include ms-sm2;
+    @include ms-md4;
+    @include ms-lg12;
+    @include ms-xl12;
+    @include ms-xxl12;
+    @include ms-xxxl12;
+  }
+
+  .columnHorisontalButtons {
+    // @include ms-Grid-col;
+    @include ms-sm11;
+    @include ms-md11;
+    @include ms-lg6;
+    @include ms-xl4;
+    @include ms-xxl4;
+    @include ms-xxxl4;
+  }
+
+  .columnVertical {
+    @include ms-Grid-col;
+    @include ms-sm11;
+    @include ms-md11;
+    @include ms-lg11;
+    @include ms-xl11;
+    @include ms-xxl11;
+    @include ms-xxxl11;
+  }
+
+  .columnVerticalButtons {
+    // @include ms-Grid-col;
+    @include ms-sm11;
+    @include ms-md11;
+    @include ms-lg11;
+    @include ms-xl11;
+    @include ms-xxl11;
+    @include ms-xxxl11;
+  }
+
+  .dropdownStyles {
+    width: 100%;
+  }
+
+  .button {
+    background-color: white;
+    color:black;
+    text-transform: uppercase;
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 8px;
+    padding-top: 8px;
+
+    margin-left: 8px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    margin-top: 8px;
+  }
+
+  
+  .buttonSelected {
+    background-color: black;
+    color:white;
+    text-transform: uppercase;
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 8px;
+    padding-top: 8px;
+
+    margin-left: 8px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    margin-top: 8px;
+  }
+}
