@@ -7,4 +7,10 @@ export class Constants {
     public static layoutVertical: string = "Vertical";
     public static layoutHorisontal: string = "Horisontal";
     public static editMode: string = "Mode=Edit";
+
+    public static reportTypeReport: string = "report";
+    public static reportTypeSharedReport: string = "sharedReport";
+    public static reportTypeDashboard: string = "dashboard";
+    public static reportTypeReportVisual: string = "reportVisual";
+    public static reportTypeDashboardTile: string = "dashboardTile";
 }
