@@ -15,18 +15,12 @@ import { Utilities } from '../../framework/Utilities';
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
 import { Report } from 'report';
-import { IFilterReturn } from '../../models/IFilterReturn';
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
-
-// Dynamic WebPart Connections
-import { DynamicProperty } from '@microsoft/sp-component-base';
-import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
-import { PropertyPaneDynamicFieldSet, PropertyPaneDynamicField } from '@microsoft/sp-property-pane';
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
@@ -71,8 +65,6 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showFilterPaneMobile: boolean;
     showtransparentBackgroundOnDesktop: boolean;
     showtransparentBackgroundOnMobile: boolean;
-
-    userFilter: DynamicProperty<string>;
 }
 
 var isMobile: boolean;
@@ -97,13 +89,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
 
-    // @ts-ignore
-    protected get propertiesMetadata(): IWebPartPropertiesMetadata {
-        return {
-        "userFilter": { dynamicPropertyType: "object" }
-        };
-    }
-
     public async updateToken() {
         if (this.validateWebPartProperties() && this.currentReport !== undefined && this.currentReport !== null) {
             // console.log("PBI Checking Token Update");
@@ -118,61 +103,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-
-            let userFilterString: string = this.properties.userFilter.tryGetValue();
-            console.log("User filter string: " + userFilterString);
-            console.log("User filter string: " + userFilterString.length);
-            console.log("User filter string: " + userFilterString);
-            if(userFilterString.length != undefined){
-                let userFilterArray: IFilterReturn = JSON.parse(userFilterString);
-                switch (userFilterArray.ReportType) {
-                    case "report":
-                        console.log("POPULATING REPORT PROPS");
-                        this.properties.pbiVisual = pbiVisuals.Report;
-    
-                        this.properties.reportId = userFilterArray.ReportId;
-                        this.properties.groupId = userFilterArray.GroupId;
-                        break;
-                    case "dashboard":
-                        console.log("POPULATING DASHBOARD PROPS");
-                        this.properties.pbiVisual = pbiVisuals.Dashboard;
-    
-                        this.properties.dashboardId = userFilterArray.DashboardId;
-                        this.properties.groupId = userFilterArray.GroupId;
-                        this.properties.dashboardWidth = userFilterArray.Width;
-                        this.properties.dashboardHeight = userFilterArray.Height;
-                        break;
-                    case "sharedReport":
-                        console.log("POPULATING SHAREDREPORT PROPS");
-                        this.properties.pbiVisual = pbiVisuals.SharedReport;
-    
-                        this.properties.reportId = userFilterArray.ReportId;
-                        break;
-                    case "reportVisual":
-                        console.log("POPULATING REPORT VISUAL PROPS");
-                        this.properties.pbiVisual = pbiVisuals.ReportVisual;
-    
-                        this.properties.groupId = userFilterArray.GroupId;
-                        this.properties.reportId = userFilterArray.ReportId;
-                        this.properties.reportPage = userFilterArray.ReportPage;
-                        this.properties.reportVisualName = userFilterArray.ReportVisualName;
-                        this.properties.visualWidth = userFilterArray.Width;
-                        this.properties.visualHeight = userFilterArray.Height;
-                        break;
-                    case "dashboardTile":
-                        console.log("POPULATING DASHBOARD TILE PROPS");
-                        this.properties.pbiVisual = pbiVisuals.Tile;
-    
-                        this.properties.dashboardId = userFilterArray.DashboardId;
-                        this.properties.tileId = userFilterArray.TileId;
-                        this.properties.tileWidth = userFilterArray.Width;
-                        this.properties.tileHeight = userFilterArray.Height;
-                        break;
-                    default:
-                        break;
-                }
-            }  
-       
         if (this.properties.reportClickLinkEnabled) {
             this.domElement.innerHTML = `<div id="${this.loadingId + this.instanceId}" style="display: block; margin-left: auto; width: 50%;"><img src="` + this.context.pageContext.web.absoluteUrl + `/SiteAssets/Loading_25x25.gif"></div><div><a href="${this.properties.ReportClickLinkUrl}" target="_blank" class="${styles.block}"></a></div><div id="${this.containerId + this.instanceId}" style="width:100%" class="${styles.athenapowerbi}"></div>`;
         }
@@ -1116,19 +1046,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 }),
                             ],
                         },
-                        {
-              groupName: strings.filterWebpartGroupName,
-              groupFields: [
-                PropertyPaneDynamicFieldSet({
-                  label: strings.UserFilterWebPartLabel,
-                  fields: [
-                    PropertyPaneDynamicField('userFilter', {
-                      label: strings.UserFilterWebPartText
-                    })
-                  ]
-                })
-              ]
-            },
                     ],
                 },
             ],

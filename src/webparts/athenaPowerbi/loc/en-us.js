@@ -57,9 +57,5 @@ define([], function () {
     "FieldLabelEnableFilterPaneMobile": "Show Filter Pane - mobile",
     "FieldLabelEnableTransparentBackgrounDesktop": "Transparent Background - desktop",
     "FieldLabelEnableTransparentBackgrounMobile": "Transparent Background - mobile",
-
-    // Filter Webparts
-    "filterWebpartGroupName": "Filter WebPart Connection",
-    
   }
 });
