@@ -88,10 +88,6 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
         displayLayout: this.properties.displayLayout
       }
     );
-
-    let listRollupelement = document.querySelector("[class^='ListRollupFilter']");
-    let allButtons = listRollupelement.getElementsByTagName("button");
-   // allButtons[0].click();
     
     ReactDom.render(element, this.domElement);
   }
