@@ -38,12 +38,13 @@ export default class ListRollupFilter extends React.Component<IListRollupFilterP
     Array.from(document.getElementsByTagName("button"))
   .forEach( b => b.click() );
   */
-  let listRollupelement = document.querySelector("[class^='ListRollupFilter']");
-  let allButtons = listRollupelement.getElementsByTagName("button");
-  console.log("Buttons found: " + allButtons[0].id);
-  allButtons[0].click();
-  console.log("Buttons clicked: ");
-
+  /*let listRollupElement = document.querySelector("[class^='ListRollupFilter']");
+    if(listRollupElement != null){
+      let allButtons = listRollupElement.getElementsByTagName("button");
+      console.log("Buttons found: " + allButtons[0].id);
+      allButtons[0].click();
+      console.log("Buttons clicked: ");
+    }*/
     let regex = new RegExp(/^[0-9a-zA-Z ]*$/);
     let filterControlLists: IFilterControlOptions[] = [];
     if (this.props.filterLists && this.props.filterLists.length > 0) {
