@@ -120,10 +120,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     public async render(currentPage?: string) {
 
             let userFilterString: string = this.properties.userFilter.tryGetValue();
-            console.log("User filter string: " + userFilterString);
-            console.log("User filter string: " + userFilterString.length);
-            console.log("User filter string: " + userFilterString);
-            if(userFilterString.length != undefined){
+            console.log("User filter string: ", userFilterString);
+            console.log("User filter string: ", userFilterString ? userFilterString.length : null);
+            console.log("User filter string: ", userFilterString);
+            if((userFilterString ? userFilterString.length : null) != undefined){
                 let userFilterArray: IPropertiesReturn = JSON.parse(userFilterString);
                 switch (userFilterArray.ReportType) {
                     case "report":
@@ -348,7 +348,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         }
         catch (error) {
-            console.error("PBI: REPORT RENDER ERROR:  [" + error + "]");
+            console.error("PBI: REPORT RENDER ERROR: ", error);
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual(error);
