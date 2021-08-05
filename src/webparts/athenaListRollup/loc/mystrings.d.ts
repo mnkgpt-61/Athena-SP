@@ -41,8 +41,7 @@ declare interface IAthenaListRollupWebPartStrings {
   PlaceholderIconText: string;
   PlaceholderDescription: string;
   PlaceholderButton: string;
-
-
+  EnableAudienceTargetFieldLabel:string;
 }
 
 declare module 'AthenaListRollupWebPartStrings' {

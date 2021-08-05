@@ -39,7 +39,19 @@
       {
         "resource": "Microsoft Graph",
         "scope": "Sites.ReadWrite.All"
-      }
+      },
+      {  
+        "resource": "Microsoft Graph",  
+        "scope": "GroupMember.Read.All"  
+      },  
+      {  
+        "resource": "Microsoft Graph",  
+        "scope": "Group.Read.All"  
+      },  
+      {  
+        "resource": "Microsoft Graph",  
+        "scope": "Directory.Read.All"  
+      } 
     ],
     "developer": {
       "name": "",

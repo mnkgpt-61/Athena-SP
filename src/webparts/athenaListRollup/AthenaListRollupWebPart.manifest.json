@@ -19,7 +19,8 @@
       "description": "athenaListRollup",
       "includeLikesAndViews": false,
       "filterByToggle": false,
-      "orderByToggle": false
+      "orderByToggle": false,
+      "enableAudienceTarget":false
     }
   }]
 }

@@ -24,6 +24,7 @@ import { IShowConfigureProps } from '../../components/IShowConfigureProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 
+
 // Generic Imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
@@ -43,6 +44,7 @@ export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarPrope
   updateViewLikes: boolean;
   updateViewLinkInfo: any;
   favoritesButton: boolean;
+  enableAudienceTarget: boolean;
 }
 
 export interface ILikesViewsInfo {
@@ -132,26 +134,26 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
               this.domElement.innerHTML = '<div class="${ styles.athenaListRollup }">' + value + '</div>';
             })
             .then(() => {
-              if(this.properties.favoritesButton){                
+              if (this.properties.favoritesButton) {
                 let favoritesArray;
                 this.getSavedInsights()
-                .then(saved => {
-                  favoritesArray = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());
-                  this.favoritesList = favoritesArray;                
-                }).then(() => {
-                  let buttons = this.domElement.getElementsByClassName('favorite-button');
-                  for (let index = 0; index < buttons.length; index++) {                  
-                    let dataUrl = buttons[index].getAttribute("data-url");
-                    if(!!favoritesArray && favoritesArray.length > 0){                      
-                      let isFavoriteButton = favoritesArray.filter(p => p.fields.AthenaPageUrl == dataUrl);
-                      if(!!isFavoriteButton && isFavoriteButton.length > 0){
-                        let buttonChildren = buttons[index].children;  
-                        buttonChildren[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.svg");                     
+                  .then(saved => {
+                    favoritesArray = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());
+                    this.favoritesList = favoritesArray;
+                  }).then(() => {
+                    let buttons = this.domElement.getElementsByClassName('favorite-button');
+                    for (let index = 0; index < buttons.length; index++) {
+                      let dataUrl = buttons[index].getAttribute("data-url");
+                      if (!!favoritesArray && favoritesArray.length > 0) {
+                        let isFavoriteButton = favoritesArray.filter(p => p.fields.AthenaPageUrl == dataUrl);
+                        if (!!isFavoriteButton && isFavoriteButton.length > 0) {
+                          let buttonChildren = buttons[index].children;
+                          buttonChildren[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl + "/SiteAssets/Icons/HeartFilled.svg");
+                        }
                       }
-                    } 
-                    buttons[index].addEventListener('click',() => {this.onclickHeartIconBtn(buttons[index]);});  
-                  } 
-                });
+                      buttons[index].addEventListener('click', () => { this.onclickHeartIconBtn(buttons[index]); });
+                    }
+                  });
               }
             })
             .catch((err) => {
@@ -170,103 +172,107 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
   private _graphClient: MSGraphClient;
   protected GetGraphClient(): Promise<MSGraphClient> {
-      return this._graphClient? Promise.resolve(this._graphClient) :
-          this.context.msGraphClientFactory.getClient()
-          .then(graphClient => {
-              this._graphClient = graphClient;
-              return graphClient;
-          });
+    return this._graphClient ? Promise.resolve(this._graphClient) :
+      this.context.msGraphClientFactory.getClient()
+        .then(graphClient => {
+          this._graphClient = graphClient;
+          return graphClient;
+        });
   }
 
   private onclickHeartIconBtn(e) {
     console.log("clicked on heart");
     this.getSavedInsights()
-    .then(saved => {
-      let favorites = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());     
-      let dataUrl = e.getAttribute("data-url");
-      let isAlreadyFavorite = favorites.filter(p => p.fields.AthenaPageUrl == dataUrl);
-      if(isAlreadyFavorite.length > 0){
-        this.deleteSavedInsight(dataUrl);
-        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartBorder.svg"); 
-      }
-      else{
-        this.postNewItem(dataUrl);
-        e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl +"/SiteAssets/Icons/HeartFilled.svg");
-      }                             
-    });
-    }
-    
-    private postNewItem(pageUrl = this.context.pageContext.site.serverRequestPath){
-      this.getPageDetails().then(pageDetails => {
-        if(!!pageDetails){
-          this.GetGraphClient()
-          .then(graph => {
-          return graph.api('/sites/' + this.context.pageContext.site.id + '/lists/'+ "MyFavorites" +'/items')
-          .header('Content-Type','application/json')
-          .version("v1.0")
-          .post({
-            "fields":{
-              'AthenaPageUrl': pageUrl,
-              'AthenaUser': this.context.pageContext.user.loginName.toLowerCase()
-            }
-          });});
-      }});
-    }
-    
-    private getSavedInsights(): Promise<any> {
-      return new Promise((resolve,reject) => {    
+      .then(saved => {
+        let favorites = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());
+        let dataUrl = e.getAttribute("data-url");
+        let isAlreadyFavorite = favorites.filter(p => p.fields.AthenaPageUrl == dataUrl);
+        if (isAlreadyFavorite.length > 0) {
+          this.deleteSavedInsight(dataUrl);
+          e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl + "/SiteAssets/Icons/HeartBorder.svg");
+        }
+        else {
+          this.postNewItem(dataUrl);
+          e.children[0].setAttribute("src", this.context.pageContext.web.serverRelativeUrl + "/SiteAssets/Icons/HeartFilled.svg");
+        }
+      });
+  }
+
+  private postNewItem(pageUrl = this.context.pageContext.site.serverRequestPath) {
+    this.getPageDetails().then(pageDetails => {
+      if (!!pageDetails) {
         this.GetGraphClient()
+          .then(graph => {
+            return graph.api('/sites/' + this.context.pageContext.site.id + '/lists/' + "MyFavorites" + '/items')
+              .header('Content-Type', 'application/json')
+              .version("v1.0")
+              .post({
+                "fields": {
+                  'AthenaPageUrl': pageUrl,
+                  'AthenaUser': this.context.pageContext.user.loginName.toLowerCase()
+                }
+              });
+          });
+      }
+    });
+  }
+
+  private getSavedInsights(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.GetGraphClient()
         .then(graphClient => {
-          graphClient.api('/sites/' + this.context.pageContext.site.id + '/lists/'+ "MyFavorites" +'/items?expand=fields')
-            .header('Content-Type','application/json')
+          graphClient.api('/sites/' + this.context.pageContext.site.id + '/lists/' + "MyFavorites" + '/items?expand=fields')
+            .header('Content-Type', 'application/json')
             .version("v1.0")
-            .get((error,result,success) => {          
-              if(error){
+            .get((error, result, success) => {
+              if (error) {
                 reject(console.log("Failed to get the item"));
               }
-              if(success){
+              if (success) {
                 resolve(result);
               }
             });
-          });
-      });
-    }
-    private getPageDetails(): Promise<any> {
-      return new Promise((resolve,reject) => {    
-        this.GetGraphClient()
+        });
+    });
+  }
+  private getPageDetails(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.GetGraphClient()
         .then(graphClient => {
-          return graphClient.api('/sites/' + this.context.pageContext.site.id + '/lists/'+ 'Site%20Pages' +'/items/'+this.context.pageContext.listItem.id)
-            .header('Content-Type','application/json')
+          return graphClient.api('/sites/' + this.context.pageContext.site.id + '/lists/' + 'Site%20Pages' + '/items/' + this.context.pageContext.listItem.id)
+            .header('Content-Type', 'application/json')
             .version("v1.0")
-            .get((error,result,success) => {          
-              if(error){
+            .get((error, result, success) => {
+              if (error) {
                 reject(console.log("Failed to get the page item"));
               }
-              if(success){
+              if (success) {
                 resolve(result);
               }
             });
-          });
-      });
-    }
-    
-      private deleteSavedInsight(pageUrl = this.context.pageContext.site.serverRequestPath){
-        this.getSavedInsights().then(insights => {
-          console.log(insights);
-          if(!!insights && insights.value.length > 0){       
-            const filteredItem = insights.value.filter(item => item.fields.AthenaPageUrl == pageUrl);
-            if(!!filteredItem){
-            this.GetGraphClient()
-            .then(graph => {
-            return graph.api('/sites/' + this.context.pageContext.site.id + '/lists/'+ "MyFavorites" +'/items/'+filteredItem[0].fields.id)
-            .header('Content-Type','application/json')
-            .version("v1.0")
-            .delete();});
-          }
-        }});
-      }
+        });
+    });
+  }
 
-  private getListData(): Promise<any> {
+  private deleteSavedInsight(pageUrl = this.context.pageContext.site.serverRequestPath) {
+    this.getSavedInsights().then(insights => {
+      console.log(insights);
+      if (!!insights && insights.value.length > 0) {
+        const filteredItem = insights.value.filter(item => item.fields.AthenaPageUrl == pageUrl);
+        if (!!filteredItem) {
+          this.GetGraphClient()
+            .then(graph => {
+              return graph.api('/sites/' + this.context.pageContext.site.id + '/lists/' + "MyFavorites" + '/items/' + filteredItem[0].fields.id)
+                .header('Content-Type', 'application/json')
+                .version("v1.0")
+                .delete();
+            });
+        }
+      }
+    });
+  }
+
+  private async getListData(): Promise<any> {
     // Get column for orderby
     this.query.orderQuery = (this.properties.orderByToggle && this.properties.orderByToggle.toString() === "true") ? "&$orderby=" + this.properties.orderByColumn + (this.properties.orderByDirection == "asc" ? "" : " desc") : "";
 
@@ -335,29 +341,173 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         });
       }
     }
+    if (this.properties.enableAudienceTarget && this.properties.enableAudienceTarget.toString() === "true") {
+      let targetAudienceFilter: string = "";
+      let groupIDArray: any = [];
+      let groupIDArrayDistinct: any = [];
+      let groupListID = [];
+      let userAzureGroups: any = await this.getUserGroups();
+      const responseListData: any = await this.getAllListData();
+      if(responseListData !=null) {
+      const getGroupIDs = async (items = []) => {
+        return await Promise.all(
+            items.map(async item => {
+            if (item.OData__ModernAudienceTargetUserFieldId != null) {
+              item.OData__ModernAudienceTargetUserFieldId.forEach((element, index) => {
+                groupListID.push(element);
+              });
+            }
+          })
+        );
+      };
+      const expandColumns1: any = await getGroupIDs(responseListData.value);
+      console.log(groupListID);
+      let getDistinctElements = async () => {
+        return groupListID.filter((item, index)=> {
+          return groupListID.indexOf(item) == index;
+        });
+      };
+      groupIDArrayDistinct = await getDistinctElements();
+    }
+      debugger;
+      groupIDArray = await this.checkUserBelongGroups(groupIDArrayDistinct, userAzureGroups);
+      targetAudienceFilter = "(OData__ModernAudienceTargetUserFieldId eq null";
+      if (groupIDArray.length > 0) {
+        groupIDArray.forEach(group => {
+          targetAudienceFilter = targetAudienceFilter + " or OData__ModernAudienceTargetUserFieldId eq '" + group + "'";
+        });
+      }
+      targetAudienceFilter =  targetAudienceFilter + ")";
+      if (wpFilter.length > 0) {
+        wpFilter = wpFilter + " and "+ targetAudienceFilter;
+      }
+      else {
+        wpFilter = targetAudienceFilter;
+      }
+      if (userFilter.length > 0 && wpFilter.length > 0) {
+        this.query.filterQuery = "&$filter=(" + userFilter + ") and (" + wpFilter + ")";
+      }
+      else if (userFilter.length > 0) {
+        this.query.filterQuery = "&$filter=" + userFilter;
+      }
+      else if (wpFilter.length > 0) {
+        this.query.filterQuery = "&$filter=" + wpFilter;
+      }
+      let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      console.log("ROLLUP URL: " + url);
+      return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
+        .then((response: SPHttpClientResponse) => {
+          if (response.status !== 200) {
+            throw "Error loading list data [" + response.status + "]";
+          }
+          return response.json();
+        })
+        .catch((err) => {
+          throw "Error loading list data [" + err + "]";
+        });
+    }
+    else {
+      if (userFilter.length > 0 && wpFilter.length > 0) {
+        this.query.filterQuery = "&$filter=(" + userFilter + ") and (" + wpFilter + ")";
+      }
+      else if (userFilter.length > 0) {
+        this.query.filterQuery = "&$filter=" + userFilter;
+      }
+      else if (wpFilter.length > 0) {
+        this.query.filterQuery = "&$filter=" + wpFilter;
+      }
+      let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      console.log("ROLLUP URL: " + url);
+      return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
+        .then((response: SPHttpClientResponse) => {
+          if (response.status !== 200) {
+            throw "Error loading list data [" + response.status + "]";
+          }
+          return response.json();
+        })
+        .catch((err) => {
+          throw "Error loading list data [" + err + "]";
+        });
+    }
 
-    if (userFilter.length > 0 && wpFilter.length > 0) {
-      this.query.filterQuery = "&$filter=(" + userFilter + ") and (" + wpFilter + ")";
-    }
-    else if (userFilter.length > 0) {
-      this.query.filterQuery = "&$filter=" + userFilter;
-    }
-    else if (wpFilter.length > 0) {
-      this.query.filterQuery = "&$filter=" + wpFilter;
-    }
-
-    let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
-    console.log("ROLLUP URL: " + url);
-    return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
-      .then((response: SPHttpClientResponse) => {
-        if (response.status !== 200) {
-          throw "Error loading list data [" + response.status + "]";
-        }
-        return response.json();
-      })
-      .catch((err) => {
-        throw "Error loading list data [" + err + "]";
+  }
+  private async getUserGroups(): Promise<any> {
+    const endpoint: string = `https://graph.microsoft.com/v1.0/me/getMemberGroups`;
+    const response: any = await this.GetGraphClient()
+      .then(graph => {
+        return graph.api(endpoint)
+          .header('Content-Type', 'application/json')
+          .version("v1.0")
+          .post({
+            "securityEnabledOnly": false,
+          });
       });
+
+    let graphResponse: [] = response.value;
+    return graphResponse;
+  }
+  public async checkUserBelongGroups(data, graphResponse) {
+    let generatedResponse = [];
+    await Promise.all(data.map(async (elem) => {
+      try {
+        let groupID = await this.getGroupName(elem);
+        const groupName = groupID.split('|');
+        if (this.isInArray(groupName[2], graphResponse)) {
+          generatedResponse.push(elem);
+        }
+      } catch (error) {
+        console.log('error' + error);
+      }
+    }));
+    return generatedResponse;
+  }
+  private isInArray(value, array) {
+    return array.indexOf(value) > -1;
+  }
+  private getGroupName = (userId) => {
+    let url = this.context.pageContext.web.absoluteUrl + `/_api/Web/GetUserById('${userId}')`;
+    return new Promise<string>((resolve: (LoginName: string) => void, reject: (error: any) => void): void => {
+      this.context.spHttpClient.get(url,
+        SPHttpClient.configurations.v1,
+        {
+          headers: new Headers()
+        })
+        .then((response: SPHttpClientResponse) => {
+          return response.json();
+        }, (error: any): void => {
+          reject(error);
+        })
+        .then((response): void => {
+          resolve(response.LoginName);
+        });
+    });
+  }
+  private async getAllListData(): Promise<any> {
+    return this.context.spHttpClient.get(
+      this.context.pageContext.web.absoluteUrl +
+      "/_api/web/lists/GetByTitle('" +
+      escape(this.properties.listName) +
+      "')/Items",
+      SPHttpClient.configurations.v1)
+      .then((response: SPHttpClientResponse) => {
+        return response.json();
+      });
+  }
+  public getTargetFilterQuery(): Promise<string> {
+    return new Promise<string>((resolve: (targetAudienceFilter: string) => void, reject: (error: any) => void): void => {
+      const res = this.context.spHttpClient.get(this.context.pageContext.site.absoluteUrl + "/_api/web/CurrentUser/Groups",
+        SPHttpClient.configurations.v1)
+        .then(async (groupResponse: SPHttpClientResponse) => {
+          groupResponse.json().then((groupsData: any) => {
+            let targetAudienceFilter = "(OData__ModernAudienceTargetUserFieldId eq null)";
+            var groups = groupsData.value;
+            groups.forEach(group => {
+              targetAudienceFilter = targetAudienceFilter + " or (OData__ModernAudienceTargetUserFieldId eq '" + group.Id + "')";
+            });
+            resolve(targetAudienceFilter);
+          });
+        });
+    });
   }
 
   // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
@@ -477,6 +627,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.properties.orderByColumn = undefined;
         this.properties.orderByDirection = "asc";
         this.properties.filterByToggle = false;
+        this.properties.enableAudienceTarget = false;
         this.properties.filterByCollectionData = undefined;
         this._columnOptions = [];
 
@@ -534,6 +685,13 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.render();
     }
     else if (propertyPath === 'filterByToggle') {
+      if (newValue === true) {
+        this.properties.filterByCollectionData = undefined;
+      }
+      this.context.propertyPane.refresh();
+      this.render();
+    }
+    else if (propertyPath === 'enableAudienceTarget') {
       if (newValue === true) {
         this.properties.filterByCollectionData = undefined;
       }
@@ -700,7 +858,11 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
                 PropertyPaneToggle('favoritesButton', {
                   label: strings.FavoritesButton,
                   disabled: this._columnOptionsDisabled
-                })
+                }),
+                PropertyPaneToggle('enableAudienceTarget', {
+                  label: strings.EnableAudienceTargetFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
               ]
             },
             {
