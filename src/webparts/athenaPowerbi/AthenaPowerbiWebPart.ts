@@ -18,7 +18,6 @@ import { Report } from 'report';
 import { IPropertiesReturn } from '../../models/IPropertiesReturn';
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
-
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
@@ -119,6 +118,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
 
+        await this.createReportsByGroupIdList();
+        await this.createDashboardsByGroupIdList();
+        await this.createTilesByDashboardIdList();
             let userFilterString: string = this.properties.userFilter.tryGetValue();
             console.log("User filter string: ", userFilterString);
             console.log("User filter string: ", userFilterString ? userFilterString.length : null);
@@ -864,11 +866,101 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return configuration;
     }
 
+    protected reportsByGroupIdList = [];
+    protected dashboardsByGroupIdList = [];
+    protected tilesByDashboardIdList = [];
+    protected async onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any) {
+        
+        console.log("CHANGE: ", propertyPath, oldValue, newValue);
+        // TODO: change to switch
+        if (propertyPath == "groupId" && (this.properties.pbiVisual === pbiVisuals.Report || this.properties.pbiVisual === pbiVisuals.ReportVisual))
+        {
+            await this.createReportsByGroupIdList();
+            this.context.propertyPane.refresh();
+        }
+        else if (propertyPath == "reportsByGroupId" && (this.properties.pbiVisual === pbiVisuals.Report || this.properties.pbiVisual === pbiVisuals.ReportVisual))
+        {
+            this.properties.reportId = newValue;
+        }
+        else if (propertyPath == "groupId" && (this.properties.pbiVisual === pbiVisuals.Dashboard || this.properties.pbiVisual === pbiVisuals.Tile)){
+            await this.createDashboardsByGroupIdList();
+            this.context.propertyPane.refresh();
+        }
+        else if (propertyPath == "dashboardsByGroupId" && (this.properties.pbiVisual === pbiVisuals.Dashboard || this.properties.pbiVisual === pbiVisuals.Tile))
+        {
+            this.properties.dashboardId = newValue;
+            if(this.properties.pbiVisual === pbiVisuals.Tile){
+                this.properties.tileId = null;
+                this.tilesByDashboardIdList = [];
+                await this.createTilesByDashboardIdList();
+                this.context.propertyPane.refresh();
+            }
+        }
+        else if (propertyPath == "dashboardId" && this.properties.pbiVisual === pbiVisuals.Tile){
+            this.properties.tileId = null;
+            await this.createTilesByDashboardIdList();
+        }
+        else if (propertyPath == "tilesByDashboardId" && this.properties.pbiVisual === pbiVisuals.Tile)
+        {
+            this.properties.tileId = newValue;
+        }
+    }
+
+
     // @ts-ignore
     protected get dataVersion(): Version {
         return Version.parse("1.0");
     }
 
+    private async getReportsByGroupId(): Promise<PowerBiReport[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
+            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+    private async getDashboardsByGroupId(): Promise<PowerBiDashboard[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
+            return await PowerBiService.GetDashboards(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+    private async getTilesByDashboardId(): Promise<PowerBiDashboardTile[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.dashboardId)) {
+            return await PowerBiService.GetTiles(this.context.serviceScope, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+    protected async createReportsByGroupIdList() : Promise<void> {
+        let reportsByGroupIdOptionList = [];
+        let reportsByGroupIdList = await this.getReportsByGroupId();
+        reportsByGroupIdList.forEach(report =>{
+            reportsByGroupIdOptionList.push({
+                key: report.id,
+                text: report.name
+            });
+        });
+        this.reportsByGroupIdList = reportsByGroupIdOptionList;
+    }
+    protected async createDashboardsByGroupIdList() : Promise<void> {
+        let dashboardsByGroupIdOptionList = [];
+        let dashboardsByGroupIdList = await this.getDashboardsByGroupId();
+        dashboardsByGroupIdList.forEach(dashboard =>{
+            dashboardsByGroupIdOptionList.push({
+                key: dashboard.id,
+                text: dashboard.displayName
+            });
+        });
+        this.dashboardsByGroupIdList = dashboardsByGroupIdOptionList;
+    }
+    protected async createTilesByDashboardIdList() : Promise<void> {
+        let tilesByDashboardIdOptionList = [];
+        let tilesByDashboardIdList = await this.getTilesByDashboardId();
+        tilesByDashboardIdList.forEach((tile, index) =>{
+            console.log("tile: ", tile);
+            tilesByDashboardIdOptionList.push({
+                key: tile.id,
+                text: tile.title === undefined || tile.title === "" ? "Tile " + (index+1) : tile.title
+            });
+        });
+        this.tilesByDashboardIdList = tilesByDashboardIdOptionList;
+    }
     protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
         // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessage)) {
         //     this.properties.notAuthorizedMessage = strings.NoAccessMessage;
@@ -906,9 +998,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
                 }),
+                PropertyPaneDropdown("reportsByGroupId", {
+                    label: strings.FieldLabelReportsByGroupId,
+                    options: this.reportsByGroupIdList,
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("reportId", {
                     label: strings.FieldLabelReportId,
-                }),
+                    disabled: true
+                })
             );
         }
         else if (this.properties.pbiVisual === pbiVisuals.Dashboard) {
@@ -916,8 +1014,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
                 }),
+                PropertyPaneDropdown("dashboardsByGroupId", {
+                    label: strings.FieldLabelDashboardsByGroupId,
+                    options: this.dashboardsByGroupIdList,
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("dashboardId", {
                     label: strings.FieldLabelDashboardId,
+                    disabled: true
                 }),
                 PropertyPaneTextField("dashboardHeight", {
                     label: strings.FieldLabelDashboardHeight,
@@ -929,11 +1033,26 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
         else if (this.properties.pbiVisual === pbiVisuals.Tile) {
             conditionalGroupFields.push(
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
+                }),
+                PropertyPaneDropdown("dashboardsByGroupId", {
+                    label: strings.FieldLabelDashboardsByGroupId,
+                    options: this.dashboardsByGroupIdList,
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("dashboardId", {
                     label: strings.FieldLabelDashboardId,
+                    disabled: true
+                }),
+                PropertyPaneDropdown("tilesByDashboardId", {
+                    label: strings.FieldLabelTilesByDashboardId,
+                    options: this.tilesByDashboardIdList,
+                    selectedKey: "1"
                 }),
                 PropertyPaneTextField("tileId", {
                     label: strings.FieldLabelTileId,
+                    disabled: true
                 }),
                 PropertyPaneTextField("tileHeight", {
                     label: strings.FieldLabelTileHeight,
@@ -955,8 +1074,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 PropertyPaneTextField("groupId", {
                     label: strings.FieldLabelGroupId,
                 }),
+                PropertyPaneDropdown("reportsByGroupId", {
+                    label: strings.FieldLabelReportsByGroupId,
+                    options: this.reportsByGroupIdList,
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("reportId", {
                     label: strings.FieldLabelReportId,
+                    disabled: true
                 }),
                 PropertyPaneTextField("reportPage", {
                     label: strings.FieldLabelReportPage,

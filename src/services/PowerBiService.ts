@@ -1,4 +1,4 @@
-import { PowerBiWorkspace, PowerBiDashboard, PowerBiReport, PowerBiDataset, PowerBiDashboardTile } from "./../models/PowerBiModels";
+import { PowerBiWorkspace, PowerBiDashboard, PowerBiReport, PowerBiDataset, PowerBiDashboardTile, PowerBiReportVisual } from "./../models/PowerBiModels";
 
 import { AadHttpClient, HttpClientResponse, AadTokenProvider } from '@microsoft/sp-http';
 import { ServiceScope } from '@microsoft/sp-core-library';
@@ -182,6 +182,28 @@ export class PowerBiService {
       });
   }
 
+  public static GetTiles = (serviceScope: ServiceScope, dashboardId: string, accessToken: string): Promise<PowerBiDashboardTile[]> => {
+    let dashboardUrl = PowerBiService.restAPIBaseUrlDashboards + dashboardId + "/tiles/";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(dashboardUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        return response.json();
+      })
+      .then((tilesOdataResult: any): PowerBiDashboardTile[] => {
+        return tilesOdataResult.value.map((tile: PowerBiDashboardTile) => {
+          return {
+            dashboardId: tile.dashboardId,
+            embedUrl: tile.embedUrl,
+            title: tile.title,
+            tileId: tile.tileId,
+            accessToken: accessToken,
+            id: tile.id
+          };
+        });
+      });
+  }
 
   public static async GetAccessToken(tokenProvider: AadTokenProvider): Promise<string> {
     console.log("PBISVC: Attempting to retrieve Access token from SPFx Token Factory");
