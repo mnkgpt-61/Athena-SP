@@ -18,7 +18,7 @@ import { Report } from 'report';
 import { IPropertiesReturn } from '../../models/IPropertiesReturn';
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
-import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual } from "./../../models/PowerBiModels";
+import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual, PowerBiPage} from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { Constants } from "../../framework/Constants";
 
@@ -121,6 +121,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         await this.createReportsByGroupIdList();
         await this.createDashboardsByGroupIdList();
         await this.createTilesByDashboardIdList();
+        await this.createPagesByReportIdList();
             let userFilterString: string = this.properties.userFilter.tryGetValue();
             console.log("User filter string: ", userFilterString);
             console.log("User filter string: ", userFilterString ? userFilterString.length : null);
@@ -862,13 +863,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             pageName: reportVisual.pageName,
             visualName: reportVisual.visualName
         };
-
         return configuration;
     }
 
     protected reportsByGroupIdList = [];
     protected dashboardsByGroupIdList = [];
     protected tilesByDashboardIdList = [];
+    protected pagesByReportIdList = [];
     protected async onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any) {
         
         console.log("CHANGE: ", propertyPath, oldValue, newValue);
@@ -881,6 +882,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else if (propertyPath == "reportsByGroupId" && (this.properties.pbiVisual === pbiVisuals.Report || this.properties.pbiVisual === pbiVisuals.ReportVisual))
         {
             this.properties.reportId = newValue;
+            if(this.properties.pbiVisual === pbiVisuals.ReportVisual){
+                await this.createPagesByReportIdList();
+                this.context.propertyPane.refresh();
+            }
         }
         else if (propertyPath == "groupId" && (this.properties.pbiVisual === pbiVisuals.Dashboard || this.properties.pbiVisual === pbiVisuals.Tile)){
             await this.createDashboardsByGroupIdList();
@@ -903,6 +908,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else if (propertyPath == "tilesByDashboardId" && this.properties.pbiVisual === pbiVisuals.Tile)
         {
             this.properties.tileId = newValue;
+        }
+        else if (propertyPath == "reportPagesByReportId" && this.properties.pbiVisual === pbiVisuals.ReportVisual){
+            let pagesByReportIdList = await this.getPagesByReportId();
+            let res = pagesByReportIdList.filter((item) => {return item.order == newValue})
+            this.properties.reportPage = res[0].displayName;
+            this.context.propertyPane.refresh();
         }
     }
 
@@ -927,6 +938,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             return await PowerBiService.GetTiles(this.context.serviceScope, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
         }
     }
+
+    private async getPagesByReportId(): Promise<PowerBiPage[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.reportId)) {
+            return await PowerBiService.GetPages(this.context.serviceScope, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+
     protected async createReportsByGroupIdList() : Promise<void> {
         let reportsByGroupIdOptionList = [];
         let reportsByGroupIdList = await this.getReportsByGroupId();
@@ -960,6 +978,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             });
         });
         this.tilesByDashboardIdList = tilesByDashboardIdOptionList;
+    }
+    protected async createPagesByReportIdList() : Promise<void> {
+        let pagesByReportIdOptionList = [];
+        let pagesByReportIdList = await this.getPagesByReportId();
+        pagesByReportIdList.forEach(page =>{
+            console.log("page: ", page);
+            pagesByReportIdOptionList.push({
+                key: page.order,
+                text: page.displayName
+            });
+        });
+        this.pagesByReportIdList = pagesByReportIdOptionList;
     }
     protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
         // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessage)) {
@@ -1083,8 +1113,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     label: strings.FieldLabelReportId,
                     disabled: true
                 }),
+                PropertyPaneDropdown("reportPagesByReportId", {
+                    label: strings.FieldLabelReportPage,
+                    options: this.pagesByReportIdList,
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("reportPage", {
                     label: strings.FieldLabelReportPage,
+                    disabled:true
                 }),
                 PropertyPaneTextField("reportVisualName", {
                     label: strings.FieldLabelReportVisualName,

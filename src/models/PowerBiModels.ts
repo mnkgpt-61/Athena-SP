@@ -13,6 +13,12 @@ export interface PowerBiDashboardTile {
   id: string;
 }
 
+export interface PowerBiPage {
+  displayName: string;
+  name: string;
+  order: number;
+}
+
 export interface PowerBiReportVisual {
   embedUrl: string;
   accessToken: string;
