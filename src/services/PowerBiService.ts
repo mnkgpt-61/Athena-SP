@@ -215,15 +215,38 @@ export class PowerBiService {
         return response.json();
       })
       .then((pagesOdataResult: any): PowerBiPage[] => {
+        console.log("JSON Getpages: " + JSON.stringify(pagesOdataResult));
         return pagesOdataResult.value.map((page: PowerBiPage) => {
           return {
             displayName: page.displayName,
-            name: page.name,
+            Name: page.Name,
             order: page.order,
           };
         });
       });
   }
+
+  public static GetPagesInGroup = (serviceScope: ServiceScope, reportId: string,groupId: string, accessToken: string): Promise<PowerBiPage[]> => {
+    let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/"+ reportId + "/pages";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        return response.json();
+      })
+      .then((pagesOdataResult: any): PowerBiPage[] => {
+        console.log("JSON Getpages ingroup: " + JSON.stringify(pagesOdataResult));
+        return pagesOdataResult.value.map((page: PowerBiPage) => {
+          return {
+            displayName: page.displayName,
+            Name: page.Name,
+            order: page.order,
+          };
+        });
+      });
+  }
+
 
 
   public static async GetAccessToken(tokenProvider: AadTokenProvider): Promise<string> {

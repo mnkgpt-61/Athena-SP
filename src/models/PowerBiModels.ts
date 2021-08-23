@@ -15,7 +15,7 @@ export interface PowerBiDashboardTile {
 
 export interface PowerBiPage {
   displayName: string;
-  name: string;
+  Name: string;
   order: number;
 }
 

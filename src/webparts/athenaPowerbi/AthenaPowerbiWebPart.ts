@@ -5,6 +5,7 @@
 //
 import { Version, DisplayMode } from "@microsoft/sp-core-library";
 import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneDropdown, IPropertyPaneGroup } from "@microsoft/sp-property-pane";
+import { PropertyFieldSearch } from '@pnp/spfx-property-controls/lib/PropertyFieldSearch';
 import styles from "./AthenaPowerbiWebPart.module.scss";
 import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
@@ -37,8 +38,10 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     tileId: string;
     reportVisualName: string;
     reportPage: string;
+    searchValue: string;
 
     // Report size configuration
+    reportVisualSearch: string;
     visualHeight: number;
     visualWidth: number;
     tileHeight: number;
@@ -95,7 +98,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private intervalTimerId: any = null;
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
-
+    
     // @ts-ignore
     protected get propertiesMetadata(): IWebPartPropertiesMetadata {
         return {
@@ -122,9 +125,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         await this.createDashboardsByGroupIdList();
         await this.createTilesByDashboardIdList();
         await this.createPagesByReportIdList();
+ 
             let userFilterString: string = this.properties.userFilter.tryGetValue();
-            console.log("User filter string: ", userFilterString);
-            console.log("User filter string: ", userFilterString ? userFilterString.length : null);
             console.log("User filter string: ", userFilterString);
             if((userFilterString ? userFilterString.length : null) != undefined){
                 let userFilterArray: IPropertiesReturn = JSON.parse(userFilterString);
@@ -225,7 +227,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     visualName: "",
                     pageName: ""
                 };
-                let embeddedreport: pbi.Embed;
+                let embeddedreport: pbi.Report;
 
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
@@ -273,9 +275,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         reportVisual.pageName = this.properties.reportPage;
                         reportVisual.reportId = report.id;
                         reportVisual.visualName = this.properties.reportVisualName;
-                        //console.log(reportVisual);
+                        report.pageName =  this.properties.reportPage;
                         console.log("PBI: PBI visual retrieved [" + reportVisual.reportId + "] [" + reportVisual.visualName + "] -> Embedding visual");
-                        embeddedreport = await this.embedVisual(reportVisual);
+                        embeddedreport = await this.embedVisual(reportVisual, report);
                     }
                 }
                 this.currentReport = embeddedreport;
@@ -295,7 +297,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }
 
                 embeddedreport.on("loaded", (event: any) => {
-                    //   reportPages = await embeddedreport.getPages();
                     console.log("PBI: [loaded] " + Object.getOwnPropertyNames(event.detail));
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
@@ -304,8 +305,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 });
 
                 embeddedreport.on("rendered", (revent: any) => {
+                   
                     console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
+                    this.visualsByReportPageList.length = 0;
+                    embeddedreport.getPages().then((pages) => {
+                        pages[0].getVisuals().then((visuals) => (visuals.forEach(d => { if (d.title != undefined) {this.visualsByReportPageList.push({
+                            key: d.name,
+                            text: d.title,
+                        });}})));
+                      });
 
+                      this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
+                      
                     // [rendered] initiator
                     embeddedreport.off("rendered");
 
@@ -316,7 +327,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         this.properties.reportPage = page.name;
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         // [pageChanged] initiator,newPage
-                        // embeddedreport.off("pageChanged");
+                        embeddedreport.off("pageChanged");
                         // this.render(page.name);
                         console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         embeddedreport.off("loaded");
@@ -648,7 +659,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     // Embed the report
-    private async embedReport(report: PowerBiReport): Promise<pbi.Embed> {
+    private async embedReport(report: PowerBiReport): Promise<pbi.Report> {
         console.log("PBI: embedReport()");
         if (report === undefined || report === null) {
             console.log("PBI: Report not received");
@@ -662,12 +673,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         let configuration: any = await this.createPowerBiConfiguration(report);
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
-        powerbi.reset(iFrameContainer);
-        return powerbi.bootstrap(iFrameContainer, configuration);
+        powerbi.reset(iFrameContainer);     
+        return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
-    private async embedDashboard(dashboard: PowerBiDashboard): Promise<pbi.Embed> {
+    private async embedDashboard(dashboard: PowerBiDashboard): Promise<pbi.Report> {
         console.log("PBI: embedDashboard()");
         if (dashboard === undefined || dashboard === null) {
             console.log("PBI: Report not received");
@@ -694,11 +705,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
         powerbi.reset(iFrameContainer);
-        return powerbi.bootstrap(iFrameContainer, configuration);
+        return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
-    private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Embed> {
+    private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Report>  {
         console.log("PBI: embedTile()");
         if (tile === undefined || tile === null) {
             console.log("PBI: Report not received");
@@ -725,11 +736,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         let configuration: any = await this.createPowerBiTileConfiguration(tile);
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
         powerbi.reset(iFrameContainer);
-        return powerbi.bootstrap(iFrameContainer, configuration);
+        return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
-    private async embedVisual(reportVisual: PowerBiReportVisual): Promise<pbi.Embed> {
+    private async embedVisual(reportVisual: PowerBiReportVisual, report: PowerBiReport): Promise<pbi.Report> {
         console.log("PBI: embedTile()");
         if (reportVisual === undefined || reportVisual === null) {
             console.log("PBI: Report not received");
@@ -755,12 +766,19 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             console.log("Calculated height:" +  calculatedHeight);
             this.setWebPartHeight(calculatedHeight);
         }
+        console.log("report visual name : " + this.properties.reportVisualName + " "+ (this.properties.reportVisualName == undefined));
+        let configuration;
         
-        let configuration: any = await this.createPowerBiVisualConfiguration(reportVisual);
+        if(this.properties.reportVisualName === undefined){
+            configuration = await this.createPowerBiConfiguration(report);
+        }
+        else{
+            configuration = await this.createPowerBiVisualConfiguration(reportVisual);
+        }
 
         const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
-        powerbi.reset(iFrameContainer);
-        return powerbi.bootstrap(iFrameContainer, configuration);
+        powerbi.reset(iFrameContainer); 
+        return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
         // return powerbi.embed(iFrameContainer, configuration);
     }
 
@@ -870,6 +888,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     protected dashboardsByGroupIdList = [];
     protected tilesByDashboardIdList = [];
     protected pagesByReportIdList = [];
+    protected visualsByReportPageList = [];
     protected async onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any) {
         
         console.log("CHANGE: ", propertyPath, oldValue, newValue);
@@ -911,12 +930,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
         else if (propertyPath == "reportPagesByReportId" && this.properties.pbiVisual === pbiVisuals.ReportVisual){
             let pagesByReportIdList = await this.getPagesByReportId();
-            let res = pagesByReportIdList.filter((item) => {return item.order == newValue})
-            this.properties.reportPage = res[0].displayName;
-            this.context.propertyPane.refresh();
+            let res = pagesByReportIdList.filter((item) => {return item.order == newValue;});
+            console.log("resulting page to display: " + res[0].Name);
+            this.properties.reportPage = res[0].Name;   
+            this.properties.reportVisualName = undefined;
+            this.context.propertyPane.refresh();         //this.properties.reportVisualName = undefined;
+            this.render(this.properties.reportPage);
+        }
+        else if (propertyPath == "reportVisualByReportpage" && this.properties.pbiVisual === pbiVisuals.ReportVisual){
+            this.properties.reportVisualName = newValue;
+            this.render();
         }
     }
-
 
     // @ts-ignore
     protected get dataVersion(): Version {
@@ -941,6 +966,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private async getPagesByReportId(): Promise<PowerBiPage[]> {
         if (Utilities.IsNotNullOrEmpty(this.properties.reportId)) {
+         //  await PowerBiService.GetPagesInGroup(this.context.serviceScope, this.properties.reportId,this.properties.groupId,azureAccessToken).catch((err) => { throw err; });
             return await PowerBiService.GetPages(this.context.serviceScope, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
         }
     }
@@ -986,11 +1012,29 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             console.log("page: ", page);
             pagesByReportIdOptionList.push({
                 key: page.order,
-                text: page.displayName
+                text: page.displayName,
             });
         });
         this.pagesByReportIdList = pagesByReportIdOptionList;
     }
+    
+    protected _onSearch(){
+        this.context.propertyPane.refresh();
+    }
+    /*
+    protected async createVisualsByReportPageOptionList() : Promise<void> {
+        let pagesByReportIdOptionList = [];
+        let pagesByReportIdList = await this.getPagesByReportId();
+        pagesByReportIdList.forEach(page =>{
+            console.log("page: ", page);
+            pagesByReportIdOptionList.push({
+                key: page.order,
+                text: page.displayName,
+            });
+        });
+        this.visualsByReportPageList = pagesByReportIdOptionList;
+    }
+    */
     protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
         // if (Utilities.IsNullOrEmpty(this.properties.notAuthorizedMessage)) {
         //     this.properties.notAuthorizedMessage = strings.NoAccessMessage;
@@ -1122,8 +1166,26 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     label: strings.FieldLabelReportPage,
                     disabled:true
                 }),
+                /*
+                PropertyPaneTextField("reportVisualSearch", {
+                    label: strings.FieldLabelVisualSearch,
+                }),
+                */
+                PropertyFieldSearch("searchValue", {
+                    key: "search",
+                    placeholder: 'filter visuals',
+                    value: this.properties.searchValue,
+                    onSearch: this._onSearch,
+                    styles: { root: { margin: 10 } }
+                  }),
+                PropertyPaneDropdown("reportVisualByReportpage", {
+                    label: strings.FieldLabelReportVisualName,
+                    options: this.visualsByReportPageList.filter(item => item.text.toLowerCase().includes(this.properties.searchValue) ),
+                    selectedKey: "1"
+                }),
                 PropertyPaneTextField("reportVisualName", {
                     label: strings.FieldLabelReportVisualName,
+                    disabled:true
                 }),
                 PropertyPaneTextField("visualHeight", {
                     label: strings.FieldLabelVisualHeight,

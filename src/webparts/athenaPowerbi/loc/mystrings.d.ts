@@ -14,6 +14,8 @@ declare interface IAthenaPowerbiWebPartStrings {
   FieldLabelReportsByGroupId: string;
   FieldLabelDashboardsByGroupId: string;
   FieldLabelTilesByDashboardId: string;
+  FieldLabelVisualSearch: string;
+  FieldLabelReportVisualDropdown: string;
   
   // Report size configuration
   FieldLabelVisualHeight: string;
