@@ -1180,7 +1180,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                   }),
                 PropertyPaneDropdown("reportVisualByReportpage", {
                     label: strings.FieldLabelReportVisualName,
-                    options: this.visualsByReportPageList.filter(item => item.text.toLowerCase().includes(this.properties.searchValue) ),
+                    options: (this.properties.searchValue != "") ? this.visualsByReportPageList.filter(item => item.text.toLowerCase().includes(this.properties.searchValue)  ) :this.visualsByReportPageList ,
                     selectedKey: "1"
                 }),
                 PropertyPaneTextField("reportVisualName", {
