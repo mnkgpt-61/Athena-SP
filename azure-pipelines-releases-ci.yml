@@ -1,0 +1,11 @@
+trigger:
+  branches:
+    include:
+    - 'releases/*'
+
+extends:
+  template: azure-pipelines-template-ci.yml
+  # parameters:
+  #     vargroup: 'ATHENA-SPO-PREPROD'
+  #     vargroup_kv: 'ATHENA-SPO-PROD-KV'
+  #     vargroup_all: 'ATHENA-SPO-ALL'

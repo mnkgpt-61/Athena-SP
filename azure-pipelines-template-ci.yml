@@ -1,0 +1,87 @@
+# parameters:
+# - name: 'vargroup'    
+#   type: string    
+#   default: 'ATHENA-SPO-DEV2'
+# - name: 'vargroup_kv'    
+#   type: string    
+#   default: 'ATHENA-SPO-DEV2-KV'
+# - name: 'vargroup_all'    
+#   type: string    
+#   default: 'ATHENA-SPO-ALL'
+
+# variables:
+# - group: ${{parameters.vargroup}}
+# - group: ${{parameters.vargroup_kv}}
+# - group: ${{parameters.vargroup_all}}
+
+jobs:
+- job: CITemplate
+  displayName: SPFx Build
+  pool:
+    vmImage: 'ubuntu-latest'
+
+  steps:
+  - task: NodeTool@0
+    displayName: 'Install Node.js'
+    inputs:
+      versionSpec: '10.13'
+
+  - task: PowerShell@2
+    displayName: 'Set SPFx manifest version according to BuildID'
+    inputs:
+      targetType: 'inline'
+      script: |
+        Write-Host "Update Manifest version number with build id"
+        $manifest = (Get-Content "$(Build.SourcesDirectory)\config\package-solution.json" | ConvertFrom-Json)
+        Write-Host "-> Current package version [$($manifest.solution.version)]"
+        Write-Host "-> Current build id: [$(Build.BuildId)]"
+        Write-Host "-> Current build number: $(Build.BuildNumber)"
+        $bidarray= "$($manifest.solution.version)".Split(".")
+        $versionBuild = [int][Math]::Floor([int]$(Build.BuildId) / 1000)
+        $versionRemainder = [int]$(Build.BuildId) % 1000
+        $bidarray[$bidarray.Length-2] = $versionBuild
+        $bidarray[$bidarray.Length-1] = $versionRemainder
+        $manifest.solution.version = [System.String]::Join(".",$bidarray)
+        Write-Host "-> Updated package version [$($manifest.solution.version)]"
+        $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
+
+  - task: Npm@1
+    displayName: 'Install npm modules'
+    enabled: true
+    inputs:
+      command: 'install'
+
+  - task: gulp@0
+    displayName: 'Gulp bundle'
+    enabled: true
+    inputs:
+      gulpFile: 'gulpfile.js'
+      targets: 'bundle'
+      arguments: '--ship'
+      gulpjs: 'node_modules/gulp/bin/gulp.js'
+      enableCodeCoverage: false
+
+  - task: gulp@0
+    displayName: 'Gulp package'
+    enabled: true
+    inputs:
+      gulpFile: 'gulpfile.js'
+      targets: 'package-solution'
+      arguments: '--ship'
+      gulpjs: 'node_modules/gulp/bin/gulp.js'
+      enableCodeCoverage: false
+
+  - task: CopyFiles@2
+    displayName: 'Copy files'
+    enabled: true
+    inputs:
+      Contents: 'sharepoint/solution/*.sppkg'
+      TargetFolder: '$(build.artifactstagingdirectory)/drop'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish artifact'
+    enabled: true
+    inputs:
+      targetPath: '$(build.artifactstagingdirectory)/drop'
+      artifact: 'athena-cust-artifact'
+      publishLocation: 'pipeline'
