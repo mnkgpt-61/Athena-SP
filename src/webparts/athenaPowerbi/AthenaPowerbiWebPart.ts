@@ -16,7 +16,7 @@ import { Utilities } from '../../framework/Utilities';
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
 import { Report } from 'report';
-import { IPropertiesReturn } from '../../models/IPropertiesReturn';
+import { INavigationDataReturn } from '../../models/INavigationDataReturn';
 
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual, PowerBiPage} from "./../../models/PowerBiModels";
@@ -39,6 +39,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     reportVisualName: string;
     reportPage: string;
     searchValue: string;
+    reportPagesByReportId: string;
 
     // Report size configuration
     reportVisualSearch: string;
@@ -127,9 +128,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         await this.createPagesByReportIdList();
  
             let userFilterString: string = this.properties.userFilter.tryGetValue();
-            console.log("User filter string: ", userFilterString);
-            if((userFilterString ? userFilterString.length : null) != undefined){
-                let userFilterArray: IPropertiesReturn = JSON.parse(userFilterString);
+            console.log("User filter string: [" + JSON.stringify(userFilterString) + "]");
+            if ((userFilterString ? userFilterString.length : null) != undefined) {
+                let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
                 switch (userFilterArray.ReportType) {
                     case "report":
                         console.log("POPULATING REPORT PROPS");
@@ -238,6 +239,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             report.pageName = currentPage;
                         }
                         embeddedreport = await this.embedReport(report);
+                  
                     }
                 }
                 //Dashboard
@@ -278,6 +280,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         report.pageName =  this.properties.reportPage;
                         console.log("PBI: PBI visual retrieved [" + reportVisual.reportId + "] [" + reportVisual.visualName + "] -> Embedding visual");
                         embeddedreport = await this.embedVisual(reportVisual, report);
+                        await this.createVisualsByReportList(embeddedreport);
                     }
                 }
                 this.currentReport = embeddedreport;
@@ -304,32 +307,47 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("loaded");
                 });
 
-                embeddedreport.on("rendered", (revent: any) => {
+                embeddedreport.on("rendered", async (revent: any) => {
                    
-                    console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
+                    console.log("PBI: [rendered123] " + Object.getOwnPropertyNames(revent.detail));
                     this.visualsByReportPageList.length = 0;
-                    embeddedreport.getPages().then((pages) => {
-                        pages[0].getVisuals().then((visuals) => (visuals.forEach(d => { if (d.title != undefined) {this.visualsByReportPageList.push({
-                            key: d.name,
-                            text: d.title,
-                        });}})));
-                      });
-
-                      this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
-                      
+                    console.log("visualsByReportPageList before ===> ", this.visualsByReportPageList);
+                    await embeddedreport.getPages().then((pages) => {
+                        return pages[0].getVisuals().then((visuals) => (visuals.forEach(d => {
+                            if (d.title != undefined) {
+                                console.log("Founded visual ====> ",d);
+                                this.visualsByReportPageList.push({
+                                    key: d.name,
+                                    text: d.title,
+                                });
+                            }
+                        })));
+                    });
+                    console.log("visualsByReportPageList after ===> ", this.visualsByReportPageList);
+                      //this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
+                      this.context.propertyPane.refresh();
+                    
                     // [rendered] initiator
-                    embeddedreport.off("rendered");
-
+                 //   embeddedreport.off("rendered");
                     embeddedreport.on("pageChanged", (event: any) => {
+                        this.visualsByReportPageList.length = 0;
                         let page = event.detail.newPage;
                         page.getVisuals()
                             .then(visuals => { console.log(visuals); });
-                        this.properties.reportPage = page.name;
+                        page.getVisuals()
+                            .then(visuals => {(visuals.forEach(d => { if (d.title != undefined) {this.visualsByReportPageList.push({
+                                key: d.name,
+                                text: d.title,
+                            });}})); });
+                      
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         // [pageChanged] initiator,newPage
                         embeddedreport.off("pageChanged");
                         // this.render(page.name);
                         console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
+                        this.properties.reportPage = page.name;
+                        this.properties.reportPagesByReportId = page.displayName;
+                        this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
                     });
@@ -750,7 +768,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        if(this.properties.visualHeight !== undefined &&  this.properties.visualHeight !== null && this.properties.visualHeight > 0){
+        if (this.properties.visualHeight !== undefined && this.properties.visualHeight !== null && this.properties.visualHeight > 0){
          
             this.domElement.style.width = this.properties.visualWidth + "px";
 
@@ -761,9 +779,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 this.domElement.style.height = this.properties.visualHeight + "px";
             }
         }
-        else{
+        else {
             let calculatedHeight = this.calculateWebPartHeight();
-            console.log("Calculated height:" +  calculatedHeight);
+            console.log("Calculated height:" + calculatedHeight);
             this.setWebPartHeight(calculatedHeight);
         }
         console.log("report visual name : " + this.properties.reportVisualName + " "+ (this.properties.reportVisualName == undefined));
@@ -901,8 +919,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else if (propertyPath == "reportsByGroupId" && (this.properties.pbiVisual === pbiVisuals.Report || this.properties.pbiVisual === pbiVisuals.ReportVisual))
         {
             this.properties.reportId = newValue;
+            this.properties.searchValue = "";
             if(this.properties.pbiVisual === pbiVisuals.ReportVisual){
                 await this.createPagesByReportIdList();
+                let pagesByReportIdList = await this.getPagesByReportId();
+                let res = pagesByReportIdList.filter((item) => {return item.order + 1 == 1;});
+                console.log("resulting page to display: " + res[0].Name);
+                this.properties.reportPage = res[0].Name;   
+                this.properties.reportVisualName = undefined;
                 this.context.propertyPane.refresh();
             }
         }
@@ -930,16 +954,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
         else if (propertyPath == "reportPagesByReportId" && this.properties.pbiVisual === pbiVisuals.ReportVisual){
             let pagesByReportIdList = await this.getPagesByReportId();
-            let res = pagesByReportIdList.filter((item) => {return item.order == newValue;});
+            let res = pagesByReportIdList.filter((item) => {return item.order + 1 == newValue;});
             console.log("resulting page to display: " + res[0].Name);
             this.properties.reportPage = res[0].Name;   
             this.properties.reportVisualName = undefined;
             this.context.propertyPane.refresh();         //this.properties.reportVisualName = undefined;
-            this.render(this.properties.reportPage);
         }
         else if (propertyPath == "reportVisualByReportpage" && this.properties.pbiVisual === pbiVisuals.ReportVisual){
             this.properties.reportVisualName = newValue;
-            this.render();
         }
     }
 
@@ -1011,15 +1033,27 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         pagesByReportIdList.forEach(page =>{
             console.log("page: ", page);
             pagesByReportIdOptionList.push({
-                key: page.order,
+                key: page.order + 1,
                 text: page.displayName,
             });
         });
         this.pagesByReportIdList = pagesByReportIdOptionList;
     }
+
+    protected async createVisualsByReportList(embeddedreport : pbi.Report){
+        this.visualsByReportPageList.length = 0;
+        embeddedreport.getPages().then((pages) => {
+            pages[0].getVisuals().then((visuals) => (visuals.forEach(d => { if (d.title != undefined && d.title != "") {this.visualsByReportPageList.push({
+                key: d.name,
+                text: d.title,
+            });}})));
+          });
+        this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
+        this.context.propertyPane.refresh();
+    }
     
     protected _onSearch(){
-        this.context.propertyPane.refresh();
+        console.log(this.properties.searchValue);
     }
     /*
     protected async createVisualsByReportPageOptionList() : Promise<void> {
@@ -1157,31 +1191,28 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     label: strings.FieldLabelReportId,
                     disabled: true
                 }),
+                /*
                 PropertyPaneDropdown("reportPagesByReportId", {
                     label: strings.FieldLabelReportPage,
                     options: this.pagesByReportIdList,
                     selectedKey: "1"
                 }),
+                */
                 PropertyPaneTextField("reportPage", {
                     label: strings.FieldLabelReportPage,
                     disabled:true
                 }),
-                /*
-                PropertyPaneTextField("reportVisualSearch", {
-                    label: strings.FieldLabelVisualSearch,
+                PropertyPaneDropdown("reportVisualByReportpage", {
+                    label: strings.FieldLabelReportVisualName,
+                    options: (this.properties.searchValue != "" && this.properties.searchValue != undefined ) ? this.visualsByReportPageList.filter(item => item.text.toLowerCase().includes(this.properties.searchValue)  ) :this.visualsByReportPageList ,
+                    selectedKey: "1"
                 }),
-                */
                 PropertyFieldSearch("searchValue", {
                     key: "search",
                     placeholder: 'filter visuals',
                     value: this.properties.searchValue,
                     onSearch: this._onSearch,
                     styles: { root: { margin: 10 } }
-                  }),
-                PropertyPaneDropdown("reportVisualByReportpage", {
-                    label: strings.FieldLabelReportVisualName,
-                    options: (this.properties.searchValue != "") ? this.visualsByReportPageList.filter(item => item.text.toLowerCase().includes(this.properties.searchValue)  ) :this.visualsByReportPageList ,
-                    selectedKey: "1"
                 }),
                 PropertyPaneTextField("reportVisualName", {
                     label: strings.FieldLabelReportVisualName,
