@@ -149,7 +149,7 @@ export default class ManagefilterOptions extends React.Component<IManagefilterOp
                                 </div>}
                             </Callout>}
                     </span>}
-                    { (counter != this.state.filterSectionCollection.length && (element.filterCatagory == "" || element.filterCatagory == this.props.item.FilterCatagory)) ?
+                    {(counter != this.state.filterSectionCollection.length && (element.filterCatagory == "" || element.filterCatagory == this.props.item.FilterCatagory)) ?
                         <span className={styles.default.tableBodyCell}>
                             <ActionButton iconProps={{ iconName: 'Clear', style: { marginLeft: "-15px" } }}
                                 onClick={this.removeClick.bind(this, index)}></ActionButton>

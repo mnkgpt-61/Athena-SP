@@ -1,4 +1,4 @@
-declare interface IAthenaPowerbiNavigationWebPartStrings {
+declare interface IPBIAppNavWebPartStrings {
   FilterGroupName: string;
   DescriptionFieldLabel: string;
   FilterHeaderLabel: string;
@@ -7,7 +7,6 @@ declare interface IAthenaPowerbiNavigationWebPartStrings {
   PanelDescriptionLabel: string;
   FilterButton: string;
   PanelFilterTitle: string;
-  PanelFilterMultiSelect: string;
   PanelFilterValues: string;
   FilterRequiredMessage: string;
   FilterRequiredMessageNoTarget: string;
@@ -24,18 +23,10 @@ declare interface IAthenaPowerbiNavigationWebPartStrings {
   TextYes: string;
   TextNo: string;
 
-  DisplayLayoutLabel: string;
-  DisplayLayoutVerticalLabel: string;
-  DisplayLayoutHorizontalLabel: string;
-  DisplayLayoutGroupName: string;
-
   PlaceholderIconText: string;
   PlaceholderDescription: string;
   PlaceholderButton: string;
-  ControlDropDown: string;
-  ControlButtons: string;
   PanelReportType: string;
-  PanelFilterShowLabel: string;
 
   TypeReport: string;
   TypeSharedReport: string;
@@ -51,23 +42,24 @@ declare interface IAthenaPowerbiNavigationWebPartStrings {
   NavigationButton: string;
 
   NavigationOptionPanelOptionReportIdColumnLabel: string;
+  NavigationOptionPanelOptionSharedReportIdColumnLabel: string;
   NavigationOptionPanelOptionDashboardIdColumnLabel: string;
   NavigationOptionPanelOptionGroupIdColumnLabel: string;
   NavigationOptionPanelOptionWidthColumnLabel: string;
   NavigationOptionPanelOptionHeightColumnLabel: string;
-
-  PropertiesPanelOptionReportIdLabel: string;
-  PropertiesPanelOptionGroupIdLabel: string;
-  PropertiesPanelOptionDashboardIdLabel: string;
-  PropertiesPanelOptionWidthLabel: string;
-  PropertiesPanelOptionHeightLabel: string;
-  PropertiesPanelOptionTileIdLabel: string;
-  PropertiesPanelOptionReportpageLabel: string;
-  PropertiesPanelOptionVisualNameLabel: string;
-
   NavigationOptionPanelOptionTileIdhColumnLabel: string;
   NavigationOptionPanelOptionReportPageColumnLabel: string;
   NavigationOptionPanelOptionVisualNameColumnLabel: string;
+
+  // PropertiesPanelOptionReportIdLabel: string;
+  // PropertiesPanelOptionGroupIdLabel: string;
+  // PropertiesPanelOptionDashboardIdLabel: string;
+  // PropertiesPanelOptionWidthLabel: string;
+  // PropertiesPanelOptionHeightLabel: string;
+  // PropertiesPanelOptionTileIdLabel: string;
+  // PropertiesPanelOptionReportpageLabel: string;
+  // PropertiesPanelOptionVisualNameLabel: string;
+
 }
 
 declare module 'AthenaPowerbiNavigationWebPartStrings' {

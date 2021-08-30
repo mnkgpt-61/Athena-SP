@@ -122,10 +122,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
 
-        await this.createReportsByGroupIdList();
-        await this.createDashboardsByGroupIdList();
-        await this.createTilesByDashboardIdList();
-        await this.createPagesByReportIdList();
+     //   await this.createReportsByGroupIdList();
+     //   await this.createDashboardsByGroupIdList();
+     //   await this.createTilesByDashboardIdList();
+      //  await this.createPagesByReportIdList();
  
             let userFilterString: string = this.properties.userFilter.tryGetValue();
             console.log("User filter string: [" + JSON.stringify(userFilterString) + "]");
@@ -907,6 +907,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     protected tilesByDashboardIdList = [];
     protected pagesByReportIdList = [];
     protected visualsByReportPageList = [];
+
     protected async onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any) {
         
         console.log("CHANGE: ", propertyPath, oldValue, newValue);
@@ -915,6 +916,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         {
             await this.createReportsByGroupIdList();
             this.context.propertyPane.refresh();
+        }
+        else if (propertyPath == "pbiVisual" && this.properties.groupId != "" && this.properties.groupId != undefined){
+            console.log("property path visual");
+            switch (newValue) {
+                case "1":
+                    await this.createReportsByGroupIdList();
+                    this.context.propertyPane.refresh();
+                    break;
+                case "2":
+                    await this.createDashboardsByGroupIdList();
+                    this.context.propertyPane.refresh();
+                    break;   
+                default:
+                    break;
+            }
         }
         else if (propertyPath == "reportsByGroupId" && (this.properties.pbiVisual === pbiVisuals.Report || this.properties.pbiVisual === pbiVisuals.ReportVisual))
         {
