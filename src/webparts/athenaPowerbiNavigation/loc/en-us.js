@@ -7,9 +7,10 @@ define([], function () {
     "PanelDescriptionLabel": "Select the PBI elements which are available for the end users",
     "FilterButton": "Select Filters",
 
+    "PanelElementTitle": "Button Text",
+    "PanelReportType": "Report Type",
+
     "PanelFilterTitle": "Filter Header",
-    "PanelElementTitle": "Report Title",
-    "PanelFilterMultiSelect": "Allow Multiselection",
     "PanelFilterValues": "Filter Options",
     "FilterRequiredMessage": "Field is required",
     "FilterRequiredMessageNoTarget": "",
@@ -28,14 +29,6 @@ define([], function () {
     "PlaceholderIconText": "Configure the web part",
     "PlaceholderDescription": "Please configure the web part",
     "PlaceholderButton": "Configure",
-    "DisplayLayoutLabel": "Select Layout",
-    "DisplayLayoutVerticalLabel": "Vertical",
-    "DisplayLayoutHorizontalLabel": "Horisontal",
-    "DisplayLayoutGroupName": "Layout Options",
-    "ControlDropDown":"Dropdown Menu",
-    "ControlButtons": "Buttons",
-    "PanelReportType": "ReportType",
-    "PanelFilterShowLabel": "Show Label",
 
     "TypeReport": "Report",
     "TypeSharedReport": "Shared Report",
@@ -50,9 +43,13 @@ define([], function () {
 
     "NavigationOptionPanelOptionReportIdColumnLabel": "Report ID",
     "NavigationOptionPanelOptionDashboardIdColumnLabel": "Dashboard ID",
-    "NavigationOptionPanelOptionGroupIdColumnLabel": "Group ID",
+    "NavigationOptionPanelOptionGroupIdColumnLabel": "Office 365 Group ID",
     "NavigationOptionPanelOptionWidthColumnLabel": "Width",
     "NavigationOptionPanelOptionHeightColumnLabel": "Height",
+    "NavigationOptionPanelOptionSharedReportIdColumnLabel": "Shared Report ID",
+    "NavigationOptionPanelOptionTileIdhColumnLabel": "Tile ID",
+    "NavigationOptionPanelOptionReportPageColumnLabel": "Report Page Name",
+    "NavigationOptionPanelOptionVisualNameColumnLabel": "Visual Name",
 
     "PropertiesPanelOptionReportIdLabel": "report id",
     "PropertiesPanelOptionGroupIdLabel": "group id",
@@ -61,11 +58,7 @@ define([], function () {
     "PropertiesPanelOptionHeightLabel": "height",
     "PropertiesPanelOptionTileIdLabel": "tile id",
     "PropertiesPanelOptionReportpageLabel": "report page",
-    "PropertiesPanelOptionVisualNameLabel": "visual name",
+    "PropertiesPanelOptionVisualNameLabel": "visual name"
 
-    
-    "NavigationOptionPanelOptionTileIdhColumnLabel": "Tile ID",
-    "NavigationOptionPanelOptionReportPageColumnLabel": "Report Page",
-    "NavigationOptionPanelOptionVisualNameColumnLabel": "Visual Name",
   }
 });

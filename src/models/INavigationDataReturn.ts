@@ -1,6 +1,7 @@
+
 export interface INavigationDataReturn {
-    DropDownSingle : string[];
     ReportId: string;
+    SharedReportId: string;
     DashboardId: string;
     GroupId: string;
     Height: number;

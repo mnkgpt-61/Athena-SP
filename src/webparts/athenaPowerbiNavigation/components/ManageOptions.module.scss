@@ -144,6 +144,12 @@
   }
 }
 
+.modalHeader {
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;  
+}
+
 .modalMainTable {
   display: table;
   width: 80%;
@@ -166,12 +172,14 @@
 .tableRow{
   display: table-row;
   line-height: 50px;
+  width: 100%;
 }
 
 .tableBodyCell{
   display: table-cell;
   padding: 0 10px;
   vertical-align: middle;
+  width: 100%;
 }
 
 .modalPanelAction{

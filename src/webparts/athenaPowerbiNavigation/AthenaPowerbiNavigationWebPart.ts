@@ -18,22 +18,21 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 import * as strings from 'AthenaPowerbiNavigationWebPartStrings';
 import { IAthenaBaseProperties, AthenaBaseWebPart } from '../../framework/athenaBaseWebPart';
 
-import ManageConfigurationOptions from './components/ManageFilterOptions';
-import ListRollupFilter from './components/ListRollupFilter';
-import { IListRollupFilterProps } from './components/ListRollupFilter';
+import ManageOptions from './components/ManageOptions';
+import PBIAppNavigation from './components/PBIAppNavigation';
+import { IPBIAppNavProps } from './components/PBIAppNavigation';
 import { Constants } from '../../framework/Constants';
 
 //
-export interface IAthenaPowerbiNavigationWebPartProps extends IAthenaBaseProperties {
+export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
-  eventFilterChange: DynamicProperty<any>;
-  filterLists: any[];
-  filterListsOptions: any;
-  selectedFilters: any;
-  displayLayout: string;
+  eventNavigationChange: DynamicProperty<any>;
+  navigationItems: any[];
+  navigationItemsConfig: any;
+  navigationItemsSelected: any;
 }
 
-export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IAthenaPowerbiNavigationWebPartProps> implements IDynamicDataCallables {
+export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IPBINavigationWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
 
   private _onConfigure = (): void => {
@@ -41,10 +40,9 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
   }
 
   // Event handler for selecting an event in the list
-  private _eventSelected = (eventFilterChange: string[]): void => {
-    this._selectedEvent = eventFilterChange;
-    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventFilterChange');
-    this.context.dynamicDataSourceManager.notifyPropertyChanged('location');
+  private _eventSelected = (eventNavigationChange: string[]): void => {
+    this._selectedEvent = eventNavigationChange;
+    this.context.dynamicDataSourceManager.notifyPropertyChanged('eventNavigationChange');
   }
 
   protected onInit(): Promise<void> {
@@ -56,8 +54,8 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
     return [
       {
-        id: 'eventFilterChange',
-        title: 'Filter Changes'
+        id: 'eventNavigationChange',
+        title: 'Navigation Changes'
       },
     ];
   }
@@ -68,7 +66,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
   */
   public getPropertyValue(propertyId: string): any {
     switch (propertyId) {
-      case 'eventFilterChange':
+      case 'eventNavigationChange':
         return JSON.stringify(this._selectedEvent);
     }
     console.error("WebPart Dynamic Data Property ID is not valid [" + propertyId + "]");
@@ -76,33 +74,40 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
   }
 
   public render(): void {
-    const doConfigure: boolean = this.properties.filterLists === undefined || this.properties.filterLists.length === 0;
-    const element: React.ReactElement<IListRollupFilterProps> = React.createElement(
-      ListRollupFilter,
+    const doConfigure: boolean = this.properties.navigationItems === undefined || this.properties.navigationItems.length === 0;
+    // console.log("PROP: " + JSON.stringify(this.properties));
+
+    const element: React.ReactElement<IPBIAppNavProps> = React.createElement(
+      PBIAppNavigation,
       {
-        filterLists: this.properties.filterLists,
-        filterListsOptions: this.properties.filterListsOptions,
+        navigationItems: this.properties.navigationItems,
+        navigationItemsConfig: this.properties.navigationItemsConfig,
         onEventSelected: this._eventSelected,
         doConfigure: doConfigure,
-        onConfigure: this._onConfigure,
-        displayLayout: this.properties.displayLayout
+        onConfigure: this._onConfigure
       }
     );
-    
+
     ReactDom.render(element, this.domElement);
+    let appNavigationElement = document.querySelector("[class^='ListRollupFilter']");
+    if (appNavigationElement) {
+        const allButtons = appNavigationElement.getElementsByTagName("button");
+        if (allButtons && allButtons[0]) {
+            allButtons[0].click();
+            console.log("Button clicked2: "); 
+        }
+    }
   }
 
   protected onDispose(): void {
     ReactDom.unmountComponentAtNode(this.domElement);
   }
 
-  // https://dreamsof.dev/2020-09-21-typescript-upgrade-breaking-dataversion-get-override-spfx11/
   // @ts-ignore
   protected get dataVersion(): Version {
     return Version.parse('1.0');
   }
 
-  ///
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
@@ -111,42 +116,34 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
             {
               groupName: strings.AppNavigationGroupName,
               groupFields: [
-                PropertyFieldCollectionData("filterLists", {
-                  key: "filterLists",
+                PropertyFieldCollectionData("navigationItems", {
+                  key: "navigationItems",
                   label: "",
                   panelHeader: strings.PanelHeaderLabel,
                   panelDescription: strings.PanelDescriptionLabel,
                   manageBtnLabel: strings.NavigationButton,
-                  value: this.properties.filterLists,
+                  value: this.properties.navigationItems,
+                  disableItemCreation: false,
+                  disableItemDeletion: false,
                   fields: [
                     {
-                      id: "FilterCatagory",
+                      id: "NavigationTitle",
                       title: strings.PanelElementTitle,
                       type: CustomCollectionFieldType.string,
                       required: true,
                     },
-                    /*
-                    {
-                      id: "Title",
-                      title: strings.PanelElementTitle,
-                      type: CustomCollectionFieldType.string,
-                      required: true,
-                    },
-                    */
                     {
                       id: "ReportType",
                       title: strings.PanelReportType,
                       type: CustomCollectionFieldType.dropdown,
-                      options: [{ key: Constants.reportTypeReport, text: strings.TypeReport}, { key: Constants.reportTypeSharedReport, text: strings.TypeSharedReport }, { key: Constants.reportTypeDashboard, text: strings.TypeDashboard }, { key: Constants.reportTypeDashboardTile, text: strings.TypeTile }, { key: Constants.reportTypeReportVisual, text: strings.TypeVisual }],
+                      options: [
+                        { key: Constants.reportTypeReport, text: strings.TypeReport },
+                        { key: Constants.reportTypeSharedReport, text: strings.TypeSharedReport },
+                        { key: Constants.reportTypeDashboard, text: strings.TypeDashboard },
+                        { key: Constants.reportTypeDashboardTile, text: strings.TypeTile },
+                        { key: Constants.reportTypeReportVisual, text: strings.TypeVisual }
+                      ],
                       defaultValue: Constants.reportTypeReport,
-                      required: true,
-                    },
-                    {
-                      id: "MultiSelect",
-                      title: strings.PanelFilterMultiSelect,
-                      type: CustomCollectionFieldType.dropdown,
-                      options: [{ key: Constants.valueYes, text: strings.TextYes }, { key: Constants.valueNo, text: strings.TextNo }],
-                      defaultValue: Constants.valueNo,
                       required: true,
                     },
                     {
@@ -155,14 +152,14 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
                       type: CustomCollectionFieldType.custom,
                       onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
                         return (
-                          React.createElement(ManageConfigurationOptions, {
-                            item,
-                            field,
-                            filterListsOptions: this.properties.filterListsOptions,
+                          React.createElement(ManageOptions, {
+                            item, // "item": {"uniqueId":"15913bf6-59dc-42ed-8788-569fc2c07f6e","NavigationTitle":"LINE1","ReportType":"report","Configuration":null,"sortIdx":1}
+                            field, // "field": { "id": "Configuration", "title": "Configuration", "type": 7 }
+                            navigationItemsConfig: this.properties.navigationItemsConfig,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
-                              if (event.currentTarget.value != "" && event.currentTarget.value != null && this.properties.filterLists) {
+                              if (event.currentTarget.value != "" && event.currentTarget.value != null && this.properties.navigationItems) {
                                 let currentTarget = event.currentTarget;
                                 if (currentTarget == null) {
                                   onError(field.id, strings.FilterRequiredMessage);
@@ -181,18 +178,6 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
                 })
               ]
             },
-            /*
-            {
-              groupName: strings.FilterGroupName,
-              groupFields: [
-                PropertyPaneDropdown('displayLayout', {
-                  label: strings.DisplayLayoutLabel,
-                  options: [{ key: Constants.layoutHorisontal, text: strings.DisplayLayoutHorizontalLabel }, { key: Constants.layoutVertical, text: strings.DisplayLayoutVerticalLabel }],
-                  selectedKey: Constants.layoutHorisontal
-                })
-              ]
-            }
-            */
           ]
         }
       ]
@@ -201,20 +186,23 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IA
 
   //Triggered when the property pane is first opened
   protected onPropertyPaneConfigurationStart(): void {
+    // console.log("WP - onPropertyPaneConfigurationStart");
   }
 
   // Triggered when the property pane is changed
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    // console.log("WP - onPropertyPaneFieldChanged - Path: [" + propertyPath + "] - Old: [" + JSON.stringify(oldValue) + "] - New: [" + JSON.stringify(newValue) + "]");
     super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
-    if (propertyPath === 'filterLists') {
+    if (propertyPath === 'navigationItems') {
       this.render();
       this.context.propertyPane.refresh();
     }
   }
 
-  //callback function from ManageFilterValues.tsx file
-  private callBackfromFilterModal = (filterListsOptions: any) => {
-    this.properties.filterListsOptions = filterListsOptions;
+  //callback function from ManageOptions.tsx file
+  private callBackfromFilterModal = (navigationItemsConfig: any) => {
+    // console.log("WP - callBackfromFilterModal - [" + JSON.stringify(navigationItemsConfig) + "]");
+    this.properties.navigationItemsConfig = navigationItemsConfig;
     this.render();
     this.context.propertyPane.refresh();
   }

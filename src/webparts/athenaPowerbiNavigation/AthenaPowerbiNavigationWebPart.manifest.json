@@ -20,12 +20,11 @@
         "default": "Athena PowerBI Navigation WebPart"
       },
       "description": {
-        "default": "Filters for the Athena List WebPart"
+        "default": "Web Part providing navigation options for reports/dashboards/etc"
       },
       "officeFabricIconFontName": "PageListFilter",
       "properties": {
-        "description": "Filters for the Athena List WebPart",
-        "displayLayout": "Horisontal"
+        "description": ""
       }
     }
   ]
