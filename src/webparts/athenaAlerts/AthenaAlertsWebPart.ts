@@ -75,7 +75,7 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
               escape(this.properties.listName) +
               "')/Items/?$select=AlertsCategory,Title,AlertsEnabled&$top=" +
               this.properties.listItemsCount +
-              "&$orderBy=Id desc&$filter=AlertsEnabled eq 1",
+              "&$orderBy=Id desc&$filter=AlertsEnabled eq 1 and AlertsScope eq 'Local'",
               SPHttpClient.configurations.v1)
           .then((response: SPHttpClientResponse) => { return response.json(); });
     }
