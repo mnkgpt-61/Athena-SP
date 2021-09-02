@@ -33,7 +33,7 @@
         "tileHeight": 200,
         "tileWidth": 200,
         "aspectRatio": "1",
-        "reportFitToScreen": "true",
+        "reportFitToScreen": true,
         "fixedHeightOnDesktop": 200,
         "fixedHeightOnMobile": 2000,
         "fixedHeightOnMobileUnit": "false",
