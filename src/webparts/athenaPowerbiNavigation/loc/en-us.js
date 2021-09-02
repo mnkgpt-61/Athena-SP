@@ -43,7 +43,7 @@ define([], function () {
 
     "NavigationOptionPanelOptionReportIdColumnLabel": "Report ID",
     "NavigationOptionPanelOptionDashboardIdColumnLabel": "Dashboard ID",
-    "NavigationOptionPanelOptionGroupIdColumnLabel": "Office 365 Group ID",
+    "NavigationOptionPanelOptionGroupIdColumnLabel": "Group ID",
     "NavigationOptionPanelOptionWidthColumnLabel": "Width",
     "NavigationOptionPanelOptionHeightColumnLabel": "Height",
     "NavigationOptionPanelOptionSharedReportIdColumnLabel": "Shared Report ID",
