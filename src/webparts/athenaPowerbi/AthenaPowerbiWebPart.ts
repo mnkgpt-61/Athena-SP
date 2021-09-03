@@ -710,13 +710,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.style.width = this.domElement.offsetWidth + "px";
         }
         else {
-            this.domElement.style.width = this.properties.dashboardWidth + "px";
+            if(this.properties.dashboardWidth != undefined && this.properties.dashboardWidth != null  ){
+                this.domElement.style.width = this.properties.dashboardWidth + "px";
+            }
         }
+
         if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
             this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
         }
         else {
-            this.domElement.style.height = this.properties.dashboardHeight + "px";
+            if(this.properties.dashboardHeight != undefined && this.properties.dashboardHeight != null  ){
+                this.domElement.style.height = this.properties.dashboardHeight + "px";
+            }      
         }
 
         let configuration: any = await this.createPowerBiDashboardConfiguration(dashboard);
