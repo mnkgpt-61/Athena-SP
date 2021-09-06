@@ -35,9 +35,9 @@ define([], function () {
     "FieldLabelReportFixedBackgroundColor": "Placeholder background color",
 
     // Error handling
-    "NoAccessMessage": "You do not have access to the report. If you want to access it, please open a Service Desk request. Click on 'Support & Feedback' and select 'Request access to insights'",
+    "NoAccessMessage": "You do not have access to the report. If you want to access it, please request access by the below link",
     "NoAccessLinkDefault": "https://pandora.service-now.com/sp?id=sc_cat_item&sys_id=596e5f17db30c01082f89c44db9619b1&sysparm_category=13f02601db658c5079f33acc7c96190f",
-    "NoAccessLinkTextDefault": "LINK",
+    "NoAccessLinkTextDefault": "Request access to the Dashboard",
     "ErrorPreText": "Report error: ",
     
     // Communication setup
