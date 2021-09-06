@@ -706,6 +706,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
+        let calculatedHeight = this.calculateWebPartHeight();
+        this.setWebPartHeight(calculatedHeight);
+        
         if (isMobile) {
             this.domElement.style.width = this.domElement.offsetWidth + "px";
         }
