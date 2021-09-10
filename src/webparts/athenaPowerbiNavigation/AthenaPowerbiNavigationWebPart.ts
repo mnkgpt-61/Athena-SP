@@ -23,6 +23,9 @@ import PBIAppNavigation from './components/PBIAppNavigation';
 import { IPBIAppNavProps } from './components/PBIAppNavigation';
 import { Constants } from '../../framework/Constants';
 
+import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
+import { Utilities } from '../../framework/Utilities';
+import { PowerBiService } from "./../../services/PowerBiService";
 //
 export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
@@ -31,6 +34,7 @@ export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   navigationItemsConfig: any;
   navigationItemsSelected: any;
 }
+var azureAccessToken: string;
 
 export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IPBINavigationWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
@@ -45,8 +49,9 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
     this.context.dynamicDataSourceManager.notifyPropertyChanged('eventNavigationChange');
   }
 
-  protected onInit(): Promise<void> {
+  protected async onInit(): Promise<void> {
     this.context.dynamicDataSourceManager.initializeSource(this);
+    azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
     return super.onInit();
   }
 
@@ -74,6 +79,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   }
 
   public render(): void {
+    console.log("aZ tokkk: " + azureAccessToken);
     const doConfigure: boolean = this.properties.navigationItems === undefined || this.properties.navigationItems.length === 0;
     // console.log("PROP: " + JSON.stringify(this.properties));
 
@@ -87,7 +93,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
         onConfigure: this._onConfigure
       }
     );
-
+   
     ReactDom.render(element, this.domElement);
     let appNavigationElement = document.querySelector("[class^='ListRollupFilter']");
     if (appNavigationElement) {
@@ -156,6 +162,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                             item, // "item": {"uniqueId":"15913bf6-59dc-42ed-8788-569fc2c07f6e","NavigationTitle":"LINE1","ReportType":"report","Configuration":null,"sortIdx":1}
                             field, // "field": { "id": "Configuration", "title": "Configuration", "type": 7 }
                             navigationItemsConfig: this.properties.navigationItemsConfig,
+                            token: azureAccessToken,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
@@ -198,6 +205,10 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
       this.context.propertyPane.refresh();
     }
   }
+
+  private async getTokenProvider(): Promise<AadTokenProvider> {
+    return this.context.aadTokenProviderFactory.getTokenProvider();
+}
 
   //callback function from ManageOptions.tsx file
   private callBackfromFilterModal = (navigationItemsConfig: any) => {

@@ -4,6 +4,11 @@ import * as styles from './ManageOptions.module.scss';
 import * as strings from 'AthenaPowerbiNavigationWebPartStrings';
 import { Guid } from '@microsoft/sp-core-library';
 import { Constants } from '../../../framework/Constants';
+import { PowerBiService } from "./../../../services/PowerBiService";
+import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
+import { Utilities } from '../../../framework/Utilities';
+import * as models from "powerbi-models";
+import { WebPartContext } from "@microsoft/sp-webpart-base";
 
 const ThemeColorsFromWindow: any = (window as any).__themeState__.theme;
 const siteTheme: ITheme = createTheme({ palette: ThemeColorsFromWindow });
@@ -41,6 +46,7 @@ export interface IManageOptionsProps {
     item: any;
     field: any;
     navigationItemsConfig: any;
+    token: string;
     callback: Function;
 }
 
@@ -51,6 +57,7 @@ export interface IManageOptionsState {
 }
 
 export default class ManageOptions extends React.Component<IManageOptionsProps, IManageOptionsState> {
+
     constructor(props: any, state: any) {
         super(props);
         // console.log("INIT - Properties: " + JSON.stringify(props));
@@ -112,7 +119,14 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         };
     }
 
-    public componentDidMount = () => {
+    protected reportsByGroupIdList = [];
+    protected dashboardsByGroupIdList = [];
+    protected tilesByDashboardIdList = [];
+    protected pagesByReportIdList = [];
+    protected visualsByReportPageList = [];
+  
+    public async componentDidMount() {
+    
     }
 
     public render(): React.ReactElement {
@@ -179,6 +193,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 let isDashboard: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeDashboard);
                 let isDashboardTile: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeDashboardTile);
                 let isReportVisual: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeReportVisual);
+                console.log("TTTTTTTTTTTT|@: "+ this.props.token);
 
                 if (true === isReport) {
                     return (
@@ -348,7 +363,30 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             }]
         }));
     }
+/*
+    private async getReportsByGroupId(): Promise<PowerBiReport[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
+            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+    private async getDashboardsByGroupId(): Promise<PowerBiDashboard[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
+            return await PowerBiService.GetDashboards(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+    private async getTilesByDashboardId(): Promise<PowerBiDashboardTile[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.dashboardId)) {
+            return await PowerBiService.GetTiles(this.context.serviceScope, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
 
+    private async getPagesByReportId(): Promise<PowerBiPage[]> {
+        if (Utilities.IsNotNullOrEmpty(this.properties.reportId)) {
+         //  await PowerBiService.GetPagesInGroup(this.context.serviceScope, this.properties.reportId,this.properties.groupId,azureAccessToken).catch((err) => { throw err; });
+            return await PowerBiService.GetPages(this.context.serviceScope, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
+        }
+    }
+*/
     private handleChange = (i, e) => {
         // console.log("CHANGE: [" + e.target.name + "] [" + e.target.value + "]");
         if (e.target.name == "height" || e.target.name == "width") {
