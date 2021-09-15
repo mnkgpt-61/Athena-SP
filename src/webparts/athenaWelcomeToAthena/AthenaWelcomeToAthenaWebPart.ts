@@ -67,6 +67,7 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
       element.addEventListener("click", this.hideWebPart, false);
     }
   }
+  
   private displayWelcomeMessage(){
     this.domElement.innerHTML = `
       <div class="${ styles.athenaWelcomeToAthena }">
