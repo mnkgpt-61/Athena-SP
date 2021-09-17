@@ -22,7 +22,7 @@ import ManageOptions from './components/ManageOptions';
 import PBIAppNavigation from './components/PBIAppNavigation';
 import { IPBIAppNavProps } from './components/PBIAppNavigation';
 import { Constants } from '../../framework/Constants';
-
+import { WebPartContext } from "@microsoft/sp-webpart-base";
 import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 import { Utilities } from '../../framework/Utilities';
 import { PowerBiService } from "./../../services/PowerBiService";
@@ -33,6 +33,7 @@ export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   navigationItems: any[];
   navigationItemsConfig: any;
   navigationItemsSelected: any;
+  context:WebPartContext;
 }
 var azureAccessToken: string;
 
@@ -57,6 +58,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
 
   // List of dynamic data properties returned by this dynamic data source
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
+    debugger;
     return [
       {
         id: 'eventNavigationChange',
@@ -70,6 +72,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   * @param propertyId ID of the dynamic data set to retrieve the value for
   */
   public getPropertyValue(propertyId: string): any {
+    debugger;
     switch (propertyId) {
       case 'eventNavigationChange':
         return JSON.stringify(this._selectedEvent);
@@ -79,7 +82,6 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   }
 
   public render(): void {
-    console.log("aZ tokkk: " + azureAccessToken);
     const doConfigure: boolean = this.properties.navigationItems === undefined || this.properties.navigationItems.length === 0;
     // console.log("PROP: " + JSON.stringify(this.properties));
 
@@ -90,7 +92,8 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
         navigationItemsConfig: this.properties.navigationItemsConfig,
         onEventSelected: this._eventSelected,
         doConfigure: doConfigure,
-        onConfigure: this._onConfigure
+        onConfigure: this._onConfigure,
+        context:this.context
       }
     );
    
@@ -163,6 +166,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                             field, // "field": { "id": "Configuration", "title": "Configuration", "type": 7 }
                             navigationItemsConfig: this.properties.navigationItemsConfig,
                             token: azureAccessToken,
+                            serviceScope:this.context.serviceScope,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);

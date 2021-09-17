@@ -9,9 +9,12 @@ import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 import { Utilities } from '../../../framework/Utilities';
 import * as models from "powerbi-models";
 import { WebPartContext } from "@microsoft/sp-webpart-base";
+import { PowerBiDashboard, PowerBiDashboardTile, PowerBiPage, PowerBiReport } from '../../../models/PowerBiModels';
 
 const ThemeColorsFromWindow: any = (window as any).__themeState__.theme;
 const siteTheme: ITheme = createTheme({ palette: ThemeColorsFromWindow });
+var pagesByReportIdOptionList: IDropdownOption[] = [];
+var dashboardByGroupIdOptionList: IDropdownOption[] = [];
 const contentStyles = mergeStyleSets({
     container: {
         display: 'flex',
@@ -47,13 +50,18 @@ export interface IManageOptionsProps {
     field: any;
     navigationItemsConfig: any;
     token: string;
+    serviceScope: any;
     callback: Function;
 }
 
 export interface IManageOptionsState {
     isfilterOptionsModalOpen: boolean;
     navigationItemsCollection: any;
+    isDDBind:boolean;
     isErrorCalloutVisible: boolean;
+    dashboardByGroupIdOptionList: any[];
+    pagesByReportIdOptionList: any[];
+
 }
 
 export default class ManageOptions extends React.Component<IManageOptionsProps, IManageOptionsState> {
@@ -77,7 +85,8 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 width: "",
                 tileId: "",
                 reportPage: "",
-                visualName: ""
+                visualName: "",
+                pageName: ""
             }];
         }
 
@@ -94,13 +103,15 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 width: "",
                 tileId: "",
                 reportPage: "",
-                visualName: ""
+                visualName: "",
+                pageName: ""
             });
         }
 
         this.state = {
             isfilterOptionsModalOpen: false,
             isErrorCalloutVisible: false,
+            isDDBind:false,
             navigationItemsCollection: (this.props.navigationItemsConfig === undefined || this.props.navigationItemsConfig === null)
                 ? [{
                     NavigationParent: this.props.item.uniqueId,
@@ -113,9 +124,12 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                     width: "",
                     tileId: "",
                     reportPage: "",
-                    visualName: ""
+                    visualName: "",
+                    pageName: ""
                 }]
-                : this.props.navigationItemsConfig
+                : this.props.navigationItemsConfig,
+            pagesByReportIdOptionList: [],
+            dashboardByGroupIdOptionList: []
         };
     }
 
@@ -124,9 +138,9 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
     protected tilesByDashboardIdList = [];
     protected pagesByReportIdList = [];
     protected visualsByReportPageList = [];
-  
+
     public async componentDidMount() {
-    
+     
     }
 
     public render(): React.ReactElement {
@@ -193,8 +207,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 let isDashboard: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeDashboard);
                 let isDashboardTile: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeDashboardTile);
                 let isReportVisual: boolean = (element.NavigationParent === this.props.item.uniqueId) && (this.props.item.ReportType === Constants.reportTypeReportVisual);
-                console.log("TTTTTTTTTTTT|@: "+ this.props.token);
-
+               
                 if (true === isReport) {
                     return (
                         <div key={index}>
@@ -219,10 +232,20 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                                     <TextField label={strings.NavigationOptionPanelOptionReportIdColumnLabel} name="sharedReportId" value={element.sharedReportId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required />
                                 </span>
                             </div>
+                            <div className={styles.default.tableRow}>
+                                <span className={styles.default.tableBodyCell}>
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this._changeState1} selectedKey={element.reportPage} options={this.state.pagesByReportIdOptionList} />
+                                </span>
+                            </div>
                         </div>
                     );
                 }
                 else if (true === isDashboard) {
+                    if(false === this.state.isDDBind)
+                    {
+                        if(element.groupId != '')
+                        this.bindDashboardIDList(element.groupId,index);
+                    }
                     return (
                         <div key={index}>
                             <div className={styles.default.tableRow}>
@@ -232,7 +255,8 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <TextField label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} name="dashboardId" value={element.dashboardId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} onChange={this._changeState} selectedKey={element.dashboardId}   options={this.state.dashboardByGroupIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
+                                    {/* <TextField label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} name="dashboardId" value={element.dashboardId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
                                 </span>
                             </div>
                             <div className={styles.default.tableRow}>
@@ -336,8 +360,11 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
     //Method called to set state for filter values modal
     private onShareModalDismiss = () => {
         this.setState({
-            isfilterOptionsModalOpen: false
+            isfilterOptionsModalOpen: false,
+            pagesByReportIdOptionList: [],
+            dashboardByGroupIdOptionList: []
         });
+        
     }
 
     //Method called when click on button to open filter values modal
@@ -363,39 +390,73 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             }]
         }));
     }
-/*
-    private async getReportsByGroupId(): Promise<PowerBiReport[]> {
-        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
-            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+
+    protected async createReportsByGroupIdList(selectedGroupId): Promise<void> {
+        let reportsByGroupIdOptionList = [];
+        let reportsByGroupIdList = await this.getReportsByGroupId(selectedGroupId);
+        reportsByGroupIdList.forEach(report => {
+            reportsByGroupIdOptionList.push({
+                key: report.id,
+                text: report.name
+            });
+        });
+        this.reportsByGroupIdList = reportsByGroupIdOptionList;
+    }
+    private async getReportsByGroupId(selectedGroupId): Promise<PowerBiReport[]> {
+        if (Utilities.IsNotNullOrEmpty(selectedGroupId)) {
+            console.log("Selected group Id :" + selectedGroupId);
+            return await PowerBiService.GetReports(this.props.serviceScope, selectedGroupId, this.props.token).catch((err) => { throw err; });
         }
     }
-    private async getDashboardsByGroupId(): Promise<PowerBiDashboard[]> {
-        if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
-            return await PowerBiService.GetDashboards(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+    private async getDashboardsByGroupId(selectedGroupId): Promise<PowerBiDashboard[]> {
+        if (Utilities.IsNotNullOrEmpty(selectedGroupId)) {
+            return await PowerBiService.GetDashboards(this.props.serviceScope, selectedGroupId, this.props.token).catch((err) => { throw err; });
         }
     }
-    private async getTilesByDashboardId(): Promise<PowerBiDashboardTile[]> {
-        if (Utilities.IsNotNullOrEmpty(this.properties.dashboardId)) {
-            return await PowerBiService.GetTiles(this.context.serviceScope, this.properties.dashboardId, azureAccessToken).catch((err) => { throw err; });
+    private async getTilesByDashboardId(selectedDashboardId): Promise<PowerBiDashboardTile[]> {
+        if (Utilities.IsNotNullOrEmpty(selectedDashboardId)) {
+            return await PowerBiService.GetTiles(this.props.serviceScope, selectedDashboardId, this.props.token).catch((err) => { throw err; });
         }
     }
 
-    private async getPagesByReportId(): Promise<PowerBiPage[]> {
-        if (Utilities.IsNotNullOrEmpty(this.properties.reportId)) {
-         //  await PowerBiService.GetPagesInGroup(this.context.serviceScope, this.properties.reportId,this.properties.groupId,azureAccessToken).catch((err) => { throw err; });
-            return await PowerBiService.GetPages(this.context.serviceScope, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
+    private async getPagesByReportId(selectedReportId): Promise<PowerBiPage[]> {
+        if (Utilities.IsNotNullOrEmpty(selectedReportId)) {
+            //  await PowerBiService.GetPagesInGroup(this.context.serviceScope, this.properties.reportId,this.properties.groupId,azureAccessToken).catch((err) => { throw err; });
+            return await PowerBiService.GetPages(this.props.serviceScope, selectedReportId, this.props.token).catch((err) => { throw err; });
         }
     }
-*/
-    private handleChange = (i, e) => {
-        // console.log("CHANGE: [" + e.target.name + "] [" + e.target.value + "]");
+
+    private handleChange = async (i, e) => {
+        console.log("CHANGE: [" + e.target.name + "] [" + e.target.value + "]");
+        debugger;
         if (e.target.name == "height" || e.target.name == "width") {
             e.target.value = e.target.value.replace(/\D/g, "");
         }
-
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[i] = { ...navigationItemsCollection[i], [e.target.name]: e.target.value };
         this.setState({ navigationItemsCollection });
+        if (this.props.item.ReportType === Constants.reportTypeReport) {
+            await this.createReportsByGroupIdList(e.target.value);
+        }
+        if ((this.props.item.ReportType === Constants.reportTypeSharedReport)) {
+            let pagesByReportIdList = [];
+            pagesByReportIdList = await this.getPagesByReportId(e.target.value);
+            pagesByReportIdList.forEach(list => {
+                pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName,index:i });
+            });
+            this.setState({ pagesByReportIdOptionList })
+        }
+        if ((this.props.item.ReportType === Constants.reportTypeDashboard)) {
+            if (e.target.name != "height" && e.target.name != "width") {
+                // let pagesByReportIdList = [];
+                // pagesByReportIdList = await this.getDashboardsByGroupId(e.target.value);
+                // pagesByReportIdList.forEach(list => {
+                //     dashboardByGroupIdOptionList.push({ key: i, text: list.displayName });
+                // });
+                // this.setState({ dashboardByGroupIdOptionList })
+                this.bindDashboardIDList(e.target.value,i);
+            }
+        }
     }
 
     //Method called when click on Save from filter modal.
@@ -403,4 +464,42 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.props.callback(this.state.navigationItemsCollection);
         this.onShareModalDismiss();
     }
+
+     private _changeState1 = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
+        let navigationItemsCollection = [...this.state.navigationItemsCollection];
+        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.text };
+        this.setState({ navigationItemsCollection });
+
+    }
+    private _changeState = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
+        let navigationItemsCollection = [...this.state.navigationItemsCollection];
+        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["dashboardId"]: item.text };
+        this.setState({ navigationItemsCollection });
+
+    }
+    private async bindDashboardIDList(groupId,i) {
+        let pagesByReportIdList = [];
+        this.setState({ isDDBind: true});
+        if(this.state.dashboardByGroupIdOptionList.length === 0){
+        pagesByReportIdList = await this.getDashboardsByGroupId(groupId);
+        pagesByReportIdList.forEach(list => {
+            dashboardByGroupIdOptionList.push({ key: list.displayName, text: list.displayName,index:i });
+        });
+        this.setState({ dashboardByGroupIdOptionList })
+       
+         
+        }
+     console.log(this.state.dashboardByGroupIdOptionList);
+     console.log(this.state.isDDBind);
+    }
+    /* private _changeState = (event: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
+         let navigationItemsCollection = [...this.state.navigationItemsCollection];
+         console.log(event);
+         const name = event.target.[event.target.selectedIndex];
+         if(name.id)
+        // navigationItemsCollection[event.] = { ...navigationItemsCollection[ event.target.id], ["pageName"]: e.text };
+         this.setState({ navigationItemsCollection });
+     
+         console.log(event);
+       };*/
 }
