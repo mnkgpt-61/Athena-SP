@@ -27,14 +27,16 @@ if (isProduction) {
             generatedConfiguration.plugins.push(
                 new webpack.BannerPlugin({ banner: "Athena WebParts" })
             );
-            generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
-                openAnalyzer: false,
-                analyzerMode: 'static',
-                reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
-                generateStatsFile: true,
-                statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
-                logLevel: 'error'
-            }));
+            if (false === isFast) {
+                generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
+                    openAnalyzer: false,
+                    analyzerMode: 'static',
+                    reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
+                    generateStatsFile: true,
+                    statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
+                    logLevel: 'error'
+                }));
+            }
             return generatedConfiguration;
         }
     });
