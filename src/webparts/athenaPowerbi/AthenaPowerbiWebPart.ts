@@ -81,6 +81,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
 
 var isMobile: boolean;
 var isIpad: boolean;
+var reportPageSizes: any[] = [];
+
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
 var enableFixedWidthField: boolean;
@@ -306,27 +308,32 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     let lc = document.getElementById(this.loadingId + this.instanceId);
                     lc.style.display = "none";
                     embeddedreport.off("loaded");
-                   
+
                 });
 
                 embeddedreport.on("rendered", async (revent: any) => {
-
-                    console.log("PBI: [rendered123] " + Object.getOwnPropertyNames(revent.detail));
+                    console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
                     this.visualsByReportPageList.length = 0;
-                    console.log("visualsByReportPageList before ===> ", this.visualsByReportPageList);
-                    
+                    // console.log("visualsByReportPageList before ===> ", this.visualsByReportPageList);
+
                     await embeddedreport.getPages().then((pages) => {
                         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
+                            reportPageSizes = [];
+                            pages.forEach(page => {
+                                reportPageSizes.push({ name: page.name, width: page.mobileSize.width, height: page.mobileSize.height });
+                                // console.log("MOBILE HEIGHT - PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
+                            });
+                            // console.log("MOBILE HEIGHT - PAGE [0]: [" + JSON.stringify(pages[0].mobileSize) + "]");
                             this.properties.fixedHeightOnMobile1 = pages[0].mobileSize.height;
-                            console.log("render setting page type in render : " + pages[0].mobileSize.type);
-                            console.log("render setting page height in render : " + this.properties.fixedHeightOnMobile1);
+                            // console.log("render setting page type in render : " + pages[0].mobileSize.type);
+                            // console.log("render setting page height in render : " + this.properties.fixedHeightOnMobile1);
                             let calculatedHeight = this.calculateWebPartHeight();
-                        console.log("calculatedHeight in render" + calculatedHeight);
-                        this.setWebPartHeight(calculatedHeight);
+                            console.log("calculatedHeight in render" + calculatedHeight);
+                            this.setWebPartHeight(calculatedHeight);
                         }
                         return pages[0].getVisuals().then((visuals) => (visuals.forEach(d => {
                             if (d.title != undefined) {
-                                console.log("Founded visual ====> ", d);
+                                // console.log("Founded visual ====> ", d);
                                 this.visualsByReportPageList.push({
                                     key: d.name,
                                     text: d.title,
@@ -334,8 +341,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             }
                         })));
                     });
-                    
-                    console.log("visualsByReportPageList after ===> ", this.visualsByReportPageList);
+
+                    // console.log("visualsByReportPageList after ===> ", this.visualsByReportPageList);
 
                     //this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
                     this.context.propertyPane.refresh();
@@ -343,14 +350,27 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     // [rendered] initiator
                     //   embeddedreport.off("rendered");
                     embeddedreport.on("pageChanged", (event: any) => {
+                        console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         this.visualsByReportPageList.length = 0;
                         let page = event.detail.newPage;
                         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
-                            this.properties.fixedHeightOnMobile1 = page.mobileSize.height;
-                            console.log("setting page height in render : " + this.properties.fixedHeightOnMobile1);
+                            reportPageSizes.forEach(reportPage => {
+                                if (reportPage.name === event.detail.newPage.name) {
+                                    this.properties.fixedHeightOnMobile1 = reportPage.height;
+                                }
+                            });
+                            console.log("MOBILE HEIGHT - PAGE [" + JSON.stringify(event.detail.newPage.name) + "]");
+                            // if (event.detail.newPage.mobileSize !== undefined) {
+                            //     console.log("MOBILE HEIGHT - PAGE [" + JSON.stringify(event.detail.newPage.mobileSize) + "]");
+                            //     this.properties.fixedHeightOnMobile1 = event.detail.newPage.mobileSize.height + 32;
+                            // }
+                            // else {
+                            //     console.log("UNDEFINED: event.detail.newPage.mobileSize");
+                            // }
+                            console.log("setting page height in render: " + this.properties.fixedHeightOnMobile1);
                         }
                         let calculatedHeight = this.calculateWebPartHeight();
-                        console.log("calculatedHeight in render" + calculatedHeight);
+                        console.log("calculatedHeight in render [" + calculatedHeight + "]");
                         this.setWebPartHeight(calculatedHeight);
                         page.getVisuals()
                             .then(visuals => { console.log(visuals); });
@@ -368,7 +388,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         // [pageChanged] initiator,newPage
-                        embeddedreport.off("pageChanged");
+                        // embeddedreport.off("pageChanged");
                         // this.render(page.name);
                         console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         this.properties.reportPage = page.name;
@@ -381,6 +401,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 });
 
                 embeddedreport.on("error", (event: any) => {
+                    console.log("PBI: [error] " + Object.getOwnPropertyNames(event.detail));
                     if (event.detail.message === "Missing_References" || event.detail.message.toString().startsWith("VisualWarningSeeDetails_")) {
                         console.warn("PBI: WARNING: [" + event.detail.message + "] [" + event.detail.detailedMessage + "]");
                     }
