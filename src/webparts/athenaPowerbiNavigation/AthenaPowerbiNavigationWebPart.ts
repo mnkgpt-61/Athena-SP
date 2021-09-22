@@ -36,6 +36,7 @@ export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   context:WebPartContext;
 }
 var azureAccessToken: string;
+var isDDBind=false;
 
 export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IPBINavigationWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
@@ -167,6 +168,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                             navigationItemsConfig: this.properties.navigationItemsConfig,
                             token: azureAccessToken,
                             serviceScope:this.context.serviceScope,
+                            isDropDownBind:isDDBind,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
