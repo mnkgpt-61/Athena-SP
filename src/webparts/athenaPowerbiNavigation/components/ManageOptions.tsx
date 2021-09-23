@@ -16,7 +16,7 @@ const siteTheme: ITheme = createTheme({ palette: ThemeColorsFromWindow });
 var pagesByReportIdOptionList: IDropdownOption[] = [];
 var dashboardByGroupIdOptionList: IDropdownOption[] = [];
 var reportIdByGroupIDOptionList: IDropdownOption[] = [];
-var tilesByDashboardIdOptionList:IDropdownOption[]=[];
+var tilesByDashboardIdOptionList: IDropdownOption[] = [];
 const contentStyles = mergeStyleSets({
     container: {
         display: 'flex',
@@ -64,7 +64,7 @@ export interface IManageOptionsState {
     dashboardByGroupIdOptionList: any[];
     pagesByReportIdOptionList: any[];
     reportIdByGroupIDOptionList: any[];
-    tilesByDashboardIdOptionList:any[];
+    tilesByDashboardIdOptionList: any[];
 }
 
 export default class ManageOptions extends React.Component<IManageOptionsProps, IManageOptionsState> {
@@ -134,10 +134,10 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             pagesByReportIdOptionList: [],
             dashboardByGroupIdOptionList: [],
             reportIdByGroupIDOptionList: [],
-            tilesByDashboardIdOptionList:[]
+            tilesByDashboardIdOptionList: []
         };
     }
-    
+
     public async componentDidMount() {
 
     }
@@ -288,7 +288,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                     );
                 }
                 else if (true === isDashboardTile) {
-                   
+
                     if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
                         if (element.groupId != '')
                             this.bindDashboardIDList(element.groupId, index);
@@ -483,7 +483,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             pagesByReportIdList.forEach(list => {
                 pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
             });
-            this.setState({ pagesByReportIdOptionList })
+            this.setState({ pagesByReportIdOptionList });
         }
         if ((this.props.item.ReportType === Constants.reportTypeDashboard)) {
             if (e.target.name != "height" && e.target.name != "width") {
@@ -506,6 +506,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.onShareModalDismiss();
     }
 
+   /* ALl Dropdowns Change events  */
     private changePage = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.text };
@@ -528,24 +529,25 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["tileId"]: item.key };
         this.setState({ navigationItemsCollection });
     }
-    
+
     private changeReportID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportId"]: item.key };
         this.setState({ navigationItemsCollection });
         this.bindPageNameList(item.key, item.index);
     }
+
+    /*All Dropdowns bind */
     private async bindPageNameList(reportId, i): Promise<void> {
         let pagesByReportIdList = [];
         this.setState({ isDDBind: true });
         this.state.pagesByReportIdOptionList.length = 0;
-
         pagesByReportIdList = await this.getPagesByReportId(reportId);
-        if (pagesByReportIdList.length > 0) {
+        if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.forEach(list => {
                 pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
             });
-            this.setState({ pagesByReportIdOptionList })
+            this.setState({ pagesByReportIdOptionList });
         }
     }
     private async bindReportIDList(groupId, i): Promise<void> {
@@ -553,13 +555,13 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.setState({ isDDBind: true });
         this.state.reportIdByGroupIDOptionList.length = 0;
         pagesByReportIdList = await this.getReportsByGroupId(groupId);
-        if (pagesByReportIdList.length > 0) {
+        if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.forEach(list => {
                 reportIdByGroupIDOptionList.push({ key: list.id, text: list.name, index: i });
             });
-            this.setState({ reportIdByGroupIDOptionList })
+            this.setState({ reportIdByGroupIDOptionList });
         }
-     }
+    }
 
     private async bindDashboardIDList(groupId, i) {
         let pagesByReportIdList = [];
@@ -571,7 +573,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             pagesByReportIdList.forEach(list => {
                 dashboardByGroupIdOptionList.push({ key: list.id, text: list.displayName, index: i });
             });
-            this.setState({ dashboardByGroupIdOptionList })
+            this.setState({ dashboardByGroupIdOptionList });
         }
     }
     private async bindDashboardTitlesList(dashboardId, i) {
@@ -579,11 +581,11 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.setState({ isDDBind: true });
         this.state.tilesByDashboardIdOptionList.length = 0;
         pagesByReportIdList = await this.getTilesByDashboardId(dashboardId);
-        if (pagesByReportIdList.length > 0) {
+        if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.forEach(list => {
                 tilesByDashboardIdOptionList.push({ key: list.id, text: list.title, index: i });
             });
-            this.setState({ tilesByDashboardIdOptionList })
+            this.setState({ tilesByDashboardIdOptionList });
         }
     }
 }
