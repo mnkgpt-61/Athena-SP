@@ -22,7 +22,10 @@ import ManageOptions from './components/ManageOptions';
 import PBIAppNavigation from './components/PBIAppNavigation';
 import { IPBIAppNavProps } from './components/PBIAppNavigation';
 import { Constants } from '../../framework/Constants';
-
+import { WebPartContext } from "@microsoft/sp-webpart-base";
+import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
+import { Utilities } from '../../framework/Utilities';
+import { PowerBiService } from "./../../services/PowerBiService";
 //
 export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   event: DynamicProperty<any>;
@@ -30,7 +33,10 @@ export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
   navigationItems: any[];
   navigationItemsConfig: any;
   navigationItemsSelected: any;
+  context:WebPartContext;
 }
+var azureAccessToken: string;
+var isDDBind=false;
 
 export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IPBINavigationWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
@@ -45,13 +51,15 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
     this.context.dynamicDataSourceManager.notifyPropertyChanged('eventNavigationChange');
   }
 
-  protected onInit(): Promise<void> {
+  protected async onInit(): Promise<void> {
     this.context.dynamicDataSourceManager.initializeSource(this);
+    azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
     return super.onInit();
   }
 
   // List of dynamic data properties returned by this dynamic data source
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
+    debugger;
     return [
       {
         id: 'eventNavigationChange',
@@ -65,6 +73,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   * @param propertyId ID of the dynamic data set to retrieve the value for
   */
   public getPropertyValue(propertyId: string): any {
+    debugger;
     switch (propertyId) {
       case 'eventNavigationChange':
         return JSON.stringify(this._selectedEvent);
@@ -84,10 +93,11 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
         navigationItemsConfig: this.properties.navigationItemsConfig,
         onEventSelected: this._eventSelected,
         doConfigure: doConfigure,
-        onConfigure: this._onConfigure
+        onConfigure: this._onConfigure,
+        context:this.context
       }
     );
-
+   
     ReactDom.render(element, this.domElement);
     let appNavigationElement = document.querySelector("[class^='ListRollupFilter']");
     if (appNavigationElement) {
@@ -156,6 +166,9 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                             item, // "item": {"uniqueId":"15913bf6-59dc-42ed-8788-569fc2c07f6e","NavigationTitle":"LINE1","ReportType":"report","Configuration":null,"sortIdx":1}
                             field, // "field": { "id": "Configuration", "title": "Configuration", "type": 7 }
                             navigationItemsConfig: this.properties.navigationItemsConfig,
+                            token: azureAccessToken,
+                            serviceScope:this.context.serviceScope,
+                            isDropDownBind:isDDBind,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
@@ -198,6 +211,10 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
       this.context.propertyPane.refresh();
     }
   }
+
+  private async getTokenProvider(): Promise<AadTokenProvider> {
+    return this.context.aadTokenProviderFactory.getTokenProvider();
+}
 
   //callback function from ManageOptions.tsx file
   private callBackfromFilterModal = (navigationItemsConfig: any) => {

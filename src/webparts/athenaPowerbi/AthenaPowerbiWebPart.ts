@@ -151,7 +151,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     case "sharedReport":
                         console.log("POPULATING SHAREDREPORT PROPS");
                         this.properties.pbiVisual = pbiVisuals.SharedReport;
-    
+                        this.properties.reportPage = userFilterArray.ReportPage;
                         this.properties.reportId = userFilterArray.ReportId;
                         break;
                     case "reportVisual":
