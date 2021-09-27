@@ -236,12 +236,12 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
                                     {/* <TextField label={strings.NavigationOptionPanelOptionReportIdColumnLabel} name="reportId" value={element.reportId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={this.state.selectedReport} options={this.state.reportIdByGroupIDOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={this.state.selectedReport} options={this.state.reportIdByGroupIDOptionList} style={{ padding: '0px 5px 0px 5px' }} required /> />
                                 </span>
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required /> />
                                 </span>
                             </div>
                         </div>
@@ -264,7 +264,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
                                 </span>
                             </div>
                         </div>
