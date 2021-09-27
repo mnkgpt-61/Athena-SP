@@ -65,6 +65,10 @@ export interface IManageOptionsState {
     pagesByReportIdOptionList: any[];
     reportIdByGroupIDOptionList: any[];
     tilesByDashboardIdOptionList: any[];
+    selectedDashboard: string;
+    selectedPage: string;
+    selectedReport: string;
+    selectedTitles: string;
 }
 
 export default class ManageOptions extends React.Component<IManageOptionsProps, IManageOptionsState> {
@@ -134,7 +138,11 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             pagesByReportIdOptionList: [],
             dashboardByGroupIdOptionList: [],
             reportIdByGroupIDOptionList: [],
-            tilesByDashboardIdOptionList: []
+            tilesByDashboardIdOptionList: [],
+            selectedDashboard: undefined,
+            selectedPage: undefined,
+            selectedReport: undefined,
+            selectedTitles: undefined
         };
     }
 
@@ -209,10 +217,14 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
 
                 if (true === isReport) {
                     if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
-                        if (element.groupId != '')
+                        if (element.groupId != '') {
+                            this.setState({ selectedReport: element.reportId });
                             this.bindReportIDList(element.groupId, index);
-                        if (element.reportId != '')
+                        }
+                        if (element.reportId != '') {
+                            this.setState({ selectedPage: element.reportPage });
                             this.bindPageNameList(element.reportId, index);
+                        }
                     }
                     return (
                         <div key={index}>
@@ -224,22 +236,24 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
                                     {/* <TextField label={strings.NavigationOptionPanelOptionReportIdColumnLabel} name="reportId" value={element.reportId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={element.reportId} options={this.state.reportIdByGroupIDOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={this.state.selectedReport} options={this.state.reportIdByGroupIDOptionList} />
                                 </span>
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={element.reportPage} options={this.state.pagesByReportIdOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
                                 </span>
                             </div>
                         </div>
                     );
                 }
                 else if (true === isSharedReport) {
-                    if (false === this.state.isDDBind) {
+                    if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
 
-                        if (element.sharedReportId != '')
+                        if (element.sharedReportId != '') {
+                            this.setState({ selectedPage: element.reportPage });
                             this.bindPageNameList(element.sharedReportId, index);
+                        }
                     }
                     return (
                         <div key={index}>
@@ -250,16 +264,18 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changePage} selectedKey={element.reportPage} options={this.state.pagesByReportIdOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
                                 </span>
                             </div>
                         </div>
                     );
                 }
                 else if (true === isDashboard) {
-                    if (false === this.state.isDDBind) {
-                        if (element.groupId != '')
+                    if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
+                        if (element.groupId != '') {
+                            this.setState({ selectedDashboard: element.dashboardId });
                             this.bindDashboardIDList(element.groupId, index);
+                        }
                     }
                     return (
                         <div key={index}>
@@ -270,7 +286,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} onChange={this.changeDashboardID} selectedKey={element.dashboardId} options={this.state.dashboardByGroupIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} onChange={this.changeDashboardID} selectedKey={this.state.selectedDashboard} options={this.state.dashboardByGroupIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
                                     {/* <TextField label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} name="dashboardId" value={element.dashboardId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
                                 </span>
                             </div>
@@ -290,10 +306,14 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 else if (true === isDashboardTile) {
 
                     if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
-                        if (element.groupId != '')
+                        if (element.groupId != '') {
+                            this.setState({ selectedDashboard: element.dashboardId });
                             this.bindDashboardIDList(element.groupId, index);
-                        if (element.dashboardId != '')
+                        }
+                        if (element.dashboardId != '') {
+                            this.setState({ selectedTitles: element.tileId });
                             this.bindDashboardTitlesList(element.dashboardId, index);
+                        }
                     }
                     return (
                         <div key={index}>
@@ -304,13 +324,13 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} onChange={this.changeDashboardTilesID} selectedKey={element.dashboardId} options={this.state.dashboardByGroupIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} onChange={this.changeDashboardTilesID} selectedKey={this.state.selectedDashboard} options={this.state.dashboardByGroupIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
                                     {/* <TextField label={strings.NavigationOptionPanelOptionDashboardIdColumnLabel} name="dashboardId" value={element.dashboardId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
                                 </span>
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionTileIdhColumnLabel} onChange={this.changeDashboardTiles} selectedKey={element.tileId} options={this.state.tilesByDashboardIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionTileIdhColumnLabel} onChange={this.changeDashboardTiles} selectedKey={this.state.selectedTitles} options={this.state.tilesByDashboardIdOptionList} style={{ padding: '0px 5px 0px 5px' }} required />
                                     {/* <TextField label={strings.NavigationOptionPanelOptionTileIdhColumnLabel} name="tileId" value={element.tileId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
                                 </span>
                             </div>
@@ -329,10 +349,14 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                 }
                 else if (true === isReportVisual) {
                     if (false === this.state.isDDBind && true == this.state.isfilterOptionsModalOpen) {
-                        if (element.groupId != '')
+                        if (element.groupId != '') {
+                            this.setState({ selectedReport: element.reportId });
                             this.bindReportIDList(element.groupId, index);
-                        if (element.reportId != '')
+                        }
+                        if (element.reportId != '') {
+                            this.setState({ selectedPage: element.reportPage });
                             this.bindPageNameList(element.reportId, index);
+                        }
                     }
                     return (
                         <div key={index}>
@@ -344,12 +368,12 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
                                     {/* <TextField label={strings.NavigationOptionPanelOptionReportIdColumnLabel} name="reportId" value={element.reportId || ''} onChange={this.handleChange.bind(this, index)} style={{ padding: '0px 5px 0px 5px' }} required /> */}
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={element.reportId} options={this.state.reportIdByGroupIDOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.NavigationOptionPanelOptionReportIdColumnLabel} onChange={this.changeReportID} selectedKey={this.state.selectedReport} options={this.state.reportIdByGroupIDOptionList} />
                                 </span>
                             </div>
                             <div className={styles.default.tableRow}>
                                 <span className={styles.default.tableBodyCell}>
-                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={element.reportPage} options={this.state.pagesByReportIdOptionList} />
+                                    <Dropdown id={index} placeholder={strings.DropDownSelectLabel} label={strings.PropertiesPanelOptionReportpageLabel} onChange={this.changePage} selectedKey={this.state.selectedPage} options={this.state.pagesByReportIdOptionList} />
                                 </span>
                             </div>
                             {/* <div className={styles.default.tableRow}>
@@ -506,28 +530,32 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.onShareModalDismiss();
     }
 
-   /* ALl Dropdowns Change events  */
+    /* ALl Dropdowns Change events  */
     private changePage = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.text };
         this.setState({ navigationItemsCollection });
+        this.setState({ selectedPage: item.text });
 
     }
     private changeDashboardID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["dashboardId"]: item.key };
         this.setState({ navigationItemsCollection });
+        this.setState({ selectedDashboard: item.text });
     }
     private changeDashboardTilesID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["dashboardId"]: item.key };
         this.setState({ navigationItemsCollection });
+        this.setState({ selectedDashboard: item.text });
         this.bindDashboardTitlesList(item.key, item.index);
     }
     private changeDashboardTiles = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["tileId"]: item.key };
         this.setState({ navigationItemsCollection });
+        this.setState({ selectedTitles: item.text });
     }
 
     private changeReportID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
@@ -535,6 +563,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportId"]: item.key };
         this.setState({ navigationItemsCollection });
         this.bindPageNameList(item.key, item.index);
+        this.setState({ selectedReport: item.key.toString() });
     }
 
     /*All Dropdowns bind */
@@ -563,7 +592,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         }
     }
 
-    private async bindDashboardIDList(groupId, i) {
+    private async bindDashboardIDList(groupId, i): Promise<void> {
         let pagesByReportIdList = [];
         this.setState({ isDDBind: true });
         this.state.dashboardByGroupIdOptionList.length = 0;
@@ -576,7 +605,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
             this.setState({ dashboardByGroupIdOptionList });
         }
     }
-    private async bindDashboardTitlesList(dashboardId, i) {
+    private async bindDashboardTitlesList(dashboardId, i): Promise<void> {
         let pagesByReportIdList = [];
         this.setState({ isDDBind: true });
         this.state.tilesByDashboardIdOptionList.length = 0;

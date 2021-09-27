@@ -135,7 +135,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     case "report":
                         console.log("POPULATING REPORT PROPS");
                         this.properties.pbiVisual = pbiVisuals.Report;
-    
+                        this.properties.reportPage = userFilterArray.ReportPage;
                         this.properties.reportId = userFilterArray.ReportId;
                         this.properties.groupId = userFilterArray.GroupId;
                         break;
