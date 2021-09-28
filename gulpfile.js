@@ -5,6 +5,13 @@ const webpack = require('webpack');
 const path = require('path');
 const bundleAnalyzer = require('webpack-bundle-analyzer');
 
+var getTasks = build.rig.getTasks;
+build.rig.getTasks = function () {
+  var result = getTasks.call(build.rig);
+  result.set('serve', result.get('serve-deprecated'));
+  return result;
+};
+
 var isProduction = false;
 if (process.argv.indexOf('--production') > -1 || process.argv.indexOf('--ship') > -1) {
     isProduction = true;

@@ -369,7 +369,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       };
       groupIDArrayDistinct = await getDistinctElements();
     }
-      debugger;
+      // debugger;
       groupIDArray = await this.checkUserBelongGroups(groupIDArrayDistinct, userAzureGroups);
       targetAudienceFilter = "(OData__ModernAudienceTargetUserFieldId eq null";
       if (groupIDArray.length > 0) {

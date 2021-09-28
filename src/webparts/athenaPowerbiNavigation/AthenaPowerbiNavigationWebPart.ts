@@ -59,7 +59,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
 
   // List of dynamic data properties returned by this dynamic data source
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
-    debugger;
+    // debugger;
     return [
       {
         id: 'eventNavigationChange',
@@ -73,7 +73,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   * @param propertyId ID of the dynamic data set to retrieve the value for
   */
   public getPropertyValue(propertyId: string): any {
-    debugger;
+    // debugger;
     switch (propertyId) {
       case 'eventNavigationChange':
         return JSON.stringify(this._selectedEvent);
