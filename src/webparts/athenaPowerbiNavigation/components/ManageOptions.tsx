@@ -534,7 +534,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
     /* ALl Dropdowns Change events  */
     private changePage = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
-        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.text };
+        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.key };
         this.setState({ navigationItemsCollection });
         this.setState({ selectedPage: item.key.toString() });
 
@@ -575,7 +575,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         pagesByReportIdList = await this.getPagesByReportId(reportId);
         if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.forEach(list => {
-                pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
+                pagesByReportIdOptionList.push({ key: list.Name, text: list.displayName, index: i });
             });
             this.setState({ pagesByReportIdOptionList });
         }
