@@ -490,6 +490,16 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         }
     }
 
+    private GetSortOrder(prop) {    
+        return function(a, b) {    
+            if (a[prop] > b[prop]) {    
+                return 1;    
+            } else if (a[prop] < b[prop]) {    
+                return -1;    
+            }    
+            return 0;    
+        }    
+    }  
     private handleChange = async (i, e) => {
         console.log("CHANGE: [" + e.target.name + "] [" + e.target.value + "]");
 
@@ -505,6 +515,9 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         if ((this.props.item.ReportType === Constants.reportTypeSharedReport)) {
             let pagesByReportIdList = [];
             pagesByReportIdList = await this.getPagesByReportId(e.target.value);
+            console.log("JSON Getpages: " + JSON.stringify(pagesByReportIdList));
+            pagesByReportIdList.sort(this.GetSortOrder("displayName"));
+            console.log("JSON Getpages After : " + JSON.stringify(pagesByReportIdList));
             pagesByReportIdList.forEach(list => {
                 pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
             });
