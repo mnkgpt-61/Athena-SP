@@ -234,9 +234,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
                         console.log("PBI: PBI Report retrieved [" + report.id + "] [" + currentPage + "] -> Embedding report");
+                        if(this.properties.reportPage !=null)
+                            {
+                                console.log("PBI: Setting Report property Page: " + this.properties.reportPage);
+                                report.pageName = this.properties.reportPage;
+                            }
                         if (Utilities.IsNotNullOrEmpty(currentPage)) {
-                            // console.log("PBI: Setting Report Page: " + currentPage);
-                            report.pageName = currentPage;
+                             console.log("PBI: Setting Report Page: " + currentPage);
+                             report.pageName = currentPage;
                         }
                         embeddedreport = await this.embedReport(report);
                   
@@ -280,7 +285,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         report.pageName =  this.properties.reportPage;
                         console.log("PBI: PBI visual retrieved [" + reportVisual.reportId + "] [" + reportVisual.visualName + "] -> Embedding visual");
                         embeddedreport = await this.embedVisual(reportVisual, report);
-                        await this.createVisualsByReportList(embeddedreport);
+                       // await this.createVisualsByReportList(embeddedreport);
                     }
                 }
                 this.currentReport = embeddedreport;
@@ -1066,12 +1071,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     protected async createVisualsByReportList(embeddedreport : pbi.Report){
         this.visualsByReportPageList.length = 0;
-        embeddedreport.getPages().then((pages) => {
+      /*  embeddedreport.getPages().then((pages) => {
             pages[0].getVisuals().then((visuals) => (visuals.forEach(d => { if (d.title != undefined && d.title != "") {this.visualsByReportPageList.push({
                 key: d.name,
                 text: d.title,
             });}})));
+          });*/
+
+          embeddedreport.getPages().then((pages) => {
+            var firstPage = pages[0];
+            firstPage.getVisuals().then((visuals) => (visuals.forEach(d => { if (d.title != undefined && d.title != "") {this.visualsByReportPageList.push({
+                key: d.name,
+                text: d.title,
+            });}})));
           });
+          
         this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
         this.context.propertyPane.refresh();
     }

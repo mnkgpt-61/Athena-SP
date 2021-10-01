@@ -275,6 +275,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
                         if (element.groupId != '') {
                             this.setState({ selectedDashboard: element.dashboardId });
                             this.bindDashboardIDList(element.groupId, index);
+                            this.setState({ selectedDashboard: element.dashboardId });
                         }
                     }
                     return (
@@ -533,29 +534,29 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
     /* ALl Dropdowns Change events  */
     private changePage = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
-        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.text };
+        navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["reportPage"]: item.key };
         this.setState({ navigationItemsCollection });
-        this.setState({ selectedPage: item.text });
+        this.setState({ selectedPage: item.key.toString() });
 
     }
     private changeDashboardID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["dashboardId"]: item.key };
         this.setState({ navigationItemsCollection });
-        this.setState({ selectedDashboard: item.text });
+        this.setState({ selectedDashboard: item.key.toString() });
     }
     private changeDashboardTilesID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["dashboardId"]: item.key };
         this.setState({ navigationItemsCollection });
-        this.setState({ selectedDashboard: item.text });
+        this.setState({ selectedDashboard: item.key.toString() });
         this.bindDashboardTitlesList(item.key, item.index);
     }
     private changeDashboardTiles = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
         let navigationItemsCollection = [...this.state.navigationItemsCollection];
         navigationItemsCollection[item.index] = { ...navigationItemsCollection[item.index], ["tileId"]: item.key };
         this.setState({ navigationItemsCollection });
-        this.setState({ selectedTitles: item.text });
+        this.setState({ selectedTitles: item.key.toString() });
     }
 
     private changeReportID = (e: React.FormEvent<HTMLDivElement>, item: IDropdownOption): void => {
@@ -574,7 +575,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         pagesByReportIdList = await this.getPagesByReportId(reportId);
         if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.forEach(list => {
-                pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
+                pagesByReportIdOptionList.push({ key: list.Name, text: list.displayName, index: i });
             });
             this.setState({ pagesByReportIdOptionList });
         }
