@@ -1059,14 +1059,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         this.tilesByDashboardIdList = tilesByDashboardIdOptionList;
     }
     private GetSortOrder(prop) {    
-        return function(a, b) {    
+        return (a, b) =>{    
             if (a[prop] > b[prop]) {    
                 return 1;    
             } else if (a[prop] < b[prop]) {    
                 return -1;    
             }    
             return 0;    
-        }    
+        };    
     } 
     protected async createPagesByReportIdList() : Promise<void> {
         let pagesByReportIdOptionList = [];
