@@ -1025,6 +1025,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     protected async createReportsByGroupIdList() : Promise<void> {
         let reportsByGroupIdOptionList = [];
         let reportsByGroupIdList = await this.getReportsByGroupId();
+        reportsByGroupIdList.sort(this.GetSortOrder("name"));
         reportsByGroupIdList.forEach(report =>{
             reportsByGroupIdOptionList.push({
                 key: report.id,
@@ -1036,6 +1037,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     protected async createDashboardsByGroupIdList() : Promise<void> {
         let dashboardsByGroupIdOptionList = [];
         let dashboardsByGroupIdList = await this.getDashboardsByGroupId();
+        dashboardsByGroupIdList.sort(this.GetSortOrder("displayName"));
         dashboardsByGroupIdList.forEach(dashboard =>{
             dashboardsByGroupIdOptionList.push({
                 key: dashboard.id,
@@ -1056,11 +1058,22 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         });
         this.tilesByDashboardIdList = tilesByDashboardIdOptionList;
     }
+    private GetSortOrder(prop) {    
+        return (a, b) =>{    
+            if (a[prop] > b[prop]) {    
+                return 1;    
+            } else if (a[prop] < b[prop]) {    
+                return -1;    
+            }    
+            return 0;    
+        };    
+    } 
     protected async createPagesByReportIdList() : Promise<void> {
         let pagesByReportIdOptionList = [];
         let pagesByReportIdList = await this.getPagesByReportId();
         pagesByReportIdList.forEach(page =>{
             console.log("page: ", page);
+            pagesByReportIdOptionList.sort(this.GetSortOrder("displayName"));
             pagesByReportIdOptionList.push({
                 key: page.order + 1,
                 text: page.displayName,
