@@ -314,22 +314,40 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 embeddedreport.on("rendered", async (revent: any) => {
                     console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
                     this.visualsByReportPageList.length = 0;
-                    // console.log("visualsByReportPageList before ===> ", this.visualsByReportPageList);
-
                     await embeddedreport.getPages().then((pages) => {
                         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
                             reportPageSizes = [];
                             pages.forEach(page => {
-                                reportPageSizes.push({ name: page.name, width: page.mobileSize.width, height: page.mobileSize.height });
-                                // console.log("MOBILE HEIGHT - PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
+                                if(page.mobileSize !=null )
+                                {
+                                 reportPageSizes.push({ name: page.name, width: page.mobileSize.width, height: page.mobileSize.height });
+                                 console.log("MOBILE HEIGHT - PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
+                                }
                             });
-                            // console.log("MOBILE HEIGHT - PAGE [0]: [" + JSON.stringify(pages[0].mobileSize) + "]");
+                       
                             this.properties.fixedHeightOnMobile1 = pages[0].mobileSize.height;
-                            // console.log("render setting page type in render : " + pages[0].mobileSize.type);
-                            // console.log("render setting page height in render : " + this.properties.fixedHeightOnMobile1);
                             let calculatedHeight = this.calculateWebPartHeight();
                             console.log("calculatedHeight in render" + calculatedHeight);
                             this.setWebPartHeight(calculatedHeight);
+                            embeddedreport.off("rendered");
+                            embeddedreport.on("pageChanged", (event: any) => {
+                                let page = event.detail.newPage;
+                                console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
+                                reportPageSizes.forEach(reportPage => {
+                                    if (reportPage.name === event.detail.newPage.name) {
+                                        this.properties.fixedHeightOnMobile1 = reportPage.height;
+                                    }
+                                });
+                                let calculatedHeight = this.calculateWebPartHeight();
+                                console.log("set after page change calculatedHeight in render" + calculatedHeight);
+                                this.setWebPartHeight(calculatedHeight);
+                                embeddedreport.off("loaded");
+                                embeddedreport.off("rendered");
+                                embeddedreport.off("dataSelected");
+                                embeddedreport.off("buttonClicked");
+                                embeddedreport.off("pageChanged");
+                                this.render(page.name);
+                            });
                         }
                         return pages[0].getVisuals().then((visuals) => (visuals.forEach(d => {
                             if (d.title != undefined) {
@@ -353,6 +371,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         this.visualsByReportPageList.length = 0;
                         let page = event.detail.newPage;
+                        
                         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
                             reportPageSizes.forEach(reportPage => {
                                 if (reportPage.name === event.detail.newPage.name) {
@@ -389,7 +408,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
                         // [pageChanged] initiator,newPage
                         // embeddedreport.off("pageChanged");
-                        // this.render(page.name);
+                        this.render(page.name);
                         console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
@@ -588,6 +607,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else {
             if (isMobile === true) {
                 this.domElement.style.height = height + (this.properties.fixedHeightOnMobileUnit === true ? "vh" : "px");
+                console.log("In set webpart:"+this.domElement.style.height); 
             }
             else {
                 this.domElement.style.height = height + "px";
