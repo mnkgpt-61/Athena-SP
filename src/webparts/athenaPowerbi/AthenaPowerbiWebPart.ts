@@ -309,105 +309,55 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 embeddedreport.on("rendered", async (revent: any) => {
                     console.log("PBI: [rendered] " + Object.getOwnPropertyNames(revent.detail));
                     this.visualsByReportPageList.length = 0;
-                    // console.log("visualsByReportPageList before ===> ", this.visualsByReportPageList);
 
                     if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
                         await embeddedreport.getActivePage().then((page: pbi.Page) => {
-                            console.log("ACTIVE PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
-                            this.properties.fixedHeightOnMobile1 = page.mobileSize.height;
+                            if (Utilities.IsNotNullOrEmpty(page.name)) {
+                                this.properties.fixedHeightOnMobile1 = page.mobileSize.height;
+                                console.log("PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
+                            }
                         });
                     }
 
-                    await embeddedreport.getPages().then((pages: pbi.Page[]) => {
+                    await embeddedreport.getPages().then((pages) => {
                         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
                             reportPageSizes = [];
                             pages.forEach(page => {
-                                reportPageSizes.push({ name: page.name, width: page.mobileSize.width, height: page.mobileSize.height });
-                                // if (Utilities.IsNotNullOrEmpty(this.properties.reportPage) && this.properties.reportPage == page.name) {
-                                //     this.properties.fixedHeightOnMobile1 = page.mobileSize.height;
-                                // }
-                                console.log("PBI: MOBILE HEIGHT - PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
-                            });
-                            // console.log("render setting page type in render : " + pages[0].mobileSize.type);
-                            // console.log("render setting page height in render : " + this.properties.fixedHeightOnMobile1);
-                            // let calculatedHeight = this.calculateWebPartHeight();
-                            console.log("PBI: Mobile Height [" + this.properties.fixedHeightOnMobile1 + "]");
-                            this.setWebPartHeight(this.properties.fixedHeightOnMobile1);
-                        }
-
-                        if (this.displayMode == DisplayMode.Edit) {
-                            return pages[0].getVisuals().then((visuals) => (visuals.forEach(d => {
-                                if (d.title != undefined) {
-                                    this.visualsByReportPageList.push({ key: d.name, text: d.title });
+                                if (page.mobileSize != null) {
+                                    reportPageSizes.push({ name: page.name, width: page.mobileSize.width, height: page.mobileSize.height });
+                                    console.log("MOBILE HEIGHT - PAGE [" + page.name + "]: [" + JSON.stringify(page.mobileSize) + "]");
                                 }
-                            })));
+                            });
+
+                            // this.properties.fixedHeightOnMobile1 = pages[0].mobileSize.height;
+                            // let calculatedHeight = this.calculateWebPartHeight();
+                            // console.log("calculatedHeight in render" + calculatedHeight);
+                            this.setWebPartHeight(this.properties.fixedHeightOnMobile1);
+                            embeddedreport.off("rendered");
+                            embeddedreport.on("pageChanged", (event: any) => {
+                                let page = event.detail.newPage;
+                                console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
+                                // reportPageSizes.forEach(reportPage => {
+                                //     if (reportPage.name === event.detail.newPage.name) {
+                                //         this.properties.fixedHeightOnMobile1 = reportPage.height;
+                                //     }
+                                // });
+                                // let height = this.calculateWebPartHeight();
+                                // console.log("set after page change calculatedHeight in render" + height);
+                                // this.setWebPartHeight(height);
+                                embeddedreport.off("loaded");
+                                embeddedreport.off("rendered");
+                                embeddedreport.off("dataSelected");
+                                embeddedreport.off("buttonClicked");
+                                embeddedreport.off("pageChanged");
+                                this.render(page.name);
+                            });
                         }
                     });
-
-                    // console.log("visualsByReportPageList after ===> ", this.visualsByReportPageList);
-
                     //this.visualsByReportPageList = this.visualsByReportPageList.filter(item => item.title != "" || undefined);
                     if (this.displayMode == DisplayMode.Edit) {
                         this.context.propertyPane.refresh();
                     }
-
-                    // [rendered] initiator
-                    //   embeddedreport.off("rendered");
-                    embeddedreport.on("pageChanged", (event: any) => {
-                        console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
-                        this.visualsByReportPageList.length = 0;
-                        let page = event.detail.newPage;
-
-                        console.log("PBI: [pageChanged] " + Object.getOwnPropertyNames(event.detail));
-                        // [pageChanged] initiator,newPage
-                        // embeddedreport.off("pageChanged");
-                        // this.render(page.name);
-                        console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
-                        this.properties.reportPage = page.name;
-                        this.properties.reportPagesByReportId = page.displayName;
-
-                        embeddedreport.off("loaded");
-                        embeddedreport.off("rendered");
-
-                        if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
-                            reportPageSizes.forEach(reportPage => {
-                                if (reportPage.name === event.detail.newPage.name) {
-                                    this.properties.fixedHeightOnMobile1 = reportPage.height;
-                                }
-                            });
-                            console.log("PBI: MOBILE HEIGHT - PAGE [" + JSON.stringify(event.detail.newPage.name) + "] [" + this.properties.fixedHeightOnMobile1 + "]");
-
-                            // if (event.detail.newPage.mobileSize !== undefined) {
-                            //     console.log("MOBILE HEIGHT - PAGE [" + JSON.stringify(event.detail.newPage.mobileSize) + "]");
-                            //     this.properties.fixedHeightOnMobile1 = event.detail.newPage.mobileSize.height + 32;
-                            // }
-                            // else {
-                            //     console.log("UNDEFINED: event.detail.newPage.mobileSize");
-                            // }
-                            this.render(event.detail.newPage.name);
-                        }
-                        else {
-                            let calculatedHeight = this.calculateWebPartHeight();
-                            console.log("calculatedHeight in render [" + calculatedHeight + "]");
-                            this.setWebPartHeight(calculatedHeight);
-                            // page.getVisuals().then(visuals => { console.log(visuals); });
-                            if (this.displayMode == DisplayMode.Edit) {
-                                page.getVisuals().then(visuals => {
-                                    (visuals.forEach(d => {
-                                        if (d.title != undefined) {
-                                            this.visualsByReportPageList.push({
-                                                key: d.name,
-                                                text: d.title,
-                                            });
-                                        }
-                                    }));
-                                });
-                            }
-                        }
-                        if (this.displayMode == DisplayMode.Edit) {
-                            this.context.propertyPane.refresh();
-                        }
-                    });
                 });
 
                 embeddedreport.on("error", (event: any) => {
@@ -598,6 +548,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         else {
             if (isMobile === true) {
                 this.domElement.style.height = height + (this.properties.fixedHeightOnMobileUnit === true ? "vh" : "px");
+                console.log("In set webpart:" + this.domElement.style.height);
             }
             else {
                 this.domElement.style.height = height + "px";
@@ -725,7 +676,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if ((isMobile && !isIpad) || (isMobile && isIpad && !isLandscape)) {
             if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
                 calculatedHeight = this.properties.fixedHeightOnMobile1;
-                console.log("Calculated Height :" + calculatedHeight);
             } else {
                 calculatedHeight = calculatedHeight + 10;
                 this.properties.fixedHeightOnMobileUnit = false;
