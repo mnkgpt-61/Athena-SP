@@ -5,6 +5,13 @@ const webpack = require('webpack');
 const path = require('path');
 const bundleAnalyzer = require('webpack-bundle-analyzer');
 
+var getTasks = build.rig.getTasks;
+build.rig.getTasks = function () {
+    var result = getTasks.call(build.rig);
+    result.set('serve', result.get('serve-deprecated'));
+    return result;
+};
+
 var isProduction = false;
 if (process.argv.indexOf('--production') > -1 || process.argv.indexOf('--ship') > -1) {
     isProduction = true;
@@ -27,14 +34,16 @@ if (isProduction) {
             generatedConfiguration.plugins.push(
                 new webpack.BannerPlugin({ banner: "Athena WebParts" })
             );
-            generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
-                openAnalyzer: false,
-                analyzerMode: 'static',
-                reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
-                generateStatsFile: true,
-                statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
-                logLevel: 'error'
-            }));
+            if (false === isFast) {
+                generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
+                    openAnalyzer: false,
+                    analyzerMode: 'static',
+                    reportFilename: path.join(dropPath, `${lastDirName}.stats.html`),
+                    generateStatsFile: true,
+                    statsFilename: path.join(dropPath, `${lastDirName}.stats.json`),
+                    logLevel: 'error'
+                }));
+            }
             return generatedConfiguration;
         }
     });
@@ -62,6 +71,6 @@ else {
         });
     }
 }
-build
+// build
 build.addSuppression(`Warning - [sass] The local CSS class 'ms-Grid' is not camelCase and will not be type-safe.`);
 build.initialize(gulp);
