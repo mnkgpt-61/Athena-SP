@@ -56,11 +56,13 @@ export class Utilities {
         viewport.content = content;
         head.appendChild(viewport);
     }
+
+    /* istanbul ignore next */
     public static ensureOfficeUiFabric(): void {
-        this.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.min.css', 'fabric.min.css');
-        this.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.components.min.css', 'fabric.components.min.css');
-        this.loadScript('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/js/fabric.min.js', 'fabric.min.js');
-        this.loadCss('https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.css', 'owl.carousel.min.css');
+        Utilities.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.min.css', 'fabric.min.css');
+        Utilities.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.components.min.css', 'fabric.components.min.css');
+        Utilities.loadScript('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/js/fabric.min.js', 'fabric.min.js');
+        Utilities.loadCss('https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.css', 'owl.carousel.min.css');
     }
     public static dateAdd(date: Date, interval: Intervals, units: number): Date | undefined {
         var ret: Date | undefined = new Date(date.toString()); //don't change original date
@@ -184,7 +186,7 @@ export class Utilities {
 
 
     public static IsNotNullOrEmpty(str: string): boolean {
-        return !this.IsNullOrEmpty(str);
+        return !Utilities.IsNullOrEmpty(str);
     }
 
     public static SimpleEncode(str: string): string {

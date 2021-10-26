@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 declare interface IAthenaListRollupWebPartStrings {
   PropertyPaneDescription: string;
   listGroupName: string;

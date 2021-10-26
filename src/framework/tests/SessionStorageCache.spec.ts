@@ -1,12 +1,12 @@
 /// <reference types="node"/>
 import * as assert from 'assert';
-import { SessionStorageCache } from './SessionStorageCache';
+import 'jest';
+import { SessionStorageCache } from '../cache/SessionStorageCache';
 
 describe('SessionStorageCache', () => {
-    it('create cache', () => {
+    test('create cache', () => {
         (<any>window).sessionStorage = {};
         const cache = new SessionStorageCache();
-        assert.notEqual(cache, undefined);
+        assert.notEqual(cache.cache, undefined);
     });
-
 });

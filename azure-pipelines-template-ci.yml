@@ -71,6 +71,23 @@ jobs:
       gulpjs: 'node_modules/gulp/bin/gulp.js'
       enableCodeCoverage: false
 
+  - task: gulp@0
+    displayName: 'Gulp test'
+    enabled: true
+    inputs:
+      gulpFile: 'gulpfile.js'
+      targets: 'test'
+      arguments: ''
+      gulpjs: 'node_modules/gulp/bin/gulp.js'
+      enableCodeCoverage: true
+
+  - task: Npm@1
+    displayName: npm test -u
+    inputs:
+      command: custom
+      verbose: false
+      customCommand: test -u
+
   - task: CopyFiles@2
     displayName: 'Copy files'
     enabled: true

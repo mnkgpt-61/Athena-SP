@@ -8,6 +8,8 @@ export class JsomLoader {
      * - SP.Runtime.js
      * - SP.js
      */
+
+    /* istanbul ignore next */
     public static LoadJsom(): Promise<{}> {
         return SPComponentLoader.loadScript('/_layouts/15/init.js', {
             globalExportsName: '$_global_init'
