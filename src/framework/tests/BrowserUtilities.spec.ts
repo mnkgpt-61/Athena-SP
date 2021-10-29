@@ -3,7 +3,7 @@ import { getHighContrastNoAdjustStyle } from "@uifabric/styling";
 import * as assert from "assert";
 import "jest";
 import { DeviceName, BrowserUtilities } from "../BrowserUtilities";
-import matchMediaPolyfill from "mq-polyfill"
+import matchMediaPolyfill from "mq-polyfill";
 
 function setWindowLocation(location: string) {
     window.location = Object.assign(new URL(location), {
@@ -20,10 +20,10 @@ describe("BrowserUtilities", () => {
 
     beforeEach(() => {
         delete window.location;
-    })
+    });
 
     afterEach(() => {
-        window.location = savedLocation
+        window.location = savedLocation;
     });
 
     test("isTeamsWebView - IPhone", () => {
@@ -99,29 +99,29 @@ describe("BrowserUtilities", () => {
     });
 
     test("getResolutionBasedOnDevice - 450", () => {
-        matchMediaPolyfill(window)
+        matchMediaPolyfill(window);
         window.resizeTo = function resizeTo(width, height) {
             Object.assign(this, {
                 innerWidth: width,
                 innerHeight: height,
                 outerWidth: width,
                 outerHeight: height,
-            }).dispatchEvent(new this.Event("resize"))
-        }
+            }).dispatchEvent(new this.Event("resize"));
+        };
         window.resizeTo(450, 400);
         assert.equal(BrowserUtilities.getResolutionBasedOnDevice(), DeviceName.MobileLandscape);
     });
 
     test("getResolutionBasedOnDevice - 2048", () => {
-        matchMediaPolyfill(window)
+        matchMediaPolyfill(window);
         window.resizeTo = function resizeTo(width, height) {
             Object.assign(this, {
                 innerWidth: width,
                 innerHeight: height,
                 outerWidth: width,
                 outerHeight: height,
-            }).dispatchEvent(new this.Event("resize"))
-        }
+            }).dispatchEvent(new this.Event("resize"));
+        };
         window.resizeTo(2048, 400);
         assert.equal(BrowserUtilities.getResolutionBasedOnDevice(), DeviceName.Desktop);
     });

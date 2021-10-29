@@ -54,7 +54,6 @@ describe("Dictionary", () => {
         d.add("item1", "value1");
         d.add("item2", "value2");
         d.merge(h);
-        console.log("-> " + JSON.stringify(d));
         assert.equal(d.get("item3"), "value3");
     });
 

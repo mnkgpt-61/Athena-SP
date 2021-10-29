@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 import { SPComponentLoader } from '@microsoft/sp-loader';
 
 export class JsomLoader {
