@@ -1,5 +1,4 @@
 /// <reference types="node"/>
-import { getHighContrastNoAdjustStyle } from "@uifabric/styling";
 import * as assert from "assert";
 import "jest";
 import { DeviceName, BrowserUtilities } from "../BrowserUtilities";
@@ -12,6 +11,15 @@ function setWindowLocation(location: string) {
         reload: jest.fn(),
         replace: jest.fn()
     });
+}
+
+function resizeTo(width, height) {
+    Object.assign(this, {
+        innerWidth: width,
+        innerHeight: height,
+        outerWidth: width,
+        outerHeight: height,
+    }).dispatchEvent(new this.Event("resize"));
 }
 
 describe("BrowserUtilities", () => {
@@ -100,28 +108,14 @@ describe("BrowserUtilities", () => {
 
     test("getResolutionBasedOnDevice - 450", () => {
         matchMediaPolyfill(window);
-        window.resizeTo = function resizeTo(width, height) {
-            Object.assign(this, {
-                innerWidth: width,
-                innerHeight: height,
-                outerWidth: width,
-                outerHeight: height,
-            }).dispatchEvent(new this.Event("resize"));
-        };
+        window.resizeTo = resizeTo;
         window.resizeTo(450, 400);
         assert.equal(BrowserUtilities.getResolutionBasedOnDevice(), DeviceName.MobileLandscape);
     });
 
     test("getResolutionBasedOnDevice - 2048", () => {
         matchMediaPolyfill(window);
-        window.resizeTo = function resizeTo(width, height) {
-            Object.assign(this, {
-                innerWidth: width,
-                innerHeight: height,
-                outerWidth: width,
-                outerHeight: height,
-            }).dispatchEvent(new this.Event("resize"));
-        };
+        window.resizeTo = resizeTo;
         window.resizeTo(2048, 400);
         assert.equal(BrowserUtilities.getResolutionBasedOnDevice(), DeviceName.Desktop);
     });
