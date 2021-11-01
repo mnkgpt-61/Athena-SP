@@ -71,18 +71,8 @@ jobs:
       gulpjs: 'node_modules/gulp/bin/gulp.js'
       enableCodeCoverage: false
 
-  - task: gulp@0
-    displayName: 'Gulp test'
-    enabled: true
-    inputs:
-      gulpFile: 'gulpfile.js'
-      targets: 'test'
-      arguments: ''
-      gulpjs: 'node_modules/gulp/bin/gulp.js'
-      enableCodeCoverage: true
-
   - task: Npm@1
-    displayName: npm test -u
+    displayName: 'Unit Tests'
     inputs:
       command: custom
       verbose: false
