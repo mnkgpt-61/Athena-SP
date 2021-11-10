@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 declare interface IAthenaTextWebPartStrings {
   PropertyPaneDescription: string;
   BasicGroupName: string;

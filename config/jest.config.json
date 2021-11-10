@@ -1,0 +1,36 @@
+{
+  "preset": "@voitanos/jest-preset-spfx-react16",
+  "collectCoverage": true,
+  "rootDir": "../src",
+  "collectCoverageFrom": [
+    "<rootDir>/**/*.{js,jsx,ts,tsx}"
+  ],
+  "coverageDirectory": "../coverage",
+  "coverageReporters": [
+    "clover",
+    "json",
+    "lcov",
+    "text"
+  ],
+  "coveragePathIgnorePatterns": [
+    "node_modules",
+    "models",
+    ".module.ts",
+    ".mock.ts",
+    "mystrings.d.ts",
+    "en-us.js",
+    ".module.scss.ts"
+  ],
+  "moduleFileExtensions": [
+    "ts",
+    "js",
+    "tsx",
+    "jsx"
+  ],
+  "transform": {
+    "^.+\\.(ts|tsx)$": "ts-jest"
+  },
+  "setupFilesAfterEnv": [
+    "../jest-framework.js"
+  ]
+}

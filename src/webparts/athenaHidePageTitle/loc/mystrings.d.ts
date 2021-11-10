@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 declare interface IAthenaHidePageTitleWebPartStrings {
   PropertyPaneDescription: string;
   BasicGroupName: string;

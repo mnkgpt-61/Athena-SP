@@ -1,3 +1,4 @@
+import { Utilities } from '../Utilities';
 import { ICache } from './ICache';
 
 const noLocalStorageSupport: string = 'LocalStorageCache: no local storage support';
@@ -11,6 +12,7 @@ export class BrowserStorageCache implements ICache {
     public constructor() {
         this.cache = undefined;
     }
+
     public add(key: string, value: any, expiration?: Date): void {
         if (typeof (Storage) !== 'undefined') {
             if (!this.cache) {
@@ -24,6 +26,7 @@ export class BrowserStorageCache implements ICache {
             console.log(noLocalStorageSupport);
         }
     }
+
     public delete(key: string): void {
         if (typeof (Storage) !== 'undefined') {
             if (!this.cache) {
@@ -35,23 +38,24 @@ export class BrowserStorageCache implements ICache {
             console.log(noLocalStorageSupport);
         }
     }
+
     public exists(key: string): boolean {
         if (typeof (Storage) !== 'undefined') {
             if (!this.cache) {
                 throw new Error('Cache not defined');
             }
             const val = this.cache.getItem(key + expirationSuffix);
-            if (val !== null) {
+            if (Utilities.IsNotNullOrEmpty(val)) {
                 const expiration = new Date(val);
                 if (expiration === null || expiration > new Date()) {
-                    if (this.cache.getItem(key) !== null) {
+                    if (Utilities.IsNotNullOrEmpty(this.cache.getItem(key))) {
                         return true;
                     }
                 } else {
                     this.delete(key);
                 }
             } else {
-                if (this.cache.getItem(key) !== null) {
+                if (Utilities.IsNotNullOrEmpty(this.cache.getItem(key))) {
                     return true;
                 }
             }
@@ -60,13 +64,14 @@ export class BrowserStorageCache implements ICache {
         }
         return false;
     }
+
     public get(key: string): any {
         if (typeof (Storage) !== 'undefined') {
             if (!this.cache) {
                 throw new Error('Cache not defined');
             }
             const val = this.cache.getItem(key + expirationSuffix);
-            if (val !== null) {
+            if (Utilities.IsNotNullOrEmpty(val)) {
                 const expiration = new Date(val);
                 if (expiration === null || expiration > new Date()) {
                     return this.cache.getItem(key);

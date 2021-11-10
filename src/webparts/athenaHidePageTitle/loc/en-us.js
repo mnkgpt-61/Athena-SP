@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 define([], function() {
   return {
     "PropertyPaneDescription": "Web part allow to hide this page title. Changes will be visible after publishing",

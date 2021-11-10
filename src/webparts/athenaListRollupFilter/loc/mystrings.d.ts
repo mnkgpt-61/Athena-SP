@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 declare interface IAthenaListRollupFilterWebPartStrings {
   FilterGroupName: string;
   DescriptionFieldLabel: string;
