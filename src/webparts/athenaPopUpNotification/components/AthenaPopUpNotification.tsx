@@ -1,0 +1,76 @@
+import * as React from 'react';
+import styles from './AthenaPopUpNotification.module.scss';
+import { IAthenaPopUpNotificationProps } from './IAthenaPopUpNotificationProps';
+import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
+import { escape } from '@microsoft/sp-lodash-subset';
+import { Dialog, DialogContent } from 'office-ui-fabric-react';
+import DOMPurify from 'dompurify';
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
+export default class AthenaPopUpNotification extends React.Component<IAthenaPopUpNotificationProps, IAthenaPopUpNotificationState> {
+  constructor(props: IAthenaPopUpNotificationProps,) {
+    super(props);
+    this.state = {
+      dialogItems: [],
+      openDialog: false,
+    };
+  }
+  public dialogStyles = { main: { maxWidth: 800 } };
+  public componentDidMount() {
+    this.getDialogItems();
+  }
+  public handleClose = () => () => {
+    this.setState({ openDialog: false });
+  }
+
+  public async getDialogItems() {
+    try {
+      let today: string = (new Date()).toISOString();
+      today = `${today.substring(0, today.indexOf('T'))}T00:00:00Z`;
+      const responseListData: any = await this.getAllListData(today);
+      if (responseListData.value.length > 0) {
+        this.setState({ dialogItems: responseListData.value });
+        this.setState({ openDialog: true });
+      }
+      else {
+        this.setState({ openDialog: false });
+      }
+    }
+    catch (err) {
+      console.error("Athena PopUp Notification: [ERROR] Error getting dialog items from List: [" + err + "]");
+      return null;
+    }
+  }
+
+  private async getAllListData(today): Promise<any> {
+    try {
+      return this.props.context.spHttpClient.get(
+        this.props.context.pageContext.web.absoluteUrl +
+        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(AthenaStartDate le datetime'" + today + "') and (AthenaEndDate ge datetime'" + today + "')&$top=1&$orderby=ID desc",
+        SPHttpClient.configurations.v1)
+        .then((response: SPHttpClientResponse) => {
+          return response.json();
+        });
+    }
+    catch (err) {
+      console.error("Athena PopUp Notification: [ERROR] Error getting Data from List: [" + err + "]");
+      return null;
+    }
+  }
+
+
+  public render(): React.ReactElement<IAthenaPopUpNotificationProps> {
+    return (
+      <Dialog
+        hidden={!this.state.openDialog}
+        isBlocking={this.state.openDialog}
+        onDismiss={this.handleClose()}
+        styles={this.dialogStyles}>
+        {this.state.dialogItems.map(item => (
+          <div>
+            <h2>{DOMPurify.sanitize(item.Title)}</h2>
+            <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
+          </div>
+        ))}
+      </Dialog>);
+  }
+}

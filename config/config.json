@@ -81,6 +81,14 @@
           "manifest": "./src/webparts/athenaPowerbiNavigation/AthenaPowerbiNavigationWebPart.manifest.json"
         }
       ]
+    },
+    "athena-pop-up-notification-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaPopUpNotification/AthenaPopUpNotificationWebPart.js",
+          "manifest": "./src/webparts/athenaPopUpNotification/AthenaPopUpNotificationWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -96,6 +104,7 @@
     "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js",
     "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
     "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js",
-    "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js"
+    "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js",
+    "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js"
   }
 }
