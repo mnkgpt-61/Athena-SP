@@ -11,6 +11,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     super(props);
     this.state = {
       dialogItems: [],
+      title:"",
       openDialog: false,
     };
   }
@@ -28,6 +29,9 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
       today = `${today.substring(0, today.indexOf('T'))}T00:00:00Z`;
       const responseListData: any = await this.getAllListData(today);
       if (responseListData.value.length > 0) {
+        responseListData.value.forEach(element => {
+          this.setState({ title: element.Title });
+        });
         this.setState({ dialogItems: responseListData.value });
         this.setState({ openDialog: true });
       }
@@ -64,10 +68,10 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
         hidden={!this.state.openDialog}
         isBlocking={this.state.openDialog}
         onDismiss={this.handleClose()}
+        title={DOMPurify.sanitize(this.state.title)}
         styles={this.dialogStyles}>
         {this.state.dialogItems.map(item => (
           <div>
-            <h2>{DOMPurify.sanitize(item.Title)}</h2>
             <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
           </div>
         ))}
