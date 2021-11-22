@@ -21,7 +21,7 @@
     "description": { "default": "AthenaPopUpNotification description" },
     "officeFabricIconFontName": "ActionCenter",
     "properties": {
-      "description": "AthenaPopUpNotification"
+      "listName": "PopupWebPartNotifications"
     }
   }]
 }

@@ -6,18 +6,31 @@ import { escape } from '@microsoft/sp-lodash-subset';
 import { Dialog, DialogContent } from 'office-ui-fabric-react';
 import DOMPurify from 'dompurify';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
+import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
 export default class AthenaPopUpNotification extends React.Component<IAthenaPopUpNotificationProps, IAthenaPopUpNotificationState> {
   constructor(props: IAthenaPopUpNotificationProps,) {
     super(props);
     this.state = {
       dialogItems: [],
-      title:"",
+      title: "",
       openDialog: false,
     };
   }
   public dialogStyles = { main: { maxWidth: 800 } };
   public componentDidMount() {
-    this.getDialogItems();
+    if (this.props.catcheDuration != "0") {
+      const localCache = new LocalStorageCache();
+      let expiryDate = localCache.get("expirySurveyPopup");
+      if (expiryDate == null) {
+        var expiryTime = new Date();
+        expiryTime.setHours(24 * this.props.catcheDuration, 0, 0);
+        localCache.add("expirySurveyPopup", "Hide Message", expiryTime);
+        this.getDialogItems();
+      }
+    }
+    else {
+      this.getDialogItems();
+    }
   }
   public handleClose = () => () => {
     this.setState({ openDialog: false });

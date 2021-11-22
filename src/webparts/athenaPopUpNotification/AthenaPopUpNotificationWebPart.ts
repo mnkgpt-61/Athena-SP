@@ -13,6 +13,8 @@ import * as ListService from '../../services/ListService';
 export interface IAthenaPopUpNotificationWebPartProps {
   listName: string;
   listId: string;
+  cacheCount: string;
+  catcheDuration:string;
 }
 
 export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPart<IAthenaPopUpNotificationWebPartProps> {
@@ -30,7 +32,8 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
           AthenaPopUpNotification,
           {
             context: this.context,
-            listName: this.properties.listName
+            listName: this.properties.listName,
+            catcheDuration:this.properties.cacheCount
           }
         );
         ReactDom.render(element, this.domElement);
@@ -49,7 +52,8 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
         AthenaPopUpNotification,
         {
           context: this.context,
-          listName: this.properties.listName
+          listName: this.properties.listName,
+          catcheDuration:this.properties.cacheCount
         }
       );
       ReactDom.render(element, this.domElement);
@@ -79,14 +83,17 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
   protected onPropertyPaneConfigurationStart(): void {
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, "");
     this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
-    this.dataService.getListNames("Select List", this.defaultListKeyValue, "")
+    this.dataService.getListNames(strings.listNameLabel, this.defaultListKeyValue, "")
       .then((lists: IPropertyPaneDropdownOption[]) => {
         this._listOptions = lists;
-
         this.context.propertyPane.refresh();
       });
+      if (this.properties.cacheCount === undefined) {
+        this.properties.cacheCount = "0";
+      }
   }
 
+  
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
@@ -96,10 +103,16 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
               groupName: strings.BasicGroupName,
               groupFields: [
                 PropertyPaneDropdown('listId', {
-                  label: 'Select a list',
+                  label: strings.listNameLabel,
                   options: this._listOptions,
                   disabled: false,
                   selectedKey: (this.properties.listId && this.properties.listId.length > 0 ? this.properties.listId : this.defaultListKeyValue)
+                }),
+                PropertyPaneSlider('cacheCount', {
+                  min: 0,
+                  max: 30,
+                  step: 1,
+                  label: strings.cacheCountLabel
                 }),
               ]
             }
