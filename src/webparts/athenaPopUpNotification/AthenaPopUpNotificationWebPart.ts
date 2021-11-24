@@ -9,7 +9,7 @@ import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdown
 import ShowConfigure from "../../components/ShowConfigure";
 import { IShowConfigureProps } from "../../components/IShowConfigureProps";
 import * as ListService from '../../services/ListService';
-
+import styles from './components/AthenaPopUpNotification.module.scss';
 export interface IAthenaPopUpNotificationWebPartProps {
   listName: string;
   listId: string;
@@ -33,8 +33,9 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
           {
             context: this.context,
             listName: this.properties.listName,
-            catcheDuration:this.properties.cacheCount
-          }
+            catcheDuration:this.properties.cacheCount,
+            displayMode:true
+          } 
         );
         ReactDom.render(element, this.domElement);
       }
@@ -53,7 +54,8 @@ export default class AthenaPopUpNotificationWebPart extends BaseClientSideWebPar
         {
           context: this.context,
           listName: this.properties.listName,
-          catcheDuration:this.properties.cacheCount
+          catcheDuration:this.properties.cacheCount,
+          displayMode:false
         }
       );
       ReactDom.render(element, this.domElement);

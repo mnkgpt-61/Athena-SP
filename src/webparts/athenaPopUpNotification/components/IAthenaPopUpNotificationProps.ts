@@ -3,4 +3,5 @@ export interface IAthenaPopUpNotificationProps {
   context: WebPartContext;
   listName:string;
   catcheDuration:any;
+  displayMode:boolean;
 }

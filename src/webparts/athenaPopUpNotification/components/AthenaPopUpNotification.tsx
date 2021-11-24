@@ -2,7 +2,7 @@ import * as React from 'react';
 import styles from './AthenaPopUpNotification.module.scss';
 import { IAthenaPopUpNotificationProps } from './IAthenaPopUpNotificationProps';
 import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
-import { escape } from '@microsoft/sp-lodash-subset';
+import { Version, DisplayMode } from "@microsoft/sp-core-library";
 import { Dialog, DialogContent } from 'office-ui-fabric-react';
 import DOMPurify from 'dompurify';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
@@ -62,7 +62,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     try {
       return this.props.context.spHttpClient.get(
         this.props.context.pageContext.web.absoluteUrl +
-        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(AthenaStartDate le datetime'" + today + "') and (AthenaEndDate ge datetime'" + today + "')&$top=1&$orderby=ID desc",
+        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(AthenaStartDate le datetime'" + today + "') and (AthenaEndDate ge datetime'" + today + "') and AthenaNotificationEnabled eq 1&$top=1&$orderby=ID desc",
         SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           return response.json();
@@ -76,18 +76,24 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
 
 
   public render(): React.ReactElement<IAthenaPopUpNotificationProps> {
+    const isEditMode = this.props.displayMode;
     return (
-      <Dialog
-        hidden={!this.state.openDialog}
-        isBlocking={this.state.openDialog}
-        onDismiss={this.handleClose()}
-        title={DOMPurify.sanitize(this.state.title)}
-        styles={this.dialogStyles}>
-        {this.state.dialogItems.map(item => (
-          <div>
-            <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
-          </div>
-        ))}
-      </Dialog>);
+      <div>
+        {isEditMode ?<div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div>:
+          <Dialog
+            hidden={!this.state.openDialog}
+            isBlocking={this.state.openDialog}
+            onDismiss={this.handleClose()}
+            title={DOMPurify.sanitize(this.state.title)}
+            styles={this.dialogStyles}>
+            {this.state.dialogItems.map(item => (
+              <div>
+                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
+              </div>
+            ))}
+          </Dialog>
+        }
+      </div>
+    );
   }
 }
