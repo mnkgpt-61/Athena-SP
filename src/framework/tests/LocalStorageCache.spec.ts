@@ -1,12 +1,12 @@
 /// <reference types="node"/>
 import * as assert from 'assert';
-import { LocalStorageCache } from './LocalStorageCache';
+import 'jest';
+import { LocalStorageCache } from '../cache/LocalStorageCache';
 
 describe('LocalStorageCache', () => {
     it('create cache', () => {
         (<any>window).localStorage = {};
         const cache = new LocalStorageCache();
-        assert.notEqual(cache, undefined);
+        assert.notEqual(cache.cache, undefined);
     });
-    
 });

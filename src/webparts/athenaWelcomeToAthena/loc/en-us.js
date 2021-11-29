@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 define([], function() {
   return {
     "PropertyPaneDescription": "Configure title, URL and image",

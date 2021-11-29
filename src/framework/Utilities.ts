@@ -11,12 +11,14 @@ export enum Intervals {
 export class Utilities {
     public static loadCss(url: string, id: string, media: string = 'all'): void {
         var found = false;
+
         for (var i = 0; i < document.styleSheets.length; i++) {
             if (document.styleSheets[i].href === url) {
                 found = true;
                 break;
             }
         }
+
         if (!found) {
             if (!document.getElementById(id)) {
                 const head = document.getElementsByTagName('head')[0];
@@ -30,6 +32,7 @@ export class Utilities {
             }
         }
     }
+
     public static loadScript(url: string, id: string) {
         var found = false;
         for (var i = 0; i < document.scripts.length; i++) {
@@ -56,11 +59,13 @@ export class Utilities {
         viewport.content = content;
         head.appendChild(viewport);
     }
+
+    /* istanbul ignore next */
     public static ensureOfficeUiFabric(): void {
-        this.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.min.css', 'fabric.min.css');
-        this.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.components.min.css', 'fabric.components.min.css');
-        this.loadScript('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/js/fabric.min.js', 'fabric.min.js');
-        this.loadCss('https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.css', 'owl.carousel.min.css');
+        Utilities.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.min.css', 'fabric.min.css');
+        Utilities.loadCss('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/css/fabric.components.min.css', 'fabric.components.min.css');
+        Utilities.loadScript('https://static2.sharepointonline.com/files/fabric/office-ui-fabric-js/1.2.0/js/fabric.min.js', 'fabric.min.js');
+        Utilities.loadCss('https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.css', 'owl.carousel.min.css');
     }
     public static dateAdd(date: Date, interval: Intervals, units: number): Date | undefined {
         var ret: Date | undefined = new Date(date.toString()); //don't change original date
@@ -68,29 +73,14 @@ export class Utilities {
             case Intervals.Year: ret.setFullYear(ret.getFullYear() + units); break;
             case Intervals.Quarter: ret.setMonth(ret.getMonth() + 3 * units); break;
             case Intervals.Month: ret.setMonth(ret.getMonth() + units); break;
-            case Intervals.Week: ret.setDate(ret.getDate() + 7 * units); break;
-            case Intervals.Day: ret.setDate(ret.getDate() + units); break;
-            case Intervals.Hour: ret.setTime(ret.getTime() + units * 3600000); break;
-            case Intervals.Minute: ret.setTime(ret.getTime() + units * 60000); break;
+            case Intervals.Week: ret.setTime(ret.getTime() + units * 1000 * 60 * 60 * 24 * 7); break;
+            case Intervals.Day: ret.setTime(ret.getTime() + units * 1000 * 60 * 60 * 24); break;
+            case Intervals.Hour: ret.setTime(ret.getTime() + units * 1000 * 60 * 60); break;
+            case Intervals.Minute: ret.setTime(ret.getTime() + units * 1000 * 60); break;
             case Intervals.Second: ret.setTime(ret.getTime() + units * 1000); break;
             default: ret = undefined; break;
         }
         return ret;
-    }
-    public static getErrorHtml(errorTitle: string, userMessage: string, adminMessage: string, isAdmin: boolean): any {
-        const errorDiv = document.createElement('div');
-        errorDiv.classList.add('ms-status-yellow');
-        errorDiv.classList.add('ava-error');
-        const spanStatus = document.createElement('span');
-        errorDiv.appendChild(spanStatus);
-        spanStatus.classList.add('ms-status-status');
-        spanStatus.innerHTML += '<span class="ms-status-iconSpan"><img class="ms-status-iconImg" src="/_layouts/15/images/spcommon.png"></span>';
-        spanStatus.innerHTML += '<span class="ms-bold ms-status-title">' + errorTitle + '</span>';
-        spanStatus.innerHTML += '<span class="ms-status-body">' + userMessage + '</span>';
-        if (isAdmin) {
-            spanStatus.innerHTML += '<span class="ms-status-body ava-admin-message">' + adminMessage + '</span>';
-        }
-        return errorDiv;
     }
 
     public static isNumber(num: any): boolean {
@@ -108,7 +98,8 @@ export class Utilities {
     }
 
     public static transformItems(items: any, pagesize: number): any {
-        const result: any = []; let temp: any = [];
+        const result: any = [];
+        let temp: any = [];
         items.forEach((elem: any, i: any) => {
             if (i > 0 && i % pagesize === 0) {
                 result.push(temp);
@@ -121,6 +112,7 @@ export class Utilities {
         }
         return result;
     }
+
     public static shuffleItems(items: any): any {
         for (var c = items.length - 1; c > 0; c--) {
             const b = Math.floor(Math.random() * (c + 1));
@@ -184,7 +176,7 @@ export class Utilities {
 
 
     public static IsNotNullOrEmpty(str: string): boolean {
-        return !this.IsNullOrEmpty(str);
+        return !Utilities.IsNullOrEmpty(str);
     }
 
     public static SimpleEncode(str: string): string {

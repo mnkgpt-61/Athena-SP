@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 define([], function () {
   return {
     "PropertyPaneDescription": "Embedded PowerBI Report. Reference the source report here and configure the size of the embedding. You need access to the report in PowerBI to be able to see it as embedded.",

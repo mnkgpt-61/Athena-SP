@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 define([], function() {
   return {
     "PropertyPaneDescription": "Web part will show all saved for later reports",

@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 declare interface IPBIAppNavWebPartStrings {
   FilterGroupName: string;
   DescriptionFieldLabel: string;

@@ -40,7 +40,7 @@ export class BrowserUtilities {
             return true;
         else {
             try {
-                return window.parent && window.parent !== window && -1 === navigator.userAgent.indexOf("PhantomJS/") || 
+                return window.parent && window.parent !== window && -1 === navigator.userAgent.indexOf("PhantomJS/") ||
                     /[?&]env=Embedded/.test(location.search);
             } catch (t) {
                 return true;

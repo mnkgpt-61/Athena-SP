@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 export class Constants {
     public static defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
     public static controltypeDropdown: string = "dropdown";
@@ -7,7 +8,6 @@ export class Constants {
     public static layoutVertical: string = "Vertical";
     public static layoutHorisontal: string = "Horisontal";
     public static editMode: string = "Mode=Edit";
-
     public static reportTypeReport: string = "report";
     public static reportTypeSharedReport: string = "sharedReport";
     public static reportTypeDashboard: string = "dashboard";
