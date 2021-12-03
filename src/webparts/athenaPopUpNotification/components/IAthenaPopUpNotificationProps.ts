@@ -4,4 +4,5 @@ export interface IAthenaPopUpNotificationProps {
   listName:string;
   catcheDuration:any;
   displayMode:boolean;
+  selectedID:number;
 }
