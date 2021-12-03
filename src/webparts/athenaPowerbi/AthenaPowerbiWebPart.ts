@@ -89,7 +89,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
     private containerId: string = "PowerBIContainer_";
     private loadingId: string = "PowerBIContainerLoading_";
-    private mql2: MediaQueryList = window.matchMedia("(orientation: landscape)");
     private intervalTimerId: any = null;
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
@@ -394,15 +393,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
         window.addEventListener("orientationchange", () => {
-            let mql = window.matchMedia("(orientation: landscape)");
-            if (mql.matches) {
-                isLandscape = true;
+            setTimeout(() => {
+                isLandscape = window.matchMedia("(orientation: landscape)").matches;
                 this.render();
-            }
-            else {
-                isLandscape = false;
-                this.render();
-            }
+            }, 500);
         }, false);
 
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
@@ -726,10 +720,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
     }
 
-        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
-        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
-        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
-        private async createPowerBiConfiguration(report: PowerBiReport) {
+    //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+    //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+    //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+    private async createPowerBiConfiguration(report: PowerBiReport) {
         let configuration: any = {
             type: "report",
             id: report.id,
@@ -792,10 +786,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return configuration;
     }
 
-        //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
-        //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
-        //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
-        private async createPowerBiTileConfiguration(tile: PowerBiDashboardTile) {
+    //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
+    //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
+    //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+    private async createPowerBiTileConfiguration(tile: PowerBiDashboardTile) {
         let configuration: any = {
             accessToken: azureAccessToken,
             dashboardId: tile.dashboardId,
