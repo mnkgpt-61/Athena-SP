@@ -392,12 +392,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private initializePropertyPaneSettings(): void {
         var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-        window.addEventListener("orientationchange", () => {
+
+        window.screen.orientation.addEventListener("change", () => {
             setTimeout(() => {
                 isLandscape = window.matchMedia("(orientation: landscape)").matches;
                 this.render();
             }, 500);
-        }, false);
+        });
+
+        // window.addEventListener("orientationchange", () => {
+        //     setTimeout(() => {
+        //         isLandscape = window.matchMedia("(orientation: landscape)").matches;
+        //         this.render();
+        //     }, 500);
+        // }, false);
 
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
