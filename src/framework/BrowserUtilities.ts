@@ -76,6 +76,10 @@ export class BrowserUtilities {
         return (/iP(hone|od|ad)/.test(navigator.userAgent));
     }
 
+    public static IsMobile(): boolean {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+
     public static GetIOSVersion(): any {
         if (this.IsApple() === true) {
             var v = (navigator.userAgent).match(/OS (\d+)_(\d+)_?(\d+)?/);

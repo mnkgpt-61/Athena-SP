@@ -73,8 +73,6 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     userFilter: DynamicProperty<string>;
 }
 
-var isMobile: boolean;
-var isIpad: boolean;
 var azureAccessToken: string;
 var enableFixedHeightField: boolean;
 var enableFixedWidthField: boolean;
@@ -165,7 +163,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         this.initializePropertyPaneSettings();
-        this.initializeIsMobile();
         this.clearWebPartMargin();
         this.clearWebPartPadding();
 
@@ -250,7 +247,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 this.currentReport = embeddedreport;
-                if (!isMobile && !isIpad) {
+                if (!BrowserUtilities.IsMobile() === true) {
                     if (document.querySelector("button[id='ButtonContainer']") === null) {
                         this.domElement.style.display = "flex";
                         this.domElement.style.flexDirection = "row-reverse";
@@ -258,10 +255,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 else {
-                    if (!isMobile && !isIpad) {
-                        if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
-                            document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
-                        }
+                    if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
+                        document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
                     }
                 }
 
@@ -392,36 +387,29 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private initializePropertyPaneSettings(): void {
-        isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-
-        if (BrowserUtilities.IsApple() !== true || (BrowserUtilities.GetIOSVersion() !== null && BrowserUtilities.GetIOSVersion()[0] >= 14)) {
-            initmql.addEventListener('change', (mql) => {
-                isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
-                this.render();
-            });
-        }
-        else {
-            // iOS < 14
-            window.addEventListener("orientationchange", () => {
-                setTimeout(() => {
-                    isLandscape = BrowserUtilities.IsWidthLargerThanHeight();
+        isLandscape = true;
+        if (BrowserUtilities.IsMobile() === true) {
+            isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
+            if (BrowserUtilities.IsApple() !== true || (BrowserUtilities.GetIOSVersion() !== null && BrowserUtilities.GetIOSVersion()[0] >= 14)) {
+                initmql.addEventListener('change', (mql) => {
+                    isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
                     this.render();
-                }, 500);
-            });
+                });
+            }
+            else {
+                // iOS < 14
+                window.addEventListener("orientationchange", () => {
+                    setTimeout(() => {
+                        isLandscape = BrowserUtilities.IsWidthLargerThanHeight();
+                        this.render();
+                    }, 500);
+                });
+            }
         }
 
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
         enableFixedBackgroundColor = this.properties.aspectRatio === "4";
-    }
-
-    private initializeIsMobile(): void {
-        isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-            navigator.userAgent
-        );
-        isIpad = /iPad/i.test(
-            navigator.userAgent
-        );
     }
 
     private shouldHideWebPart(): boolean {
@@ -436,7 +424,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         //Hide webpart if it is configured to be hidden on mobile
-        if (isMobile && this.properties.hideOnMobile) {
+        if (BrowserUtilities.IsMobile() && this.properties.hideOnMobile) {
             return true;
         }
     }
@@ -458,7 +446,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     private setWebPartHeight(height: number): void {
-        if ((this.properties.reportFitToScreen === true && !isMobile)) {
+        if ((this.properties.reportFitToScreen === true && !BrowserUtilities.IsMobile())) {
             let barHeight = this.getSuiteBarAndHeaderHeight();
             let newHeight: number = window.innerHeight - barHeight;
             let newWidth: number;
@@ -477,7 +465,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this.domElement.style.width = newWidth + "px";
         }
         else {
-            if (isMobile === true) {
+            if (BrowserUtilities.IsMobile() === true) {
                 this.domElement.style.height = height + (this.properties.fixedHeightOnMobileUnit === true ? "vh" : "px");
             }
             else {
@@ -598,7 +586,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         // If the mobile height is not set, then keep it as desktop height, but add 10px, because something happens
         // when the report is small in calculated aspect ratio, so that it becomes too low and scroll bar appears. Therefore enlarge a bit.
 
-        if (true === isMobile && false === isLandscape) {
+        if (true === BrowserUtilities.IsMobile() && false === isLandscape) {
             if (this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
                 calculatedHeight = this.properties.fixedHeightOnMobile;
             } else {
@@ -640,7 +628,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         let calculatedHeight = this.calculateWebPartHeight();
         this.setWebPartHeight(calculatedHeight);
 
-        if (isMobile) {
+        if (BrowserUtilities.IsMobile()) {
             this.domElement.style.width = this.domElement.offsetWidth + "px";
         }
         else {
@@ -649,7 +637,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         }
 
-        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+        if (BrowserUtilities.IsMobile() && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
             this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
         }
         else {
@@ -674,13 +662,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const iFrameContainer = document.getElementById(this.containerId + this.instanceId);
         iFrameContainer.parentElement.style.margin = "auto";
 
-        if (isMobile) {
+        if (BrowserUtilities.IsMobile()) {
             this.domElement.style.width = this.domElement.offsetWidth + "px";
         }
         else {
             this.domElement.style.width = this.properties.tileWidth + "px";
         }
-        if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+        if (BrowserUtilities.IsMobile() && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
             this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
         }
         else {
@@ -706,7 +694,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
             this.domElement.style.width = this.properties.visualWidth + "px";
 
-            if (isMobile && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
+            if (BrowserUtilities.IsMobile() && this.properties.fixedHeightOnMobile !== undefined && this.properties.fixedHeightOnMobile !== null && this.properties.fixedHeightOnMobile > 0) {
                 this.domElement.style.height = this.properties.fixedHeightOnMobile + "px";
             }
             else {
@@ -760,7 +748,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         };
 
         // If we are on a mobile device, then handle all properties for mobile, (if ipad is in landscape, we use desktop view)
-        if (true === isMobile && false === isLandscape) {
+        if (true === BrowserUtilities.IsMobile() && false === isLandscape) {
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
             configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
@@ -774,7 +762,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
     private async createPowerBiDashboardConfiguration(dashboard: PowerBiDashboard) {
         let configuration: any;
-        if (true === isMobile && false === isLandscape) {
+        if (true === BrowserUtilities.IsMobile() && false === isLandscape) {
             configuration = {
                 type: 'dashboard',
                 tokenType: models.TokenType.Aad,
