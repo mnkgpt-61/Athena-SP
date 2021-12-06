@@ -11,6 +11,7 @@ import * as strings from "AthenaPowerbiWebPartStrings";
 import { IAthenaBaseProperties, AthenaBaseWebPart, } from "../../framework/athenaBaseWebPart";
 // https://github.com/microsoft/PowerBI-JavaScript
 import { Utilities } from '../../framework/Utilities';
+import { BrowserUtilities } from '../../framework/BrowserUtilities';
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
 import { INavigationDataReturn } from '../../models/INavigationDataReturn';
@@ -392,10 +393,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private initializePropertyPaneSettings(): void {
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-        initmql.addEventListener('change', (mql) => {
-            isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
-            this.render();
-        });
+
+        if (BrowserUtilities.IsApple() !== true || (BrowserUtilities.GetIOSVersion() !== null && BrowserUtilities.GetIOSVersion()[0] >= 14)) {
+            initmql.addEventListener('change', (mql) => {
+                isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
+                this.render();
+            });
+        }
+        else {
+            // iOS < 14
+            window.addEventListener("orientationchange", () => {
+                setTimeout(() => {
+                    isLandscape = BrowserUtilities.IsWidthLargerThanHeight();
+                    this.render();
+                }, 500);
+            });
+        }
+
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
         enableFixedBackgroundColor = this.properties.aspectRatio === "4";

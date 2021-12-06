@@ -71,4 +71,22 @@ export class BrowserUtilities {
         else
             return DeviceName.Desktop;
     }
+
+    public static IsApple(): boolean {
+        return (/iP(hone|od|ad)/.test(navigator.userAgent));
+    }
+
+    public static GetIOSVersion(): any {
+        if (this.IsApple() === true) {
+            var v = (navigator.userAgent).match(/OS (\d+)_(\d+)_?(\d+)?/);
+            return [parseInt(v[1], 10), parseInt(v[2], 10)];
+        }
+        else {
+            return null;
+        }
+    }
+
+    public static IsWidthLargerThanHeight(): boolean {
+        return (window.innerWidth > window.innerHeight);
+    }
 }
