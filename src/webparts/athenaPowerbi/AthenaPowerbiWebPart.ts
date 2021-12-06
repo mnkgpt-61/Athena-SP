@@ -390,14 +390,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return buttonContainer;
     }
 
-    private handleOrientationChange(mql) {
-        isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
-        this.render();
-    }
-
     private initializePropertyPaneSettings(): void {
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-        initmql.addEventListener('change', this.handleOrientationChange);
+        initmql.addEventListener('change', (mql) => {
+            isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
+            this.render();
+        });
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
         enableFixedBackgroundColor = this.properties.aspectRatio === "4";
