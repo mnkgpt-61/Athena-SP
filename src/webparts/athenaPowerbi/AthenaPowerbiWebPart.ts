@@ -84,6 +84,7 @@ var orientation: string;
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
+const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
@@ -389,24 +390,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return buttonContainer;
     }
 
+    private handleOrientationChange(mql) {
+        isLandscape = (mql !== null && mql !== undefined && mql.matches === true);
+        this.render();
+    }
+
     private initializePropertyPaneSettings(): void {
-        var initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
         isLandscape = (initmql !== null && initmql !== undefined && initmql.matches === true);
-
-        window.screen.orientation.addEventListener("change", () => {
-            setTimeout(() => {
-                isLandscape = window.matchMedia("(orientation: landscape)").matches;
-                this.render();
-            }, 500);
-        });
-
-        // window.addEventListener("orientationchange", () => {
-        //     setTimeout(() => {
-        //         isLandscape = window.matchMedia("(orientation: landscape)").matches;
-        //         this.render();
-        //     }, 500);
-        // }, false);
-
+        initmql.addEventListener('change', this.handleOrientationChange);
         enableFixedHeightField = this.properties.aspectRatio === "3" || this.properties.aspectRatio === "4";
         enableFixedWidthField = this.properties.aspectRatio === "4";
         enableFixedBackgroundColor = this.properties.aspectRatio === "4";
