@@ -2,8 +2,7 @@ import * as React from 'react';
 import styles from './AthenaPopUpNotification.module.scss';
 import { IAthenaPopUpNotificationProps } from './IAthenaPopUpNotificationProps';
 import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
-import { Version, DisplayMode } from "@microsoft/sp-core-library";
-import { Dialog, DialogContent } from 'office-ui-fabric-react';
+import { Dialog} from 'office-ui-fabric-react';
 import DOMPurify from 'dompurify';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
@@ -20,11 +19,13 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
   public componentDidMount() {
     if (this.props.catcheDuration != "0") {
       const localCache = new LocalStorageCache();
-      let expiryDate = localCache.get("expirySurveyPopup");
+      let expirySurveyPopup="expirySurveyPopup_"+this.props.selectedID;
+      let expiryDate = localCache.get(expirySurveyPopup);
       if (expiryDate == null) {
         var expiryTime = new Date();
         expiryTime.setHours(24 * this.props.catcheDuration, 0, 0);
-        localCache.add("expirySurveyPopup", "Hide Message", expiryTime);
+        let hideMessage="Hide Message_"+this.props.selectedID;
+        localCache.add(expirySurveyPopup, hideMessage, expiryTime);
         this.getDialogItems();
       }
     }
@@ -62,7 +63,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     try {
       return this.props.context.spHttpClient.get(
         this.props.context.pageContext.web.absoluteUrl +
-        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(AthenaStartDate le datetime'" + today + "') and (AthenaEndDate ge datetime'" + today + "') and AthenaNotificationEnabled eq 1&$top=1&$orderby=ID desc",
+        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(ID eq'" + this.props.selectedID + "')",
         SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           return response.json();
@@ -79,7 +80,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     const isEditMode = this.props.displayMode;
     return (
       <div>
-        {isEditMode ?<div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div>:
+        {isEditMode ? <div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div> :
           <Dialog
             hidden={!this.state.openDialog}
             isBlocking={this.state.openDialog}
