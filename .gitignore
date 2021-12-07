@@ -3,6 +3,7 @@ logs
 *.log
 npm-debug.log*
 .dccache
+package-lock.json
 
 # Dependency directories
 node_modules
