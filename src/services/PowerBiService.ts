@@ -215,7 +215,6 @@ export class PowerBiService {
         return response.json();
       })
       .then((pagesOdataResult: any): PowerBiPage[] => {
-        console.log("JSON Getpages: " + JSON.stringify(pagesOdataResult));
         return pagesOdataResult.value.map((page: PowerBiPage) => {
           return {
             displayName: page.displayName,
@@ -236,7 +235,6 @@ export class PowerBiService {
         return response.json();
       })
       .then((pagesOdataResult: any): PowerBiPage[] => {
-        console.log("JSON Getpages ingroup: " + JSON.stringify(pagesOdataResult));
         return pagesOdataResult.value.map((page: PowerBiPage) => {
           return {
             displayName: page.displayName,
