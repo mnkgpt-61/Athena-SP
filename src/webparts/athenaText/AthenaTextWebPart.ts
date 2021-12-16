@@ -86,9 +86,12 @@ export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaText
                     { key: "3", text: "Heading with uppercase 28px" },
                     { key: "4", text: "Heading with uppercase 20px" },
                     { key: "5", text: "Heading with uppercase 16px" },
-                    { key: "6", text: "Heading 28px" },
-                    { key: "7", text: "Heading 20px" },
-                    { key: "8", text: "Heading 16px" }
+                    { key: "6", text: "Heading 44px" },
+                    { key: "7", text: "Heading 36px" },
+                    { key: "8", text: "Heading 32px" },                   
+                    { key: "9", text: "Heading 28px" },
+                    { key: "10", text: "Heading 20px" },
+                    { key: "11", text: "Heading 16px" }                    
                 ],
                 selectedKey: "0",
                 }),

@@ -2,13 +2,14 @@ import * as React from 'react';
 import styles from './AthenaText.module.scss';
 import { IAthenaTextProps } from './IAthenaTextProps';
 import { escape } from '@microsoft/sp-lodash-subset';
+import DOMPurify from 'dompurify';
 
 export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
   public render(): React.ReactElement<IAthenaTextProps> {
     let lines = escape(this.props.displayedText).split('\n');
     let shownElements = [];
     lines.forEach((line, i) => {
-      shownElements.push(<span>{line}</span>);
+      shownElements.push(<span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />);
       if (i < (lines.length - 1))
         shownElements.push(<br/>);
     });
@@ -18,7 +19,9 @@ export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
     return (
       <div className={ styles.athenaText } style={{backgroundColor: semanticColors.bodyBackground}}>
         <div className={ styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '') + ' ' +(this.props.textLayout > 0 ? styles['layout' + this.props.textLayout] : '')}>
-          { shownElements }
+         
+         {shownElements}
+         
         </div>
       </div>
     );
