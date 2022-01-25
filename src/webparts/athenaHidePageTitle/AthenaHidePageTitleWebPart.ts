@@ -6,7 +6,7 @@ import {
   PropertyPaneToggle
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-
+import { appInsights } from '../../services/AppInsights';
 import * as strings from 'AthenaHidePageTitleWebPartStrings';
 import AthenaHidePageTitle from './components/AthenaHidePageTitle';
 import { IAthenaHidePageTitleProps } from './components/IAthenaHidePageTitleProps';
@@ -40,6 +40,7 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   }
 
   protected processTitleBar(): void {
+    appInsights.trackEvent({ name: 'My Custom Events', properties: {component:"WebPart", message: "WebPart Loaded Now" } });
     (document.querySelector("[data-automation-id=pageHeader]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
   }
 

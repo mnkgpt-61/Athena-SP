@@ -53,6 +53,20 @@ else {
     if (false === isFast) {
         build.configureWebpack.mergeConfig({
             additionalConfiguration: (generatedConfiguration) => {
+                //Application Insight Instrument key
+                let plugin, pluginDefine;
+                for (var i = 0; i < generatedConfiguration.plugins.length; i++) {
+                  plugin = generatedConfiguration.plugins[i];
+                  if (plugin instanceof webpack.DefinePlugin) {
+                    pluginDefine = plugin;
+                  }
+                }
+            
+                  pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
+                    process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
+                  );
+                 
+
                 const lastDirName = path.basename(__dirname);
                 const dropPath = path.join(__dirname, 'temp', 'stats');
                 generatedConfiguration.plugins.push(new bundleAnalyzer.BundleAnalyzerPlugin({
