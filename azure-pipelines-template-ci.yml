@@ -67,7 +67,7 @@ jobs:
     inputs:
       gulpFile: 'gulpfile.js'
       targets: 'bundle'
-      arguments: '--ship'
+      arguments: '--ship. --$(SPOApplicationInsightsInstrumentationKey)'
       gulpjs: 'node_modules/gulp/bin/gulp.js'
       enableCodeCoverage: false
 
