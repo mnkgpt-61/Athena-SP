@@ -1,7 +1,7 @@
-parameters:
-- name: 'vargroup'    
-  type: string    
-  default: 'ATHENA-SPO-DEV'
+# parameters:
+# - name: 'vargroup'    
+#   type: string    
+#  default: 'ATHENA-SPO-DEV'
 # - name: 'vargroup_kv'    
 #   type: string    
 #   default: 'ATHENA-SPO-DEV-KV'
@@ -9,8 +9,8 @@ parameters:
 #   type: string    
 #   default: 'ATHENA-SPO-ALL'
 
-variables:
-- group: ${{parameters.vargroup}}
+# variables:
+# - group: ${{parameters.vargroup}}
 # - group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
 
