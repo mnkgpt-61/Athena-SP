@@ -9,9 +9,9 @@
 #   type: string    
 #   default: 'ATHENA-SPO-ALL'
 
-  variables:
+variables:
 # - group: ${{parameters.vargroup}}
-  - group: ${{parameters.vargroup_kv}}
+- group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
 
 jobs:
