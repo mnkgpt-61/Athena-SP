@@ -52,7 +52,7 @@ jobs:
         $bidarray[$bidarray.Length-1] = $versionRemainder
         $manifest.solution.version = [System.String]::Join(".",$bidarray)
         Write-Host "-> Updated package version [$($manifest.solution.version)]"
-        Write-Host "-> InstrumentationKey =  [$($SPOApplicationInsightsInstrumentationKey)]"
+        Write-Host "-> InstrumentationKey =  [$SPOApplicationInsightsInstrumentationKey]"
         $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
 
   - task: Npm@1
