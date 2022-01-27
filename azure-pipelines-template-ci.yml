@@ -1,7 +1,7 @@
 parameters:
-# - name: 'vargroup'    
-#   type: string    
-#   default: 'ATHENA-SPO-DEV'
+- name: 'vargroup'    
+  type: string    
+  default: 'ATHENA-SPO-DEV'
 - name: 'vargroup_kv'    
   type: string    
   default: 'ATHENA-SPO-DEV-KV'
@@ -10,7 +10,7 @@ parameters:
 #   default: 'ATHENA-SPO-ALL'
 
 variables:
-# - group: ${{parameters.vargroup}}
+- group: ${{parameters.vargroup}}
 - group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
 
@@ -25,6 +25,15 @@ jobs:
     displayName: 'Install Node.js'
     inputs:
       versionSpec: '14.18.1'
+
+  - task: AzureKeyVault@1
+    displayName: 'Get Instrumentation Key'
+    enabled: true
+    inputs:
+      azureSubscription: '$(azureSubscription)'
+      KeyVaultName: '$(KeyVaultName)'
+      SecretsFilter: 'SPOApplicationInsightsInstrumentationKey'
+      RunAsPreJob: false
 
   - task: PowerShell@2
     displayName: 'Set SPFx manifest version according to BuildID'
