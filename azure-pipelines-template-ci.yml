@@ -33,7 +33,7 @@ jobs:
       azureSubscription: '$(azureSubscription)'
       KeyVaultName: '$(KeyVaultName)'
       SecretsFilter: 'SPOApplicationInsightsInstrumentationKey'
-      RunAsPreJob: false
+      RunAsPreJob: true
 
   - task: PowerShell@2
     displayName: 'Set SPFx manifest version according to BuildID'
