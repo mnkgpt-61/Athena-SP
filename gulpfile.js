@@ -26,6 +26,19 @@ if (isProduction) {
     console.log("Webpack: Building production code");
     build.configureWebpack.mergeConfig({
         additionalConfiguration: (generatedConfiguration) => {
+             //Application Insight Instrument key
+             let plugin, pluginDefine;
+             for (var i = 0; i < generatedConfiguration.plugins.length; i++) {
+               plugin = generatedConfiguration.plugins[i];
+               if (plugin instanceof webpack.DefinePlugin) {
+                 pluginDefine = plugin;
+               }
+             }
+         console.log('Pipeline fetching Instrument key :',+ process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV)
+               pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
+                 process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
+               );
+
             const lastDirName = path.basename(__dirname);
             const dropPath = path.join(__dirname, 'temp', 'stats');
             generatedConfiguration.plugins.push(
@@ -63,7 +76,7 @@ else {
                 }
             
                   pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
-                    process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
+                    "8b5ac6d9-20d1-46e3-a581-fec04db35bc9"
                   );
                  
 

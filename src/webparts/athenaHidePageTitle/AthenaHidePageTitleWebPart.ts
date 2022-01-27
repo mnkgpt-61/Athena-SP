@@ -18,6 +18,7 @@ export interface IAthenaHidePageTitleWebPartProps {
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
 
   public render(): void {
+    appInsights.trackEvent({ name: 'My Custom Events with Pipeline', properties: {component:"WebPart", message: "WIn render method with Instrument key" } });
     this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
       AthenaHidePageTitle,
@@ -40,8 +41,7 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   }
 
   protected processTitleBar(): void {
-    appInsights.trackEvent({ name: 'My Custom Events', properties: {component:"WebPart", message: "WebPart Loaded Now" } });
-    (document.querySelector("[data-automation-id=pageHeader]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
+     (document.querySelector("[data-automation-id=pageHeader]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
   }
 
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
