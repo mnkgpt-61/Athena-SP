@@ -34,7 +34,7 @@ if (isProduction) {
                  pluginDefine = plugin;
                }
              }
-         console.log('Pipeline fetching Instrument key :',+process.env.SPOApplicationInsightsInstrumentationKey);
+         console.log('Pipeline fetching Instrument key :',+process.argv[SPOApplicationInsightsInstrumentationKey]);
             pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
                 process.env.SPOApplicationInsightsInstrumentationKey
             );
