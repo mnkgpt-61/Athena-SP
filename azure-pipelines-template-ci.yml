@@ -1,17 +1,17 @@
 parameters:
-# - name: 'vargroup'    
-#   type: string    
-#   default: 'ATHENA-SPO-DEV2'
-- name: 'vargroup_kv'    
+- name: 'vargroup'    
   type: string    
-  default: 'ATHENA-SPO-DEV-KV'
+  default: 'ATHENA-SPO-DEV'
+# - name: 'vargroup_kv'    
+#   type: string    
+#   default: 'ATHENA-SPO-DEV-KV'
 # - name: 'vargroup_all'    
 #   type: string    
 #   default: 'ATHENA-SPO-ALL'
 
 variables:
-# - group: ${{parameters.vargroup}}
-- group: ${{parameters.vargroup_kv}}
+- group: ${{parameters.vargroup}}
+# - group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
 
 jobs:
