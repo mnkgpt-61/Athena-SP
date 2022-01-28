@@ -13,13 +13,15 @@ variables:
 - group: ${{parameters.vargroup}}
 - group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
-- AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : '$(SPOApplicationInsightsInstrumentationKey)'
 
 jobs:
 - job: CITemplate
   displayName: SPFx Build
   pool:
     vmImage: 'ubuntu-latest'
+
+  variables:
+    AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : '$(SPOApplicationInsightsInstrumentationKey)'
 
   steps:
   - task: NodeTool@0
