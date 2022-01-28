@@ -34,9 +34,9 @@ if (isProduction) {
                  pluginDefine = plugin;
                }
              }
-         console.log('Pipeline fetching Instrument key :',+process.argv[SPOApplicationInsightsInstrumentationKey]);
+         console.log('Pipeline fetching Instrument key :',+process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
             pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
-                process.env.SPOApplicationInsightsInstrumentationKey
+                process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
             );
 
             const lastDirName = path.basename(__dirname);
