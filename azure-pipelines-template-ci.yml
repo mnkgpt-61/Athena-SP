@@ -13,7 +13,7 @@ variables:
 - group: ${{parameters.vargroup}}
 - group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
- AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : '$(SPOApplicationInsightsInstrumentationKey)'
+  AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : '$(SPOApplicationInsightsInstrumentationKey)'
 
 jobs:
 - job: CITemplate
