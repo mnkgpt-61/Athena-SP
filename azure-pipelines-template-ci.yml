@@ -20,30 +20,18 @@ jobs:
   pool:
     vmImage: 'ubuntu-latest'
 
-  variables:
-    AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : '$(SPOApplicationInsightsInstrumentationKey)'
-
   steps:
   - task: PowerShell@2
     displayName: 'Set environment variable'
     inputs:
       targetType: 'inline'
-    env:
-      AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV : $(SPOApplicationInsightsInstrumentationKey)
-      
+      script: |
+        Write-Host "##vso[task.setvariable variable=AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV;isOutput=true]$(SPOApplicationInsightsInstrumentationKey)"
+
   - task: NodeTool@0
     displayName: 'Install Node.js'
     inputs:
       versionSpec: '14.18.1'
-
-  - task: AzureKeyVault@1
-    displayName: 'Get Instrumentation Key'
-    enabled: true
-    inputs:
-      azureSubscription: '$(azureSubscription)'
-      KeyVaultName: '$(KeyVaultName)'
-      SecretsFilter: 'SPOApplicationInsightsInstrumentationKey'
-      RunAsPreJob: true
 
   - task: PowerShell@2
     displayName: 'Set SPFx manifest version according to BuildID'
