@@ -34,7 +34,10 @@ if (isProduction) {
                  pluginDefine = plugin;
                }
              }
-         console.log('Pipeline fetching Site URL key :',+'${process.env.SiteUrl}');
+
+             let envVarKey = process.env.SiteUrl;
+
+         console.log('Pipeline fetching Site URL key :',+envVarKey);
          console.log('Pipeline fetching Instrument key :',+process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
             pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
                 process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
