@@ -28,7 +28,7 @@ if (isProduction) {
      let packageSolution = JSON.parse(fs.readFileSync("./config/custom.json", 'utf8'));
      console.log("fetched file");
      console.log(packageSolution);
-     var key=parseInt(packageSolution.InstrumentKey);
+     var key=packageSolution.InstrumentKey;
       console.log("getting key");
      console.log(key);
     build.configureWebpack.mergeConfig({
