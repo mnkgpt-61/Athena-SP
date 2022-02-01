@@ -29,8 +29,7 @@ if (isProduction) {
      console.log("fetched file");
      console.log(packageSolution);
      var key=packageSolution.InstrumentKey;
-      console.log("getting key");
-     console.log(key);
+      
     build.configureWebpack.mergeConfig({
         additionalConfiguration: (generatedConfiguration) => {
              //Application Insight Instrument key
@@ -42,10 +41,10 @@ if (isProduction) {
                }
              }
              
-         console.log('Pipeline fetching Instrument key :');
-         console.log(process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
+          console.log("getting key");
+          console.log(key);
             pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
-                process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
+                key
             );
 
             const lastDirName = path.basename(__dirname);
