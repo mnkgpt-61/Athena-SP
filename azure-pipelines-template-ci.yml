@@ -22,11 +22,16 @@ jobs:
 
   steps:
   - task: PowerShell@2
-    displayName: 'Set environment variable'
+    displayName: 'Updating Instrumentation key'
+    enabled: true
     inputs:
       targetType: 'inline'
       script: |
-        Write-Host "##vso[task.setvariable variable=AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV;isOutput=true]$(SPOApplicationInsightsInstrumentationKey)"
+        Write-Host "Updating custom file -> custom.json"
+        $app_settings = Get-Content '$(Build.SourcesDirectory)\config\custom.json' -raw | ConvertFrom-Json
+        $app_settings.InstrumentKey = "$(SPOApplicationInsightsInstrumentationKey)"
+        $app_settings | ConvertTo-Json -depth 2| set-content '$(Build.SourcesDirectory)/athena/athena/appsettings.json'
+        Write-Host "CONTENT SAVED -> [$(Build.SourcesDirectory)\config\custom.json]"
 
   - task: NodeTool@0
     displayName: 'Install Node.js'
