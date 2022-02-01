@@ -20,7 +20,8 @@
     ],
     "types": [
       "webpack-env",
-      "@types/jest"
+      "@types/jest",
+      "node"
     ],
     "lib": [
       "es5",

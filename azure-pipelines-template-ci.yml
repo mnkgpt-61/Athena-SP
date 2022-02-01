@@ -1,17 +1,17 @@
-# parameters:
-# - name: 'vargroup'    
-#   type: string    
-#   default: 'ATHENA-SPO-DEV2'
-# - name: 'vargroup_kv'    
-#   type: string    
-#   default: 'ATHENA-SPO-DEV2-KV'
+parameters:
+- name: 'vargroup'    
+  type: string    
+  default: 'ATHENA-SPO-DEV'
+- name: 'vargroup_kv'    
+  type: string    
+  default: 'ATHENA-SPO-DEV-KV'
 # - name: 'vargroup_all'    
 #   type: string    
 #   default: 'ATHENA-SPO-ALL'
 
-  variables:
-# - group: ${{parameters.vargroup}}
-  - group: ${{parameters.vargroup_kv}}
+variables:
+- group: ${{parameters.vargroup}}
+- group: ${{parameters.vargroup_kv}}
 # - group: ${{parameters.vargroup_all}}
 
 jobs:
@@ -21,6 +21,13 @@ jobs:
     vmImage: 'ubuntu-latest'
 
   steps:
+  - task: PowerShell@2
+    displayName: 'Set environment variable'
+    inputs:
+      targetType: 'inline'
+      script: |
+        Write-Host "##vso[task.setvariable variable=AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV;isOutput=true]$(SPOApplicationInsightsInstrumentationKey)"
+
   - task: NodeTool@0
     displayName: 'Install Node.js'
     inputs:
@@ -43,6 +50,7 @@ jobs:
         $bidarray[$bidarray.Length-1] = $versionRemainder
         $manifest.solution.version = [System.String]::Join(".",$bidarray)
         Write-Host "-> Updated package version [$($manifest.solution.version)]"
+        Write-Host "-> Env InstrumentationKey =  [ $($AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV)]"
         $manifest | ConvertTo-Json -Compress -Depth 10 | Set-Content "$(Build.SourcesDirectory)\config\package-solution.json" -Confirm:$false
 
   - task: Npm@1

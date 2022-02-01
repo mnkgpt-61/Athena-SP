@@ -2,6 +2,7 @@
 const gulp = require('gulp');
 const build = require('@microsoft/sp-build-web');
 const webpack = require('webpack');
+const fs = require('fs');  
 const path = require('path');
 const bundleAnalyzer = require('webpack-bundle-analyzer');
 
@@ -24,6 +25,8 @@ if (process.argv.indexOf('--fast') > -1) {
 
 if (isProduction) {
     console.log("Webpack: Building production code");
+     let packageSolution = JSON.parse(fs.readFileSync("./config/custom.json", 'utf8'));
+     console.log(packageSolution.InstrumentKey);
     build.configureWebpack.mergeConfig({
         additionalConfiguration: (generatedConfiguration) => {
              //Application Insight Instrument key
@@ -34,10 +37,16 @@ if (isProduction) {
                  pluginDefine = plugin;
                }
              }
-         console.log('Pipeline fetching Instrument key :',+$(SPOApplicationInsightsInstrumentationKey));
-               pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
-                 $(SPOApplicationInsightsInstrumentationKey)
-               );
+             const targetval = generatedConfiguration.args['AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV'];  
+             let envVarKey = process.env.SiteUrl;
+            let envInstruKey = '${env:AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV}';
+
+         console.log('Pipeline fetching Intstru key New :',+targetval);
+         console.log('Pipeline fetching Site URL key :',+envVarKey);
+         console.log('Pipeline fetching Instrument key :',+process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
+            pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
+                process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
+            );
 
             const lastDirName = path.basename(__dirname);
             const dropPath = path.join(__dirname, 'temp', 'stats');
@@ -63,6 +72,8 @@ if (isProduction) {
 }
 else {
     console.log("Webpack: Building development code");
+    
+   
     if (false === isFast) {
         build.configureWebpack.mergeConfig({
             additionalConfiguration: (generatedConfiguration) => {

@@ -5,6 +5,6 @@ trigger:
 extends:
   template: azure-pipelines-template-ci.yml
   parameters:
-  #     vargroup: 'ATHENA-SPO-PREPROD'
-      vargroup_kv: 'ATHENA-SPO-DEV-KV'
-  #     vargroup_all: 'ATHENA-SPO-ALL'
+    vargroup: 'ATHENA-SPO-DEV'
+    vargroup_kv: 'ATHENA-SPO-DEV-KV'
+  #    vargroup_all: 'ATHENA-SPO-ALL'
