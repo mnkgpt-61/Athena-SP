@@ -486,7 +486,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.context.pageContext.web.absoluteUrl +
       "/_api/web/lists/GetByTitle('" +
       escape(this.properties.listName) +
-      "')/Items",
+      "')/Items?&$top=2000",
       SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         return response.json();
