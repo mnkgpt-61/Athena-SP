@@ -26,7 +26,11 @@ if (process.argv.indexOf('--fast') > -1) {
 if (isProduction) {
     console.log("Webpack: Building production code");
      let packageSolution = JSON.parse(fs.readFileSync("./config/custom.json", 'utf8'));
-     console.log("from custom",+packageSolution.InstrumentKey);
+     console.log("fetched file");
+     console.log(packageSolution);
+     var key=parseInt(packageSolution.InstrumentKey);
+      console.log("getting key");
+     console.log(key);
     build.configureWebpack.mergeConfig({
         additionalConfiguration: (generatedConfiguration) => {
              //Application Insight Instrument key
@@ -38,7 +42,8 @@ if (isProduction) {
                }
              }
              
-         console.log('Pipeline fetching Instrument key :',+process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
+         console.log('Pipeline fetching Instrument key :');
+         console.log(process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV);
             pluginDefine.definitions.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV = JSON.stringify(
                 process.env.AZURE_APPINSIGHTS_INSTRUMENTATIONKEY_ENVV
             );
