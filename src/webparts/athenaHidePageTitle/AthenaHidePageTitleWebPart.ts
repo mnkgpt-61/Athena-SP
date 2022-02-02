@@ -10,6 +10,7 @@ import { appInsights } from '../../services/AppInsights';
 import * as strings from 'AthenaHidePageTitleWebPartStrings';
 import AthenaHidePageTitle from './components/AthenaHidePageTitle';
 import { IAthenaHidePageTitleProps } from './components/IAthenaHidePageTitleProps';
+import { WebPartContext } from "@microsoft/sp-webpart-base";
 export interface IAthenaHidePageTitleWebPartProps {
   description: string;
   hidePageTitle:string;
@@ -18,7 +19,7 @@ export interface IAthenaHidePageTitleWebPartProps {
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
 
   public render(): void {
-    appInsights.trackEvent({ name: 'My Custom Events with Pipeline', properties: {component:"WebPart", message: "WIn render method with Instrument key" } });
+    appInsights.trackEvent({ name: 'My Custom Events with Pipeline', properties: {email :this.context.pageContext.user.email,component:"WebPart", message: "WIn render method with Instrument key" } });
     this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
       AthenaHidePageTitle,
