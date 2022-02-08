@@ -691,9 +691,9 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.render();
     }
     else if (propertyPath === 'enableAudienceTarget') {
-      if (newValue === true) {
+     /* if (newValue === true) {
         this.properties.filterByCollectionData = undefined;
-      }
+      }*/
       this.context.propertyPane.refresh();
       this.render();
     }
