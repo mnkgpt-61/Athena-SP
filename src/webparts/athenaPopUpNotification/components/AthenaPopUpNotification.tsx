@@ -63,7 +63,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     try {
       return this.props.context.spHttpClient.get(
         this.props.context.pageContext.web.absoluteUrl +
-        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(ID eq'" + this.props.selectedID + "')",
+        "/_api/web/lists/GetByTitle('" + this.props.listName + "')/Items?$filter=(ID eq'" + this.props.selectedID + "') and (AthenaStartDate le datetime'" + today + "') and (AthenaEndDate ge datetime'" + today + "') and AthenaNotificationEnabled eq 1')&$top=2000",
         SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           return response.json();
