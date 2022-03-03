@@ -13,8 +13,8 @@
    "preconfiguredEntries": [{
     "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
     "group": { "default": "Other" },
-    "title": { "default": "Athena Hide The Title" },
-    "description": { "default": "Web part will hide the page title" },
+    "title": { "default": "Athena Hide The Title and Show Navigation breadcrumb" },
+    "description": { "default": "Web part will hide the page title and show Navigation breadcrumb" },
     "officeFabricIconFontName": "Settings",
     "properties": {
       "description": "athenaHidePageTitle",

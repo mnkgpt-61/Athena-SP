@@ -4,6 +4,7 @@ declare interface IAthenaHidePageTitleWebPartStrings {
   BasicGroupName: string;
   DescriptionFieldLabel: string;
   HidePageTitleLabel: string;
+  pageNavigationLabel:string;
 }
 
 declare module 'AthenaHidePageTitleWebPartStrings' {
