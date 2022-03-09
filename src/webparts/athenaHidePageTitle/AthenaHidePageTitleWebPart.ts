@@ -10,15 +10,17 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import * as strings from 'AthenaHidePageTitleWebPartStrings';
 import AthenaHidePageTitle from './components/AthenaHidePageTitle';
 import { IAthenaHidePageTitleProps } from './components/IAthenaHidePageTitleProps';
+import { BrowserUtilities } from '../../framework/BrowserUtilities';
 export interface IAthenaHidePageTitleWebPartProps {
   description: string;
   hidePageTitle: string;
   pageNavigation: boolean;
+  hidepageNavigationInMobile: boolean;
   currentPageId: number;
 }
 
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
-
+  private _hideinMobileOptionsDisabled: boolean = true;
   public render(): void {
     this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
@@ -27,13 +29,24 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
         description: this.properties.description,
         hidePageTitle: this.properties.hidePageTitle,
         pageNavigation: this.properties.pageNavigation,
+        hidepageNavigationInMobile: this.properties.hidepageNavigationInMobile,
         currentPageId: this.context.pageContext.listItem ? this.context.pageContext.listItem.id : 0,
         context: this.context,
       }
     );
-    if (this.displayMode == DisplayMode.Edit && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
-    else if (this.displayMode == DisplayMode.Read && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
-    else if (this.displayMode == DisplayMode.Edit) { ReactDom.render(element, this.domElement); }
+
+    if (BrowserUtilities.IsMobile() === true) {
+      if (!this.properties.hidepageNavigationInMobile) {
+        if (this.displayMode == DisplayMode.Edit && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
+        else if (this.displayMode == DisplayMode.Read && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
+        else if (this.displayMode == DisplayMode.Edit) { ReactDom.render(element, this.domElement); }
+      }
+    }
+    else {
+      if (this.displayMode == DisplayMode.Edit && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
+      else if (this.displayMode == DisplayMode.Read && this.properties.pageNavigation) { ReactDom.render(element, this.domElement); }
+      else if (this.displayMode == DisplayMode.Edit) { ReactDom.render(element, this.domElement); }
+    }
   }
 
   protected onDispose(): void {
@@ -51,6 +64,11 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
 
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
     if (propertyPath === 'pageNavigation') {
+      this._hideinMobileOptionsDisabled = false;
+      this.context.propertyPane.refresh();
+      this.render();
+    }
+    if (propertyPath === 'hidepageNavigationInMobile') {
       this.context.propertyPane.refresh();
       this.render();
     }
@@ -60,6 +78,9 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     this.processTitleBar();
+    if (this.properties.pageNavigation) {
+      this._hideinMobileOptionsDisabled = false;
+    }
     return {
       pages: [
         {
@@ -76,6 +97,10 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
 
                 PropertyPaneToggle('pageNavigation', {
                   label: strings.pageNavigationLabel
+                }),
+                PropertyPaneToggle('hidepageNavigationInMobile', {
+                  label: strings.HidePageNavigationLabel,
+                   disabled: this._hideinMobileOptionsDisabled || !((this.properties.pageNavigation !== undefined && this.properties.pageNavigation === true)),
                 })
               ]
 

@@ -5,4 +5,5 @@ export interface IAthenaHidePageTitleProps {
   pageNavigation:boolean;
   currentPageId:number;
   context: WebPartContext;
+  hidepageNavigationInMobile:boolean;
 }

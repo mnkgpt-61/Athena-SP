@@ -6,5 +6,6 @@ define([], function() {
     "DescriptionFieldLabel": "Description Field",
     "HidePageTitleLabel": "Hide the title of this page",
     "pageNavigationLabel":"Enable Page Navigation",
+    "HidePageNavigationLabel":"Disable Page Navigation in Mobile"
   }
 });
