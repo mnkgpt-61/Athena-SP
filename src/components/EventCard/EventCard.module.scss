@@ -1,0 +1,273 @@
+@import '~office-ui-fabric-react/dist/sass/References.scss';
+
+.eventType{
+  width: 90%;
+  height: 29px;
+  font-family: Segoe UI,SegoeUI;
+  //margin-bottom: 5px;
+  margin: 0 0 10px 3px;
+  font-size: 14px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.36;
+  letter-spacing: normal;
+  text-align: left;
+  color: #000000;
+  -webkit-text-stroke-width: thin;
+}
+.eventLocation{
+  width: 200px;
+  height: 19px;
+  margin: 0 0 10px 0px;
+  font-family: Segoe UI,SegoeUI;
+  font-size: 14px;
+  font-weight: 600 !important;
+  text-align: left;
+  color: #000000;
+  -webkit-text-stroke-width: thin;
+}
+.eventDatetimeDetails{
+  padding: 15px 0 5px;
+}
+.titleDate{
+  width: 90%;
+  height: 24px;
+  margin: -40px 0 15px 25px;
+  font-family: Segoe UI,SegoeUI;
+  font-size: 14px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.36;
+  letter-spacing: normal;
+  text-align: left;
+  color: #000000;
+  -webkit-text-stroke-width: thin;
+}
+.cardheading{
+  font-family: Segoe UI,SegoeUI;
+  font-size: 18px;
+  color: #0078d4;
+  padding: 2px 0;
+  max-height: 3.6em;
+  line-height: 1.1em;
+  display: inline-block;
+  word-wrap: break-word;
+  overflow: hidden;
+  -webkit-text-stroke-width: thin;
+  width: 100%;
+  height: 3.2em;
+  font-weight:700;
+}
+.cardfooter{
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  padding-left: 1.5rem;
+  padding-right: .75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.cardfooteritem{
+  align-items: center;
+  display: flex;
+  flex-grow: 1;
+  flex-shrink: 1;
+  justify-content: flex-end;
+}
+.overlaytext{
+  font-size: 12px;
+  font-weight: 100;
+  padding-top: 10px;
+  overflow:hidden;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  height:5.3em;
+}
+.box{
+  box-shadow : #00000021 0px 1.6px 3.6px 0px, rgba(0,0,0,0.11) 0px 0.3px 0.9px 0px;
+  border:1px solid rgb(237,235,233);
+  padding: 20px 20px 0 20px;
+}
+.regbtn{
+  margin-left: 30px;
+  font-size: 12px;
+  font-weight: 800px;
+  }
+  
+.cardWrapper {
+  border: 1px solid;
+  border-color: transparent;
+  box-sizing: border-box;
+  outline: transparent;
+}
+
+.compactCard {
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-align: center;
+  align-items: center;
+  padding: 2px !important;
+  border: none;
+  height: 68px;
+  margin-bottom: 12px;
+}
+
+.cardWrapper:focus {
+  border-color: $ms-color-neutralSecondary;
+}
+
+.cardWrapper .dateBox {
+  border-color: $ms-color-neutralLight;
+  box-shadow : #00000021 0px 1.6px 3.6px 0px, #0000001c 0px 0.3px 0.9px 0px;
+  border:1px solid rgb(237,235,233);
+ 
+}
+
+.normalCard .dateBoxContainer {
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -ms-flex-align: center;
+  align-items: center;
+  border-bottom: 1px solid #d3d3d3;
+  background-color: rgb(243,242,241);
+}
+
+.normalCard .category {
+  margin-bottom: 4px;
+}
+
+.compactCard .dateBox {
+  margin: auto 14px auto 0;
+  min-width: 64px;
+  box-shadow: #00000021 0px 1.6px 3.6px 0px, rgba(0,0,0,0.11) 0px 0.3px 0.9px 0px;
+  border:1px solid rgb(237,235,233);
+ 
+}
+
+[dir=rtl] .compactCard .dateBox {
+  margin: auto 0 auto 14px;
+}
+
+[dir=ltr] .compactCard .emptyStatePreviewContainer {
+  margin-right: 14px;
+}
+
+.compactCard .title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 3px;
+  max-height: 38px;
+  line-height: 19px;
+  color:#0078d4 !important;
+  -webkit-text-stroke-width: thin;
+}
+
+.category,
+.datetime,
+.location {
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-wrap: normal;
+  height: 18px;
+  
+}
+
+.category,
+.location {
+  color: $ms-color-neutralPrimary;
+}
+
+.datetime {
+  color: $ms-color-neutralPrimary;
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+}
+
+.addToMyCalendar,
+.title {
+  font-weight: 700;
+  color:#0078d4// $ms-color-neutralPrimary;
+}
+
+.addToMyCalendar {
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+[dir=ltr] .addToMyCalendar {
+  margin-left: -8px;
+}
+
+[dir=rtl] .addToMyCalendar {
+  margin-right: -8px;
+}
+
+.root {
+    width: 100%;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    max-width: 320px;
+    min-width: 206px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    position: relative;
+  }
+
+.rootIsCompact {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  max-width: 320px;
+  height: 68px;
+}
+
+.rootIsActionable {
+  color: inherit;
+}
+
+.rootIsActionable:hover {
+  border-color: $ms-color-neutralLight;
+}
+
+.dateBox {
+  border-color: $ms-color-neutralTertiaryAlt;
+}
+
+.normalCard .title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  height: 44px;
+  line-height: 22px;
+}
+
+.normalCard .detailsContainer {
+  padding: 0 16px 16px;
+  height: 172px;
+  max-width: 320px;
+  min-width: 206px;
+}
+
+.category,
+.location {
+  color: $ms-color-neutralSecondary;
+}
+

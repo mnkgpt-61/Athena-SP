@@ -89,6 +89,22 @@
           "manifest": "./src/webparts/athenaPopUpNotification/AthenaPopUpNotificationWebPart.manifest.json"
         }
       ]
+    },
+    "athena-events-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaEvents/AthenaEventsWebPart.js",
+          "manifest": "./src/webparts/athenaEvents/AthenaEventsWebPart.manifest.json"
+        }
+      ]
+    },
+    "athena-event-registration-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaEventRegistration/AthenaEventRegistrationWebPart.js",
+          "manifest": "./src/webparts/athenaEventRegistration/AthenaEventRegistrationWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -105,6 +121,8 @@
     "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
     "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js",
     "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js",
-    "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js"
+    "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js",
+    "AthenaEventsWebPartStrings": "lib/webparts/athenaEvents/loc/{locale}.js",
+    "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js"
   }
 }

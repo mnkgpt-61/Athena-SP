@@ -1,0 +1,155 @@
+@import '~office-ui-fabric-react/dist/sass/References.scss';
+
+.datestyles{
+  height: 24px;
+  margin-bottom: -5px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  display: inline;
+  color: rgb(50, 49, 48);
+}
+
+[dir=ltr] .datestyles {
+  margin-right: 12px;
+  margin-left: 14px;
+}
+.dsupdiv{
+  height: 162px;
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: flex-end;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+  position: relative;
+}
+
+.box {
+  font-weight: 400;
+  border: 1px solid;
+  color: $ms-color-neutralPrimary;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -ms-flex-align: center;
+  align-items: center;
+  text-align: center;
+  width:-webkit-fill-available;
+}
+
+.box.boxIsSingleDay {
+  -ms-flex-pack: center;
+  justify-content: center;
+}
+
+.box.boxIsMultipleDays {
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+}
+
+.date {
+  -ms-flex-positive: 1;
+  flex-grow: 1;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -ms-flex-pack: center;
+  justify-content: center;
+}
+
+.boxIsSmall .date {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.boxIsMedium .date {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.boxIsLarge .date {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.day {
+  font-weight: 600;
+}
+
+.boxIsSmall .month {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.boxIsMedium .month {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.boxIsLarge .month {
+  font-size: 21px;
+  font-weight: 100;
+}
+
+.day {
+  font-weight: 800;
+}
+
+.boxIsSmall .day {
+  font-size: 21px;
+}
+
+.boxIsLarge .day,
+.boxIsMedium .day {
+  font-size: 28px;
+}
+
+.box.boxIsSmall {
+  height: 62px;
+  width: 62px;
+
+  .month {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .day {
+    font-size: 21px;
+  }
+}
+
+.box.boxIsMedium {
+  height: 80px;
+  width: 80px;
+}
+
+.box.boxIsLarge {
+  height: 104px;
+  width: 104px;
+}
+
+.boxIsLarge .day,
+.boxIsMedium .day {
+  font-size: 28px;
+}
+
+.separator {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid;
+}
+
+.boxIsSmall .separator {
+  width: 31px;
+}
+
+.boxIsMedium .separator {
+  width: 40px;
+}
+
+.boxIsLarge .separator {
+  width: 52px;
+}
