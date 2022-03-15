@@ -2,11 +2,11 @@ import * as React from 'react';
 import styles from './AthenaEventRegistration.module.scss';
 import { IAthenaEventRegistrationProps } from './IAthenaEventRegistrationProps';
 import { IAthenaEventRegistrationState } from "./IAthenaEventRegistrationState";
-import { Spinner, SpinnerSize, Label, TextField, PrimaryButton, Stack, IStackTokens, Icon, css, mergeStyleSets, IIconProps, FontIcon, mergeStyles, DialogContent, DialogFooter, DialogType } from 'office-ui-fabric-react';
+import { Spinner, SpinnerSize, PrimaryButton, Stack, IStackTokens, Icon, css, mergeStyleSets, IIconProps, FontIcon, mergeStyles, DialogContent, DialogFooter, DialogType } from 'office-ui-fabric-react';
 import DOMPurify from "dompurify";
 import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient } from '@microsoft/sp-http';
 import * as strings from 'AthenaEventRegistrationWebPartStrings';
-import * as moment from 'moment';
+import * as moment from "moment-timezone";
 import { Dialog } from 'office-ui-fabric-react';
 
 
@@ -34,6 +34,8 @@ const DetailsIconClass = mergeStyles({
   paddingRight: '2rem',
   flexshrink: 0,
 });
+var UserTimeZone = moment.tz.guess();
+var userTZName = moment.tz(UserTimeZone).zoneAbbr();
 export default class AthenaEventRegistration extends React.Component<IAthenaEventRegistrationProps, IAthenaEventRegistrationState> {
   constructor(props: IAthenaEventRegistrationProps, state: IAthenaEventRegistrationState) {
     super(props);
@@ -61,14 +63,13 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     let offset = moment().utcOffset();
     let start: any = this.state.Event.start;
     let end: any = this.state.Event.end;
-    
+
     const startDate: moment.Moment = moment.utc(start).utcOffset(offset);
     const startstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : startDate.format(strings.LocalizedTimeFormat);
     const endDate: moment.Moment = moment.utc(end).utcOffset(offset);
     const endstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : endDate.format(strings.LocalizedTimeFormat);
 
-    var UserTimeZone = moment.tz.guess();
-    var userTZName = moment.tz(UserTimeZone).zoneAbbr();
+
     return (
       <div className={styles.athenaEventRegistration}>
         <div style={{ display: (this.state.IsLoading ? 'block' : 'none') }}>
@@ -102,8 +103,8 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                 <section className={styles.DetailsSection}>
                   <Icon iconName='Calendar' className={DetailsIconClass} />
                   <div >
-                    <p style={{ margin: 0 }}> {startstring} {userTZName}</p>
-                    <p style={{ margin: 0 }} > - {endstring} {userTZName}</p>
+                    <p style={{ margin: 0 }}> {startstring} ( {userTZName} )</p>
+                    <p style={{ margin: 0 }} > - {endstring} ( {userTZName} )</p>
                   </div>
                 </section>
                 <section className={styles.DetailsSection}>
