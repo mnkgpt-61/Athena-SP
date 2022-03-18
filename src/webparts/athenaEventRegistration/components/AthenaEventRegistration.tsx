@@ -52,8 +52,9 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         url: ""
       },
       disabled: false,
-      IsLoading: false,
-      IsShow: false
+      isLoading: false,
+      isShow: false,
+      registerMsg:null
     };
     this.getEventDetails();
 
@@ -72,13 +73,13 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
 
     return (
       <div className={styles.athenaEventRegistration}>
-        <div style={{ display: (this.state.IsLoading ? 'block' : 'none') }}>
+        <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
           <Spinner label="In Progress..." size={SpinnerSize.large} />
         </div>
         <div>
           <Dialog
-            hidden={!this.state.IsShow}
-            isBlocking={this.state.IsShow}
+            hidden={!this.state.isShow}
+            isBlocking={this.state.isShow}
             dialogContentProps={dialogContentinfo}
             styles={this.dialogStyles}
             modalProps={blockOverlayClick}>
@@ -87,7 +88,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             </DialogFooter>
           </Dialog>
         </div>
-        <div style={{ display: ((this.state.IsShow || this.state.IsLoading) ? 'none' : 'block') }} >
+        <div style={{ display: ((this.state.isShow || this.state.isLoading) ? 'none' : 'block') }} >
           <div className={styles.TitleMaindiv}>
             <div className={styles.TitleContainer}>
               <div className={styles.Titlediv}>
@@ -130,9 +131,12 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             <section>
               <div>
                 <Stack horizontal tokens={stackTokens}>
-                  <PrimaryButton text="Register Now" onClick={this._OnRegister} disabled={this.state.disabled} />
-                  <PrimaryButton text="Cancel" onClick={this._OnCancel} />
+                  <PrimaryButton text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
+                  <PrimaryButton text={strings.backBtn} onClick={this._OnCancel} />
                 </Stack>
+                <div style={{marginTop:"2em",color:"green"}}>
+                    {this.state.registerMsg}
+               </div>
               </div>
             </section>
 
@@ -155,10 +159,16 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         if (jsonResponse.value.length > 0 && jsonResponse.value) {
           let AttendeeMail = jsonResponse.value[0].AthenaEventAttendees['EMail'];
           if (AttendeeMail == this.props.UserMail) {
-            this.setState({ disabled: true });
+            this.setState({
+            disabled: true,
+            registerMsg:strings.registerMessage
+            });
           }
           else {
-            this.setState({ disabled: false });
+            this.setState({ 
+              disabled: false,
+              registerMsg:""
+            });
           }
         }
       })
@@ -209,7 +219,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
 
 
   private _OnRegister = (): void => {
-    this.setState({ IsLoading: true });
+    this.setState({ isLoading: true });
     this.GetGraphClient()
       .then(graph => {
         return graph.api('/sites/' + this.props.context.pageContext.site.id + '/lists/' + this.props.listName + '/items')
@@ -226,11 +236,11 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
           }, (error, response: any) => {
             if (error) {
               (console.log("Failed to create the item"));
-              this.setState({ IsLoading: false });
+              this.setState({ isLoading: false });
             }
             if (response) {
-              this.setState({ IsLoading: false });
-              this.setState({ IsShow: true });
+              this.setState({ isLoading: false });
+              this.setState({ isShow: true });
             }
           });
 

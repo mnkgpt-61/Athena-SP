@@ -7,6 +7,9 @@ declare interface IAthenaEventRegistrationWebPartStrings {
   SuccessTitle:string;
   SuccessSubTitle:string;
   listNameLabel: string;
+  registerMessage:string;
+  registerBtn:string;
+  backBtn:string;
 }
 
 declare module 'AthenaEventRegistrationWebPartStrings' {
