@@ -1,0 +1,26 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "c3e2e6a8-4780-441b-958b-213224eb00c0",
+  "alias": "AthenaEventRegistrationWebPart",
+  "componentType": "WebPart",
+
+  
+  "version": "*",
+  "manifestVersion": 2,
+
+  
+  "requiresCustomScript": false,
+  "supportsFullBleed": true,
+  "supportedHosts": ["SharePointWebPart"],
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "Other" },
+    "title": { "default": "AthenaEventRegistration" },
+    "description": { "default": "To register for the events or training  through this registration form" },
+    "officeFabricIconFontName": "UserEvent",
+    "properties": {
+      "description": "AthenaEventRegistration"
+    }
+  }]
+}
