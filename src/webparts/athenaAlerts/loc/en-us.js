@@ -7,6 +7,8 @@ define([], function() {
     "listNameLabel": "Alerts datalist title",
     "listItemsCountLabel": "Number of alerts to show",
     "bgColorCriticalLabel": "Critical message background color",
-    "bgColorInformationLabel": "Informational message background color"
+    "bgColorInformationLabel": "Informational message background color",
+    "incidentReportNotificationsGroupName":"Notifications",
+    "reportPageAlertLabel":"Enable Alert of Report Page"
   }
 });
