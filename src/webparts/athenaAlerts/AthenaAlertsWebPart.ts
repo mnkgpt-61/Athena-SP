@@ -77,7 +77,7 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
             this.properties.currentPageId = this.context.pageContext.listItem ? this.context.pageContext.listItem.id : 0;
             return this.context.spHttpClient.get(
                 this.context.pageContext.web.absoluteUrl +
-                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
+                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
                 SPHttpClient.configurations.v1)
                 .then((response: SPHttpClientResponse) => {
                     return response.json();
@@ -106,7 +106,8 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                             html +
                             `
                                 <div class="${styles.row}" style="background-color:#808080">
-                                    <div class="${styles.column}" >                            
+                                    <div class="${styles.column}" >                                     
+                                    <span class="${styles.spanLabel}">Domain -${escape(items[count].AthenaReportDomain)} :</span>                                               
                                     <span class="${styles.spanText}">${escape(items[count].Title)}</span>
                                     </div>
                                 </div>
