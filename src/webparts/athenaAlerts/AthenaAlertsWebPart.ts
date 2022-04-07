@@ -105,8 +105,8 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                         html =
                             html +
                             `
-                                <div class="${styles.row}" style="background-color:#808080">
-                                    <div class="${styles.column}" >                                     
+                                <div class="${styles.row}" >
+                                    <div class="${styles.column}"style="background-color:#808080;width:100%" >                                     
                                     <span class="${styles.spanLabel}">Domain -${escape(items[count].AthenaReportDomain)} :</span>                                               
                                     <span class="${styles.spanText}">${escape(items[count].Title)}</span>
                                     </div>
