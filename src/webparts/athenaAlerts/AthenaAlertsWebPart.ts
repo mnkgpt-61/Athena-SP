@@ -101,17 +101,18 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
             let html = "";
             var count = 0;                   
             if (this.properties.reportPageAlert) {
-                while (count < items.length) {                                       
+                while (count < items.length) {    
+                                                          
                         html =
                             html +
                             `
                                 <div class="${styles.row}" >
                                     <div class="${styles.column}"style="background-color:#808080;width:100%" >                                     
-                                    <span class="${styles.spanLabel}">Domain -${escape(items[count].AthenaReportDomain)} :</span>                                               
-                                    <span class="${styles.spanText}">${escape(items[count].Title)}</span>
+                                    <span class="${styles.spanText}" >${escape(items[count].Title)}</span>                                   
+                                    <span class="${styles.domainSpanLabel}" style="display:${(items[count].AthenaReportDomain !=null)?"inline-block":"none"}">for domain ${escape(items[count].AthenaReportDomain)}</span>                                               
                                     </div>
                                 </div>
-                                `;                    
+                                `;                                 
                     count++;
                 }
             }
