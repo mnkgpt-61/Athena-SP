@@ -70,6 +70,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showtransparentBackgroundOnDesktop: boolean;
     showtransparentBackgroundOnMobile: boolean;
 
+    showBmrk:boolean;
     userFilter: DynamicProperty<string>;
 }
 
@@ -741,8 +742,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             permissions: models.Permissions.Read,   //Users can only read the report
             viewMode: models.ViewMode.View,         //Show in readonly mode
             layoutType: models.LayoutType.Master,   //Set layout type not to mobile
+           
             pageName: Utilities.IsNullOrEmpty(report.pageName) ? undefined : report.pageName,
             settings: {
+               
+                personalBookmarksEnabled:true,
                 panes: {
                     pageNavigation: {
                         visible: this.properties.showPageNavigationDesktop
@@ -750,6 +754,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     filters: {
                         visible: this.properties.showFilterPaneDesktop,
                         expanded: false,
+                    },
+                    bookmarks:{
+                        visible:this.properties.showBmrk
                     }
                 },
                 background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
@@ -1257,6 +1264,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     onText: "Yes",
                                     offText: "No",
                                     checked: this.properties.hideOnMobile === true
+                                }),
+                                PropertyPaneToggle("showBmrk", {
+                                    label: "Enable Bookmarks",
+                                    onText: "Yes",
+                                    offText: "No",
+                                    checked: this.properties.showBmrk === true
                                 }),
                                 PropertyPaneToggle("showPageNavigationDesktop", {
                                     label: strings.FieldLabelEnablePageNavigationDesktop,
