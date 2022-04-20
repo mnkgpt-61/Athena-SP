@@ -3,6 +3,7 @@ import {
     IPropertyPaneConfiguration,
     PropertyPaneSlider,
     PropertyPaneTextField,
+    PropertyPaneToggle,
 } from "@microsoft/sp-property-pane";
 import { escape } from "@microsoft/sp-lodash-subset";
 import styles from "./AthenaAlertsWebPart.module.scss";
@@ -25,6 +26,9 @@ export interface IAthenaAlertsWebPartProps extends IAthenaBaseProperties {
     listItemsCount: number;
     bgColorCritical: string;
     bgColorInformation: string;
+    alertListName:string;
+    reportPageAlert: boolean;
+    currentPageId: number;
 }
 
 export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlertsWebPartProps> {
@@ -36,8 +40,8 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
         if (this.displayMode == DisplayMode.Edit) {
             if (this.properties.listName) {
                 // If listname is configured, WebPart is ready - show a placeholder for content editor to be able to see it
-                this.domElement.innerHTML = 
-                  `<div class="${styles.athenaAlerts}">
+                this.domElement.innerHTML =
+                    `<div class="${styles.athenaAlerts}">
                     <div class="${styles.placeholder}" style="background-color:${this.properties.bgColorCritical}">
                       <div class="${styles.placeholdertext}" style="color:#FFFFFF">Global Notification bar will be shown here.</div>
                     </div>
@@ -69,38 +73,68 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
     }
 
     private async getListData(): Promise<any> {
-        return this.context.spHttpClient.get(
-              this.context.pageContext.web.absoluteUrl +
-              "/_api/web/lists/GetByTitle('" +
-              escape(this.properties.listName) +
-              "')/Items/?$select=AlertsCategory,Title,AlertsEnabled&$top=" +
-              this.properties.listItemsCount +
-              "&$orderBy=Id desc&$filter=AlertsEnabled eq 1 and AlertsScope eq 'Local'",
-              SPHttpClient.configurations.v1)
-          .then((response: SPHttpClientResponse) => { return response.json(); });
+        if (this.properties.reportPageAlert) {
+            this.properties.currentPageId = this.context.pageContext.listItem ? this.context.pageContext.listItem.id : 0;
+            return this.context.spHttpClient.get(
+                this.context.pageContext.web.absoluteUrl +
+                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
+                SPHttpClient.configurations.v1)
+                .then((response: SPHttpClientResponse) => {
+                    return response.json();
+                });
+        }
+        else {
+            return this.context.spHttpClient.get(
+                this.context.pageContext.web.absoluteUrl +
+                "/_api/web/lists/GetByTitle('" +
+                escape(this.properties.listName) +
+                "')/Items/?$select=AlertsCategory,Title,AlertsEnabled&$top=" +
+                this.properties.listItemsCount +
+                "&$orderBy=Id desc&$filter=AlertsEnabled eq 1 and AlertsScope eq 'Local'",
+                SPHttpClient.configurations.v1)
+                .then((response: SPHttpClientResponse) => { return response.json(); });
+        }
     }
 
     private async renderList(items: any): Promise<void> {
         if (items && items.length > 0) {
             let html = "";
-            var count = 0;
-            while (count < items.length) {
-                let className: string = items[count].AlertsCategory == "Critical" ? styles.alertCritical : styles.alertInfo;
-                let bgColor: string = items[count].AlertsCategory == "Critical" ? this.properties.bgColorCritical : this.properties.bgColorInformation;
-                bgColor = bgColor === undefined ? "#6c6864" : bgColor;
-                let classNameLink: string = items[count].AlertsCategory == "Critical" ? styles.alertCriticalLink : styles.alertInfoLink;
-                let linkUrl: string = this.properties.redirectUrl && this.properties.redirectUrl.length > 0 ? this.properties.redirectUrl : "#";
-                html =
-                    html +
-                    `
-                      <div class="${styles.row}">
-                        <div class="${styles.column} ${className}" style="background-color:${bgColor}">
-                          <span class="${styles.spanLabel}">${escape(items[count].AlertsCategory)}: </span>
-                          <span class="${styles.spanText}"><a href="${escape(linkUrl)}" class="${classNameLink}">${escape(items[count].Title)}</a></span>
+            var count = 0;                   
+            if (this.properties.reportPageAlert) {
+                while (count < items.length) {    
+                                                          
+                        html =
+                            html +
+                            `
+                                <div class="${styles.row}" >
+                                    <div class="${styles.column}"style="background-color:#808080;width:100%" >                                     
+                                    <span class="${styles.spanText}" >${escape(items[count].Title)}</span>                                   
+                                    <span class="${styles.domainSpanLabel}" style="display:${(items[count].AthenaReportDomain !=null)?"inline-block":"none"}">for domain ${escape(items[count].AthenaReportDomain)}</span>                                               
+                                    </div>
+                                </div>
+                                `;                                 
+                    count++;
+                }
+            }
+            else {
+                while (count < items.length) {
+                    let className: string = items[count].AlertsCategory == "Critical" ? styles.alertCritical : styles.alertInfo;
+                    let bgColor: string = items[count].AlertsCategory == "Critical" ? this.properties.bgColorCritical : this.properties.bgColorInformation;
+                    bgColor = bgColor === undefined ? "#6c6864" : bgColor;
+                    let classNameLink: string = items[count].AlertsCategory == "Critical" ? styles.alertCriticalLink : styles.alertInfoLink;
+                    let linkUrl: string = this.properties.redirectUrl && this.properties.redirectUrl.length > 0 ? this.properties.redirectUrl : "#";
+                    html =
+                        html +
+                        `
+                        <div class="${styles.row}">
+                            <div class="${styles.column} ${className}" style="background-color:${bgColor}">
+                            <span class="${styles.spanLabel}">${escape(items[count].AlertsCategory)}: </span>
+                            <span class="${styles.spanText}"><a href="${escape(linkUrl)}" class="${classNameLink}">${escape(items[count].Title)}</a></span>
+                            </div>
                         </div>
-                      </div>
-                    `;
-                count++;
+                        `;
+                    count++;
+                }
             }
 
             this.domElement.innerHTML = `
@@ -146,6 +180,18 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                                 }),
                             ],
                         },
+                        {
+                            groupName: strings.incidentReportNotificationsGroupName,
+                            groupFields: [
+                                PropertyPaneToggle("reportPageAlert", {
+                                    label: strings.reportPageAlertLabel
+                                }),
+                                PropertyPaneTextField("alertListName", {
+                                    label: strings.listNameLabel,
+                                }),
+                            ]
+                        },
+
                     ],
                 },
             ],
