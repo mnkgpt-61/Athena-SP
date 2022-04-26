@@ -4,6 +4,9 @@ import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { ArrayHelper } from '../framework/ArrayHelper';
 import { IColumnModel } from '../models/IColumnModel';
 import { WebPartContext } from '@microsoft/sp-webpart-base';
+import { LocalStorageCache } from '../framework/cache/LocalStorageCache';
+import { Constants } from '../framework/Constants';
+import { ApplicationInsights } from '@microsoft/applicationinsights-web';
 
 export interface IListService {
   getListNames(defaultKeyText: string, defaultKey: string, listTemplate: string): Promise<IPropertyPaneDropdownOption[]>;
@@ -161,4 +164,27 @@ export class ListService implements IListService {
       });
     });
   }
+   /**
+   * Get files from a folder whose server relative url is passed
+   * @param siteAbsoluteUrl Site url from which the files need to be fetched
+   * @param folderServerRelativeUrl Folder server relative url from which the files need to be fetched
+   * @param defaultKey
+   */
+    public getConfigFilesFromFolder(siteAbsoluteUrl: string, folderServerRelativeUrl: string,keyvalue:string): Promise<string> {
+      try {
+        return this.context.spHttpClient.get(`${siteAbsoluteUrl}/_api/web/GetFileByServerRelativeUrl('${folderServerRelativeUrl}')/$value`, SPHttpClient.configurations.v1)
+          .then((response: SPHttpClientResponse) => {
+            return response.json().then((data) => {
+              const localCache = new LocalStorageCache();
+              var expiryTime = new Date();
+              expiryTime.setHours(data.parameters[Constants.athenaInstrumentKeyExpire].value, 0, 0);
+              localCache.add(Constants.athenaInstrumentKey+siteAbsoluteUrl.split("sites/")[1], data.parameters[keyvalue].value, expiryTime);
+                 return data.parameters[keyvalue].value;
+            });
+          });
+      }
+      catch (err) {
+        return null;
+      }
+    }
 }

@@ -13,4 +13,7 @@ export class Constants {
     public static reportTypeDashboard: string = "dashboard";
     public static reportTypeReportVisual: string = "reportVisual";
     public static reportTypeDashboardTile: string = "dashboardTile";
+    public static configUrl:string="/SiteAssets/Config/Config.json";
+    public static athenaInstrumentKey:string="AthenaInstrumentKey";
+    public static athenaInstrumentKeyExpire:string="AthenaInstrumentKeyExpireHours";
 }
