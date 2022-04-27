@@ -270,10 +270,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
 
-                embeddedreport.on("loaded", (event: any) => {
+                embeddedreport.on("loaded", async (event: any) => {
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
                     lc.style.display = "none";
+                    try{
+                        var savedbookmarks=await embeddedreport.bookmarksManager.getBookmarks();
+                        savedbookmarks.forEach((bookmark)=>{
+                            let log=bookmark.name+"-"+bookmark.displayName;
+                            console.log(log);
+                        });
+
+                        console.log(savedbookmarks);
+                    }
+                    catch(error){
+                        console.log("Bookmark Error - "+error);
+                    }
+                                debugger;
                     embeddedreport.off("loaded");
                 });
 
@@ -742,11 +755,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             permissions: models.Permissions.Read,   //Users can only read the report
             viewMode: models.ViewMode.View,         //Show in readonly mode
             layoutType: models.LayoutType.Master,   //Set layout type not to mobile
+            //bookmark:IApplyBookmarkRequest,
+            //bars: IReportBars,
            
             pageName: Utilities.IsNullOrEmpty(report.pageName) ? undefined : report.pageName,
             settings: {
-               
+               // bookmarksPaneEnabled:true,
                 personalBookmarksEnabled:true,
+                bars:{
+                    actionBar:{
+                        visible:true
+                    }
+                },
                 panes: {
                     pageNavigation: {
                         visible: this.properties.showPageNavigationDesktop
@@ -756,7 +776,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         expanded: false,
                     },
                     bookmarks:{
-                        visible:this.properties.showBmrk
+                        visible:this.properties.showBmrk,
+                        expanded: false
                     }
                 },
                 background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
