@@ -1,7 +1,7 @@
 //  Microsoft Imports
 import { Version } from '@microsoft/sp-core-library';
 import { SPHttpClient, SPHttpClientResponse, ODataVersion } from '@microsoft/sp-http';
-import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle, PropertyPaneTextField } from '@microsoft/sp-property-pane';
 import { MSGraphClient } from '@microsoft/sp-http';
 
 // Dynamic WebPart Connections
@@ -48,6 +48,8 @@ export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarPrope
   updateViewLinkInfo: any;
   favoritesButton: boolean;
   enableAudienceTarget: boolean;
+  siteUrl:any;
+  siteSelection:string;
 }
 
 export interface ILikesViewsInfo {
@@ -64,6 +66,9 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private dataService: ListService.ListService;
   private searchService: SearchService.SearchService;
 
+  private _externalSiteFieldEnabled: boolean = true;
+  //private _externalListOptions: IPropertyPaneDropdownOption[];
+
   private _templateOptions: IPropertyPaneDropdownOption[];
   private _templateOptionsDisabled: boolean = true;
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
@@ -75,6 +80,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private webpartName="AthenaListRollupWebpart";
   private favoritesList;
   private _appInsights: ApplicationInsights;
+  
   protected async onInit(): Promise<void> {
     this.properties.updateViewLikes = true;
     this.properties.updateViewLinkInfo = null;
@@ -408,7 +414,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       else if (wpFilter.length > 0) {
         this.query.filterQuery = "&$filter=" + wpFilter;
       }
-      let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      let url = this.properties.siteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      //let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
       console.log("ROLLUP URL: " + url);
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
@@ -433,7 +440,8 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       else if (wpFilter.length > 0) {
         this.query.filterQuery = "&$filter=" + wpFilter;
       }
-      let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      let url = this.properties.siteUrl+ '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
+      //let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
       console.log("ROLLUP URL: " + url);
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
@@ -546,9 +554,20 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     }
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, "");
     this.dataService = new ListService.ListService(this.context, this.context.serviceScope);
+    if(this.properties.siteSelection=="Other"){
+      this._externalSiteFieldEnabled=false;
+        this.dataService.getExternalSitelistNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "",this.properties.siteUrl)
+        .then ((externalLists: IPropertyPaneDropdownOption[])=>{
+          this._listOptions=externalLists;
+          this._listOptionsDisabled = false;
+          this.context.propertyPane.refresh();
+        });
+      }
+    if(this.properties.siteSelection=="Current"){
+        this._externalSiteFieldEnabled=true;
     this.dataService.getListNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "")
       .then((lists: IPropertyPaneDropdownOption[]) => {
-        this._listOptions = lists;
+       this._listOptions = lists;
         this._listOptionsDisabled = false;
         this._columnOptions = [];
         this.context.propertyPane.refresh();
@@ -612,7 +631,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.context.propertyPane.refresh();
         this.render();
       });
-
+    }
     this.dataService.getFilesFromFolder(strings.ddlSelectTemplateDefaultLabel, this.defaultTemplateKeyValue, this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + "/" + this._templateFolder)
       .then((templates: IPropertyPaneDropdownOption[]) => {
         this._templateOptions = templates;
@@ -626,8 +645,38 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       });
   }
 
+  
+
   //Triggered when a field is changed in the property pane
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    if (propertyPath === 'siteSelection') {
+      super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+      
+        if (this.properties.siteSelection == newValue) {
+          this.properties.siteSelection = this.properties.siteSelection;
+          if(newValue=="Current"){this._externalSiteFieldEnabled=true;}
+
+        }
+    if(this.properties.siteSelection=="Other"){
+      this._externalSiteFieldEnabled=false;
+        this.dataService.getExternalSitelistNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "",this.properties.siteUrl)
+        .then ((externalLists: IPropertyPaneDropdownOption[])=>{
+          this._listOptions=externalLists;
+          this._listOptionsDisabled = false;
+          this.context.propertyPane.refresh();
+        });
+      }
+    }  
+    if(this.properties.siteSelection=="Current"){
+      this._externalSiteFieldEnabled=true;
+  this.dataService.getListNames(strings.ddlSelectListDefaultLabel, this.defaultListKeyValue, "")
+    .then((lists: IPropertyPaneDropdownOption[]) => {
+     this._listOptions = lists;
+      this._listOptionsDisabled = false;
+      this._columnOptions = [];
+      this.context.propertyPane.refresh();
+    });
+    }
     if (propertyPath === 'listId') {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
       this.properties.updateViewLikes = true;
@@ -635,10 +684,57 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       (this._listOptions).forEach(list => {
         if (list.key == newValue) {
           this.properties.listName = list.text;
+          this._columnOptions = [];
           return true;
         }
       });
+      if(this.properties.siteSelection=="Other" ){
+        let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+        dataService.getExternalListColumnNames(this.properties.siteUrl,this.properties.listId, "Hidden eq false")
+          .then((columns) => {
+            columns.columnInternalNames.push(
+              { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
+            );
+            columns.columnInternalNames.push(
+              { key: "Content Type", value: "ContentType", istype: "Text", lookupField: null }
+            );
 
+            columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
+            columns.columnInternalNames.map((column: any) => {
+              if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
+                this._columnOptions.push({ key: column.value + "/Title", text: column.key + " (Title)" });
+                this._columnOptions.push({ key: column.value + "/Name", text: column.key + " (Name)" });
+              }
+              else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
+                if (column.LookupList !== undefined && column.LookupList !== null && column.LookupList != "") {
+                  this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+                }
+              }
+              else if (column.istype !== "Computed") {
+                this._columnOptions.push({ key: column.value, text: column.key });
+              }
+            });
+
+            this.properties.columnNames = ["Title"];
+            this._columnOptionsDisabled = false;
+            this.context.propertyPane.refresh();
+          })
+          .catch((err) => {
+            console.error("ERROR loading list columns: " + JSON.stringify(err));
+            this.properties.columnNames = ["Title"];
+            this._columnOptionsDisabled = true;
+            this.context.propertyPane.refresh();
+          });
+      }
+      else {
+        this._columnOptions = [];
+        this._columnOptionsDisabled = true;
+        this.properties.columnNames = ["Title"];
+        this.context.propertyPane.refresh();
+        this.render();
+      }
+    
+      
       if (newValue !== this.defaultListKeyValue) {
         this.properties.columnNames = [];
         this.properties.orderByToggle = false;
@@ -716,6 +812,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       this.context.propertyPane.refresh();
       this.render();
     }
+    
     else {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
     }
@@ -732,6 +829,25 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
             {
               groupName: strings.listGroupName,
               groupFields: [
+                PropertyPaneDropdown('siteSelection',{
+                  label:"Select site",
+                  options: [
+                    {
+                      key: "Current",
+                      text:" Current ATHENA Site"
+                    },
+                    {
+                      key: "Other",
+                      text: "Other Site"
+                    }
+                  ],
+                  selectedKey:this.properties.siteSelection
+                }),
+                
+                PropertyPaneTextField('siteUrl', {
+                  label: "Enter SiteUrl",
+                  disabled: this._externalSiteFieldEnabled
+                }),
                 PropertyPaneDropdown('listId', {
                   label: strings.listNameFieldLabel,
                   options: this._listOptions,

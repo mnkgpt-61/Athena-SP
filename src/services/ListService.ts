@@ -7,6 +7,7 @@ import { WebPartContext } from '@microsoft/sp-webpart-base';
 import { LocalStorageCache } from '../framework/cache/LocalStorageCache';
 import { Constants } from '../framework/Constants';
 import { ApplicationInsights } from '@microsoft/applicationinsights-web';
+import {  Web} from '@pnp/sp/webs';
 
 export interface IListService {
   getListNames(defaultKeyText: string, defaultKey: string, listTemplate: string): Promise<IPropertyPaneDropdownOption[]>;
@@ -14,6 +15,8 @@ export interface IListService {
   getFilesFromFolder(defaultKeyText: string, defaultKey: string, siteAbsoluteUrl: string, folderServerRelativeUrl: string): Promise<IPropertyPaneDropdownOption[]>;
   checkIfListExist(listName: string): Promise<boolean>;
   getListData(listName: string, filter: string): Promise<any>;
+  getExternalSitelistNames(defaultKeyText: string, defaultKey: string, listTemplate: string,siteUrl:any): Promise<IPropertyPaneDropdownOption[]>;
+  getExternalListColumnNames(siteUrl:any,listId: string, filterQuery?: string): Promise<IColumnModel>;
 }
 
 export interface IListItem {
@@ -34,6 +37,40 @@ export class ListService implements IListService {
   public constructor(private context: WebPartContext, private serviceScope: ServiceScope) {
   }
 
+  public getExternalSitelistNames(defaultKeyText: string, defaultKey: string,listTemplate: string,siteUrl:any): Promise<IPropertyPaneDropdownOption[]> {
+    let filterQuery = "";
+    try {
+      if (listTemplate != "") {
+        filterQuery = "$filter=(BaseTemplate eq " + listTemplate + ")and(Hidden ne true)";
+      }
+      else {
+        filterQuery = "$filter=Hidden ne true";
+      }
+      const web =  Web(siteUrl);
+      console.log(web);
+      debugger;
+    return this.context.spHttpClient.get(siteUrl + `/_api/Lists/?$select=Id,Title&${filterQuery}&$orderby Title`, SPHttpClient.configurations.v1)
+        .then((response: SPHttpClientResponse) => {
+          var options: Array<IPropertyPaneDropdownOption> = new Array<IPropertyPaneDropdownOption>();
+          if (defaultKey && defaultKey.length > 0) {
+            options.push({ key: defaultKey, text: defaultKeyText });
+          }
+
+          return response.json().then((data) => {
+            data.value.forEach(list => {
+              options.push({ key: list.Id, text: list.Title });
+            });
+            return options;
+          });
+        });
+        
+    }
+  
+      catch (err) {
+       
+        throw err;
+      }
+    }
   /**
    * Get lists from the web of any specific template or get all by passing empty string as listTemplate
    * @param defaultKey 
@@ -60,6 +97,30 @@ export class ListService implements IListService {
               options.push({ key: list.Id, text: list.Title });
             });
             return options;
+          });
+        });
+    }
+    catch (err) {
+      // AppInsightsService.trackException(this.serviceScope, err);
+      throw err;
+    }
+  }
+  public getExternalListColumnNames(siteUrl:any,listId: string, filterQuery: string = ""): Promise<IColumnModel> {
+    try {
+      this.columnObject.columnInternalNames = [];
+      let filter = "";
+      if (filterQuery && filterQuery.length > 0) {
+        filter = "&$filter=" + filterQuery;
+      }
+
+      return this.context.spHttpClient.get(siteUrl + `/_api/web/lists(guid'` + escape(listId) + `')/fields?$select=Title,EntityPropertyName,TypeAsString,LookupField&$filter=${filterQuery}`, SPHttpClient.configurations.v1)
+        .then((response: SPHttpClientResponse) => {
+          return response.json().then((data) => {
+            data.value = this._arrayHelper.sortByKey(data.value, 'Title');
+            data.value.forEach(column => {
+              this.columnObject.columnInternalNames.push({ key: column.Title, value: column.EntityPropertyName, istype: column.TypeAsString, lookupField: column.LookupField });
+            });
+            return this.columnObject;
           });
         });
     }
