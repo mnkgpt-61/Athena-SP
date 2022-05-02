@@ -2,7 +2,7 @@
   "@microsoft/generator-sharepoint": {
     "isCreatingSolution": false,
     "environment": "spo",
-    "version": "1.12.1",
+    "version": "1.14.0",
     "libraryName": "athena-customizations",
     "libraryId": "fc9a1beb-702a-46a3-9d45-72d26dcae6c7",
     "packageManager": "npm",
