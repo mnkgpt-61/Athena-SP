@@ -41,7 +41,7 @@
     "@types/react": "16.9.51",
     "@types/react-dom": "16.9.8",
     "@types/webpack-env": "1.13.1",
-    "@voitanos/jest-preset-spfx-react16": "^1.4.0",
+    "@voitanos/jest-preset-spfx-react16": "1.5.0",
     "ajv": "~5.2.2",
     "gulp": "4.0.2",
     "jest": "25.5.4",
