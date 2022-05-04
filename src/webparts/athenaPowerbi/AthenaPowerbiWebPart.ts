@@ -132,7 +132,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method" } });
+        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -369,7 +369,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual(error);
-            this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error }});
+            this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId }});
         }
     }
 
