@@ -11,6 +11,7 @@
     "test:clear": "./node_modules/.bin/jest --clearCache"
   },
   "dependencies": {
+    "@microsoft/applicationinsights-web": "^2.7.4",
     "@microsoft/microsoft-graph-types": "^1.41.0",
     "@microsoft/sp-core-library": "1.12.1",
     "@microsoft/sp-dialog": "^1.14.0",

@@ -28,6 +28,9 @@ import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spf
 // Generic Imports
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
+import { ApplicationInsights, SeverityLevel } from '@microsoft/applicationinsights-web';
+import { LocalStorageCache } from '../../framework/cache/LocalStorageCache';
+import { Constants } from '../../framework/Constants';
 
 export interface IAthenaListRollupWebPartProps extends IAthenaBaseHandlebarProperties {
   listName: string;
@@ -69,11 +72,24 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   public readonly query = { selectQuery: "", expandQuery: "", filterQuery: "", orderQuery: "" };
   public readonly queryColNames = { Array: [] as string[] };
   private _templateFolder: string = "SiteAssets/templates/ListTemplates";
+  private webpartName="AthenaListRollupWebpart";
   private favoritesList;
-
-  protected onInit(): Promise<void> {
+  private _appInsights: ApplicationInsights;
+  protected async onInit(): Promise<void> {
     this.properties.updateViewLikes = true;
     this.properties.updateViewLinkInfo = null;
+    const localCache = new LocalStorageCache();
+    let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+    if (appInstrumentkey == null) {
+        let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+        await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
+            .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+            .catch((err) => {
+                console.error("ERROR Getting Config json: " + JSON.stringify(err));
+            });
+    }
+    this._appInsights = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
+    this._appInsights.loadAppInsights();
     return super.onInit();
   }
 
@@ -397,11 +413,13 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           if (response.status !== 200) {
+            this._appInsights.trackException({exception: new Error(response.status.toString()), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error while fetching data from list","ListName":this.properties.listName}});
             throw "Error loading list data [" + response.status + "]";
           }
           return response.json();
         })
         .catch((err) => {
+          this._appInsights.trackException({exception: new Error(err), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading list data", err,"ListName":this.properties.listName}});
           throw "Error loading list data [" + err + "]";
         });
     }
@@ -455,6 +473,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
           generatedResponse.push(elem);
         }
       } catch (error) {
+        this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading checkUserBelongGroups", error,"ListName":this.properties.listName}});
         console.log('error' + error);
       }
     }));

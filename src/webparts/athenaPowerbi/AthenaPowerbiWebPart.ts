@@ -18,10 +18,13 @@ import { INavigationDataReturn } from '../../models/INavigationDataReturn';
 import { AadTokenProvider } from "@microsoft/sp-http";
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual, PowerBiPage } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
-
+import { ApplicationInsights, SeverityLevel } from "@microsoft/applicationinsights-web";
 // Dynamic WebPart Connections
 import { DynamicProperty } from '@microsoft/sp-component-base';
 import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
+import { LocalStorageCache } from "../../framework/cache/LocalStorageCache";
+import * as ListService from '../../services/ListService';
+import { Constants } from "../../framework/Constants";
 
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
@@ -92,7 +95,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private intervalTimerId: any = null;
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
-
+    private _appInsights: ApplicationInsights;
+    private webpartName="AthenaPowerBI";
+    // private dataService: ListService.ListService;
     // @ts-ignore
     protected get propertiesMetadata(): IWebPartPropertiesMetadata {
         return {
@@ -100,6 +105,21 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         };
     }
 
+    public async onInit(): Promise<void> {
+        const localCache = new LocalStorageCache();
+        let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+        if (appInstrumentkey == null) {
+            let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+            await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
+                .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+                .catch((err) => {
+                    console.error("ERROR Getting Config json: " + JSON.stringify(err));
+                });
+        }
+        this._appInsights = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
+        this._appInsights.loadAppInsights();
+        return super.onInit();
+    }
     public async updateToken() {
         if (this.validateWebPartProperties() && this.currentReport !== undefined && this.currentReport !== null) {
             let accessToken: string = await PowerBiService.GetAccessToken(await this.getTokenProvider());
@@ -112,6 +132,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
+        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -253,8 +274,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
                             document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
                         }
-                      
-                         //Remove previous reset Screen element generated before token issued
+
+                        //Remove previous reset Screen element generated before token issued
                         if (document.querySelector("button[id='resetFilterPowerBiBtn']") !== null) {
                             document.querySelector("button[id='resetFilterPowerBiBtn']").remove();
                         }
@@ -348,6 +369,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual(error);
+            this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId }});
         }
     }
 
