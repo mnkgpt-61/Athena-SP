@@ -130,6 +130,16 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       const data = this.getListData()
         .then(async (listdata: any) => {
           let listValues = listdata.value;
+          
+         //Removed below column from data obtained through REST API call      
+             for(var i=0;i<listValues.length;i++){
+           delete listValues[i]['@odata.editLink'];
+           delete listValues[i]['@odata.etag'];
+           delete listValues[i]['@odata.id'];
+           delete listValues[i]['@odata.type'];
+          }
+          
+          
           let allCells: ILikesViewsInfo[] = [];
           if (this.properties.includeLikesAndViews !== undefined && this.properties.includeLikesAndViews === true) {
             if (this.properties.updateViewLinkInfo !== undefined && this.properties.updateViewLinkInfo !== null && this.properties.updateViewLinkInfo !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult !== null && this.properties.updateViewLinkInfo.PrimaryQueryResult.RelevantResults !== undefined && this.properties.updateViewLinkInfo.PrimaryQueryResult.RelevantResults !== null) {

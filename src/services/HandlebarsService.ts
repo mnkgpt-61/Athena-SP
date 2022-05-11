@@ -80,6 +80,8 @@ export class HandlebarsService implements IHandlebarsService {
      * @returns a Promise with the resulting HTML
      */
     public transformTemplate(templateUrl: string, data: any): Promise<string> {
+        let keysArray:Array<string>=Object.keys(data[0]);
+        let slicedKeysArray=keysArray.slice(4);
         let item = () => {
             return new Promise<string>((resolve, reject) => {
                 if (!templateUrl) {
@@ -98,7 +100,7 @@ export class HandlebarsService implements IHandlebarsService {
                                 response.text().then((text) => {
                                     const template = this._hbs.compile(text);
                                     this._cache.add(templateUrl.toLowerCase(), template);
-                                    const result = template(data);
+                                    const result = template(Object.keys(data[0]));
                                     resolve(result);
                                 });
                             } else {
@@ -111,6 +113,7 @@ export class HandlebarsService implements IHandlebarsService {
                 }
             });
         };
+        debugger;
         return item();
     }
 
