@@ -413,13 +413,13 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           if (response.status !== 200) {
-            this._appInsights.trackException({exception: new Error(response.status.toString()), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error while fetching data from list"}});
+            this._appInsights.trackException({exception: new Error(response.status.toString()), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error while fetching data from list","ListName":this.properties.listName}});
             throw "Error loading list data [" + response.status + "]";
           }
           return response.json();
         })
         .catch((err) => {
-          this._appInsights.trackException({exception: new Error(err), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading list data", err}});
+          this._appInsights.trackException({exception: new Error(err), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading list data", err,"ListName":this.properties.listName}});
           throw "Error loading list data [" + err + "]";
         });
     }
@@ -473,7 +473,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
           generatedResponse.push(elem);
         }
       } catch (error) {
-        this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading checkUserBelongGroups", error}});
+        this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading checkUserBelongGroups", error,"ListName":this.properties.listName}});
         console.log('error' + error);
       }
     }));
