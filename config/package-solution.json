@@ -25,6 +25,10 @@
         "scope": "Dashboard.Read.All"
       },
       {
+        "resource": "Power BI Service",
+        "scope": "UserState.ReadWrite.All"
+      },
+      {
         "resource": "Microsoft Graph",
         "scope": "User.ReadBasic.All"
       },
