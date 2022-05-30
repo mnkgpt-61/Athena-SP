@@ -72,6 +72,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showFilterPaneMobile: boolean;
     showtransparentBackgroundOnDesktop: boolean;
     showtransparentBackgroundOnMobile: boolean;
+    showBookmarksPane:boolean;
 
     userFilter: DynamicProperty<string>;
 }
@@ -765,14 +766,19 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             layoutType: models.LayoutType.Master,   //Set layout type not to mobile
             pageName: Utilities.IsNullOrEmpty(report.pageName) ? undefined : report.pageName,
             settings: {
+                personalBookmarksEnabled: true,
                 panes: {
                     pageNavigation: {
-                        visible: this.properties.showPageNavigationDesktop
+                        visible: this.properties.showPageNavigationDesktop,
+                        position:models.PageNavigationPosition.Left,
                     },
                     filters: {
                         visible: this.properties.showFilterPaneDesktop,
                         expanded: false,
-                    }
+                    },
+                    bookmarks: {
+                        visible: this.properties.showBookmarksPane,
+                     }
                 },
                 background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
             },
@@ -783,6 +789,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
             configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
+            configuration.settings.panes.bookmarks.visible=false;
+        }
+        if (true === BrowserUtilities.IsMobile() && isLandscape === true) {
+            configuration.settings.panes.bookmarks.visible = false;
         }
 
         return configuration;
@@ -1310,6 +1320,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     offText: "No",
                                     checked: this.properties.showtransparentBackgroundOnMobile === true
                                 }),
+                                PropertyPaneToggle("showBookmarksPane", {
+                                    label: strings.FieldLabelEnableBookmarksPane,
+                                    onText: "Yes",
+                                    offText: "No",
+                                    checked: this.properties.showBookmarksPane=== true
+                                }),
+                               
                             ],
                         },
                         {
