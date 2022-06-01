@@ -39,7 +39,7 @@ export default class AthenaHidePageTitle extends React.Component<IAthenaHidePage
   }
 
   private async _getListData(): Promise<any> {
-    return this.props.context.spHttpClient.get(this.props.context.pageContext.web.absoluteUrl + `/_api/web/lists/GetByTitle('Site Pages')/Items/?$select=Title,ParentId,ID,EncodedAbsUrl,FileRef`, SPHttpClient.configurations.v1)
+    return this.props.context.spHttpClient.get(this.props.context.pageContext.web.absoluteUrl + `/_api/web/lists/GetByTitle('Site Pages')/Items/?$select=Title,ParentId,ID,EncodedAbsUrl,FileRef&$top=5000`, SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         return response.json();
       });
