@@ -7,6 +7,14 @@
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
+    "features": [
+      {
+        "title": "athena-customizations Feature",
+        "description": "The feature that activates elements of the athena-customizations solution.",
+        "id": "4012f852-1c43-46ac-a22f-ec260d996780",
+        "version": "1.0.0.2"
+      }
+    ],
     "webApiPermissionRequests": [
       {
         "resource": "Power BI Service",
@@ -57,12 +65,24 @@
         "scope": "Directory.Read.All"
       }
     ],
+    
     "developer": {
       "name": "",
       "websiteUrl": "",
       "privacyUrl": "",
       "termsOfUseUrl": "",
       "mpnId": ""
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "athena-customizations description"
+      },
+      "longDescription": {
+        "default": "athena-customizations description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
     }
   },
   "paths": {
