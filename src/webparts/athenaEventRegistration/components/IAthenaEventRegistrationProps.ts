@@ -1,3 +1,4 @@
+import { ApplicationInsights } from "@microsoft/applicationinsights-web";
 import { WebPartContext } from "@microsoft/sp-webpart-base";
 
 export interface IAthenaEventRegistrationProps {
@@ -8,4 +9,5 @@ export interface IAthenaEventRegistrationProps {
   RedirectUrl:string;
   listName : string;
   eventSourceList:string;
+  appInsightsProperty:ApplicationInsights;
 }

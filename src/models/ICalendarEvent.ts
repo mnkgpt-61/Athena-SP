@@ -7,4 +7,5 @@ export interface ICalendarEvent {
     description: string|undefined;
     location: string|undefined;
     url:string;
+    athenaEventOrganizerId:number;
    }
