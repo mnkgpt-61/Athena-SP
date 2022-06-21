@@ -8,7 +8,7 @@ import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient
 import * as strings from 'AthenaEventRegistrationWebPartStrings';
 import * as moment from "moment-timezone";
 import { Dialog } from 'office-ui-fabric-react';
-
+import { SeverityLevel } from '@microsoft/applicationinsights-web';
 
 const blockOverlayClick = {
   isBlocking: true,
@@ -34,6 +34,7 @@ const DetailsIconClass = mergeStyles({
   paddingRight: '2rem',
   flexshrink: 0,
 });
+
 var UserTimeZone = moment.tz.guess();
 var userTZName = moment.tz(UserTimeZone).zoneAbbr();
 export default class AthenaEventRegistration extends React.Component<IAthenaEventRegistrationProps, IAthenaEventRegistrationState> {
@@ -49,12 +50,14 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         category: "",
         location: "",
         description: "",
-        url: ""
+        url: "",
+        athenaEventOrganizerId: 0
       },
       disabled: false,
       isLoading: false,
       isShow: false,
-      registerMsg:null
+      registerMsg: null,
+      isProceed: true
     };
     this.getEventDetails();
 
@@ -64,7 +67,6 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     let offset = moment().utcOffset();
     let start: any = this.state.Event.start;
     let end: any = this.state.Event.end;
-
     const startDate: moment.Moment = moment.utc(start).utcOffset(offset);
     const startstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : startDate.format(strings.LocalizedTimeFormat);
     const endDate: moment.Moment = moment.utc(end).utcOffset(offset);
@@ -134,9 +136,9 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                   <PrimaryButton text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
                   <PrimaryButton text={strings.backBtn} onClick={this._OnCancel} />
                 </Stack>
-                <div style={{marginTop:"2em",color:"green"}}>
-                    {this.state.registerMsg}
-               </div>
+                <div style={{ marginTop: "2em", color: "green" }}>
+                  {this.state.registerMsg}
+                </div>
               </div>
             </section>
 
@@ -155,26 +157,27 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         return response.json();
       })
       .then((jsonResponse: any) => {
-
         if (jsonResponse.value.length > 0 && jsonResponse.value) {
           let AttendeeMail = jsonResponse.value[0].AthenaEventAttendees['EMail'];
           if (AttendeeMail == this.props.UserMail) {
             this.setState({
-            disabled: true,
-            registerMsg:strings.registerMessage
+              disabled: true,
+              registerMsg: strings.registerMessage,
+              isProceed: false
             });
           }
           else {
-            this.setState({ 
+            this.setState({
               disabled: false,
-              registerMsg:""
+              registerMsg: "",
+              isProceed: true
             });
           }
         }
       })
       .catch(error => {
         console.log("Error while fetching data from list");
-
+        this.props.appInsightsProperty.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "checkRegisteredUser", error, "Event ID": this.props.EventId } });
       });
   }
   public getEventDetails = async (): Promise<void> => {
@@ -197,12 +200,14 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
               description: Data.Description,
               allDay: Data.AllDay,
               location: Data.Location,
-              category: Data.Category
+              category: Data.Category,
+              athenaEventOrganizerId: Data.AthenaEventOrganizerId
             }
           });
         });
 
     } catch (error) {
+      this.props.appInsightsProperty.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "getEventDetails", error, "Event ID": this.props.EventId } });
       console.error(error);
     }
   }
@@ -218,33 +223,42 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
   }
 
 
-  private _OnRegister = (): void => {
-    this.setState({ isLoading: true });
-    this.GetGraphClient()
-      .then(graph => {
-        return graph.api('/sites/' + this.props.context.pageContext.site.id + '/lists/' + this.props.listName + '/items')
-          .header('Content-Type', 'application/json')
-          .version("v1.0")
-          .post({
-            "fields": {
-              "Title": this.state.Event.title,
-              "AthenaEventID": this.props.EventId,
-              "AthenaEventStartTime": this.state.Event.start,
-              "AthenaEventEndTime": this.state.Event.end,
-              "AthenaEventAttendeesLookupId": this.props.UserId
-            }
-          }, (error, response: any) => {
-            if (error) {
-              (console.log("Failed to create the item"));
-              this.setState({ isLoading: false });
-            }
-            if (response) {
-              this.setState({ isLoading: false });
-              this.setState({ isShow: true });
-            }
-          });
-
+  private _OnRegister = async (): Promise<void> => {
+    const a = await this.checkRegisteredUser();
+    if (this.state.isProceed) {
+      this.setState({
+        isLoading: true,
+        disabled: true
       });
+
+      this.GetGraphClient()
+        .then(graph => {
+          return graph.api('/sites/' + this.props.context.pageContext.site.id + '/lists/' + this.props.listName + '/items')
+            .header('Content-Type', 'application/json')
+            .version("v1.0")
+            .post({
+              "fields": {
+                "Title": this.state.Event.title,
+                "AthenaEventID": this.props.EventId,
+                "AthenaEventStartTime": this.state.Event.start,
+                "AthenaEventEndTime": this.state.Event.end,
+                "AthenaEventAttendeesLookupId": this.props.UserId,
+                "AthenaEventOrganizerLookupId": this.state.Event.athenaEventOrganizerId
+              }
+            }, (error, response: any) => {
+              if (error) {
+                (console.log("Failed to create the item"));
+                this.props.appInsightsProperty.trackException({ exception: new Error("Failed to create the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Error loading Event list data", error, "Event ID": this.props.EventId } });
+                this.setState({ isLoading: false });
+              }
+              if (response) {
+                this.setState({ isLoading: false });
+                this.setState({ isShow: true });
+              }
+            });
+
+        });
+    }
 
   }
   private _navigatePage = () => {
@@ -253,5 +267,4 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
   private _OnCancel = () => {
     window.location.href = this.props.RedirectUrl;
   }
-
 }

@@ -6,4 +6,5 @@ export interface IAthenaEventRegistrationState{
     isLoading:boolean;
     isShow:boolean;
     registerMsg:string;
+    isProceed:boolean;
 }

@@ -11,6 +11,9 @@ import * as strings from 'AthenaEventRegistrationWebPartStrings';
 import AthenaEventRegistration from './components/AthenaEventRegistration';
 import { IAthenaEventRegistrationProps } from './components/IAthenaEventRegistrationProps';
 import * as ListService from '../../services/ListService';
+import { LocalStorageCache } from '../../framework/cache/LocalStorageCache';
+import { Constants } from '../../framework/Constants';
+import { ApplicationInsights } from '@microsoft/applicationinsights-web';
 export interface IAthenaEventRegistrationWebPartProps {
   context: WebPartContext;
   RedirectURL: string;
@@ -18,6 +21,7 @@ export interface IAthenaEventRegistrationWebPartProps {
   ListName: string;
   listId: string;
   EventSourceList: string;
+  appInsightsProperty:ApplicationInsights;
 }
 
 export default class AthenaEventRegistrationWebPart extends BaseClientSideWebPart<IAthenaEventRegistrationWebPartProps> {
@@ -26,10 +30,23 @@ export default class AthenaEventRegistrationWebPart extends BaseClientSideWebPar
   private _listOptionsLoading: boolean = true;
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
   private dataService: ListService.ListService;
-  protected onInit(): Promise<void> {
+  private _appInsights: ApplicationInsights;
+  protected async onInit(): Promise<void> {
     const urlParams = new URLSearchParams(window.location.search);
     this.properties.EventId = parseInt(urlParams.get("EventID"));
     this.properties.EventSourceList = urlParams.get("EventSourceList");
+    const localCache = new LocalStorageCache();
+    let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+    if (appInstrumentkey == null) {
+        let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+        await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
+            .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+            .catch((err) => {
+                console.error("ERROR Getting Config json: " + JSON.stringify(err));
+            });
+    }
+    this.properties.appInsightsProperty = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
+    this.properties.appInsightsProperty.loadAppInsights();
     return super.onInit();
   }
 
@@ -43,7 +60,8 @@ export default class AthenaEventRegistrationWebPart extends BaseClientSideWebPar
         EventId: this.properties.EventId,
         RedirectUrl: this.properties.RedirectURL,
         listName: this.properties.ListName,
-        eventSourceList: this.properties.EventSourceList
+        eventSourceList: this.properties.EventSourceList,
+        appInsightsProperty:this.properties.appInsightsProperty
       }
     );
 
