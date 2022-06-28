@@ -8,7 +8,9 @@ import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient
 import * as strings from 'AthenaEventRegistrationWebPartStrings';
 import * as moment from "moment-timezone";
 import { Dialog } from 'office-ui-fabric-react';
-import { SeverityLevel } from '@microsoft/applicationinsights-web';
+import { ApplicationInsights, SeverityLevel } from '@microsoft/applicationinsights-web';
+import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
+import { Constants } from '../../../framework/Constants';
 
 const blockOverlayClick = {
   isBlocking: true,
@@ -38,9 +40,11 @@ const DetailsIconClass = mergeStyles({
 var UserTimeZone = moment.tz.guess();
 var userTZName = moment.tz(UserTimeZone).zoneAbbr();
 export default class AthenaEventRegistration extends React.Component<IAthenaEventRegistrationProps, IAthenaEventRegistrationState> {
+  private _appInsights: ApplicationInsights;
   constructor(props: IAthenaEventRegistrationProps, state: IAthenaEventRegistrationState) {
     super(props);
-    this.checkRegisteredUser();
+    if (this.props.listName != null)
+      this.checkRegisteredUser();
     this.state = {
       Event: {
         title: "",
@@ -59,11 +63,20 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
       registerMsg: null,
       isProceed: true
     };
-    this.getEventDetails();
+    if (this.props.EventId.toString() != 'NaN')
+      this.getEventDetails();
+    this.InitiateApplicationInsight();
+  }
 
+  public InitiateApplicationInsight = async (): Promise<void> => {
+    const localCache = new LocalStorageCache();
+    let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.props.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+    this._appInsights = new ApplicationInsights({ config: { instrumentationKey: appInstrumentkey } });
+    this._appInsights.loadAppInsights();
   }
   public dialogStyles = { main: { maxWidth: 800 } };
   public render(): React.ReactElement<IAthenaEventRegistrationProps> {
+    this._appInsights.trackEvent({ name: 'Athena Event Registration', properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", message: "Called From " } });
     let offset = moment().utcOffset();
     let start: any = this.state.Event.start;
     let end: any = this.state.Event.end;
@@ -151,7 +164,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
   public checkRegisteredUser = async (): Promise<void> => {
     return this.props.context.spHttpClient.get(
       this.props.context.pageContext.web.absoluteUrl +
-      "/_api/web/lists/getbytitle('" + this.props.listName + "')/Items/?$expand=AthenaEventAttendees&$select=AthenaEventID,AthenaEventAttendees/EMail&$filter=AthenaEventID eq " + this.props.EventId + " and AthenaEventAttendees/EMail eq '" + this.props.UserMail + "'",
+      "/_api/web/lists/getbytitle('" + this.props.listName + "')/Items/?$expand=AthenaEventAttendees&$select=AthenaEventID,AthenaEventAttendees/EMail,AthenaEventAttendees/ID&$filter=AthenaEventID eq " + this.props.EventId + " and AthenaEventAttendees/ID eq '" + this.props.UserId + "'",
       SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         return response.json();
@@ -159,7 +172,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
       .then((jsonResponse: any) => {
         if (jsonResponse.value.length > 0 && jsonResponse.value) {
           let AttendeeMail = jsonResponse.value[0].AthenaEventAttendees['EMail'];
-          if (AttendeeMail == this.props.UserMail) {
+          if (AttendeeMail.toLowerCase() == this.props.UserMail.toLowerCase()) {
             this.setState({
               disabled: true,
               registerMsg: strings.registerMessage,
@@ -177,7 +190,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
       })
       .catch(error => {
         console.log("Error while fetching data from list");
-        this.props.appInsightsProperty.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "checkRegisteredUser", error, "Event ID": this.props.EventId } });
+        this._appInsights.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "checkRegisteredUser", error, "Event ID": this.props.EventId } });
       });
   }
   public getEventDetails = async (): Promise<void> => {
@@ -207,7 +220,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         });
 
     } catch (error) {
-      this.props.appInsightsProperty.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "getEventDetails", error, "Event ID": this.props.EventId } });
+      this._appInsights.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "getEventDetails", error, "Event ID": this.props.EventId } });
       console.error(error);
     }
   }
@@ -224,11 +237,13 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
 
 
   private _OnRegister = async (): Promise<void> => {
+    this.setState({
+      disabled: true
+    });
     const a = await this.checkRegisteredUser();
     if (this.state.isProceed) {
       this.setState({
-        isLoading: true,
-        disabled: true
+        isLoading: true
       });
 
       this.GetGraphClient()
@@ -248,7 +263,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             }, (error, response: any) => {
               if (error) {
                 (console.log("Failed to create the item"));
-                this.props.appInsightsProperty.trackException({ exception: new Error("Failed to create the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Error loading Event list data", error, "Event ID": this.props.EventId } });
+                this._appInsights.trackException({ exception: new Error("Failed to create the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Error loading Event list data", error, "Event ID": this.props.EventId } });
                 this.setState({ isLoading: false });
               }
               if (response) {
