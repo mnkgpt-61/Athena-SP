@@ -72,7 +72,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showFilterPaneMobile: boolean;
     showtransparentBackgroundOnDesktop: boolean;
     showtransparentBackgroundOnMobile: boolean;
-    showBookmarksPane:boolean;
+    showBookmarksPane: boolean;
 
     userFilter: DynamicProperty<string>;
 }
@@ -97,7 +97,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
     private _appInsights: ApplicationInsights;
-    private webpartName="AthenaPowerBI";
+    private webpartName = "AthenaPowerBI";
     // private dataService: ListService.ListService;
     // @ts-ignore
     protected get propertiesMetadata(): IWebPartPropertiesMetadata {
@@ -112,12 +112,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (appInstrumentkey == null) {
             let dataService = new ListService.ListService(this.context, this.context.serviceScope);
             await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
-                .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+                .then((keyFetched: string) => { appInstrumentkey = keyFetched; })
                 .catch((err) => {
                     console.error("ERROR Getting Config json: " + JSON.stringify(err));
                 });
         }
-        this._appInsights = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
+        this._appInsights = new ApplicationInsights({ config: { instrumentationKey: appInstrumentkey } });
         this._appInsights.loadAppInsights();
         return super.onInit();
     }
@@ -133,7 +133,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
+        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -370,7 +370,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual(error);
-            this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId }});
+            this._appInsights.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.context.pageContext.user.email, component: this.webpartName, method: "REPORT RENDER", error, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         }
     }
 
@@ -493,6 +493,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     newWidth = Number((newHeight * 16 / 9).toFixed(0));
                     break;
             }
+
+            console.log("setWebPartHeight() window.innerheight: [" + window.innerHeight + "] barHeight: [" + barHeight + "] ");
+            console.log("setWebPartHeight() newHeight: [" + newHeight + "] newWidth: [" + newWidth + "]");
+
             this.domElement.style.height = newHeight + "px";
             this.domElement.style.width = newWidth + "px";
         }
@@ -514,6 +518,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")) {
             let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
             let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
+            console.log("getSuiteBarAndHeaderHeight() - SuiteNavPlaceholder ClientHeight: [" + document.getElementById("SuiteNavPlaceholder").clientHeight + "] OffsetHeight: [" + document.getElementById("SuiteNavPlaceholder").offsetHeight + "]");
+            console.log("getSuiteBarAndHeaderHeight() - spSiteHeader ClientHeight: [" + document.getElementById("spSiteHeader").clientHeight + "] OffsetHeight: [" + document.getElementById("spSiteHeader").offsetHeight + "]");
+
             return suiteBarHeight + headerHeight;
         }
         else {
@@ -770,7 +777,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 panes: {
                     pageNavigation: {
                         visible: this.properties.showPageNavigationDesktop,
-                        position:models.PageNavigationPosition.Left,
+                        position: models.PageNavigationPosition.Left,
                     },
                     filters: {
                         visible: this.properties.showFilterPaneDesktop,
@@ -778,7 +785,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     },
                     bookmarks: {
                         visible: this.properties.showBookmarksPane,
-                     }
+                    }
                 },
                 background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
             },
@@ -789,7 +796,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             configuration.settings.layoutType = models.LayoutType.MobilePortrait;
             configuration.settings.panes.filters.visible = this.properties.showFilterPaneMobile;
             configuration.settings.background = this.properties.showtransparentBackgroundOnMobile ? models.BackgroundType.Transparent : models.BackgroundType.Default;
-            configuration.settings.panes.bookmarks.visible=false;
+            configuration.settings.panes.bookmarks.visible = false;
         }
         if (true === BrowserUtilities.IsMobile() && isLandscape === true) {
             configuration.settings.panes.bookmarks.visible = false;
@@ -1324,9 +1331,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelEnableBookmarksPane,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: this.properties.showBookmarksPane=== true
+                                    checked: this.properties.showBookmarksPane === true
                                 }),
-                               
+
                             ],
                         },
                         {
