@@ -105,6 +105,14 @@
           "manifest": "./src/webparts/athenaEventRegistration/AthenaEventRegistrationWebPart.manifest.json"
         }
       ]
+    },
+    "athena-data-table-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaDataTable/AthenaDataTableWebPart.js",
+          "manifest": "./src/webparts/athenaDataTable/AthenaDataTableWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -123,6 +131,7 @@
     "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js",
     "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js",
     "AthenaEventsWebPartStrings": "lib/webparts/athenaEvents/loc/{locale}.js",
-    "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js"
+    "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js",
+    "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js"
   }
 }
