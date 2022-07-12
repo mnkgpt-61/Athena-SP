@@ -30,5 +30,6 @@ define([], function() {
     "PrevButtonLabel": "Previous",
     "NextButtonAriaLabel": "Go to the Next page",
     "PrevButtonAriaLabel": "Go to the Previous page",
+    "CategoryLabel":"Select Category"
   }
 });

@@ -9,4 +9,5 @@ export interface ICalendarService {
     Name: string;
     getEvents: () => Promise<ICalendarEvent[]>;
     listTitle:string;
+    categorySelected:string;
 }
