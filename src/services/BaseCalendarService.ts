@@ -11,6 +11,7 @@ export abstract class BaseCalendarService implements ICalendarService {
     public MaxTotal: number;
     public getEvents: () => Promise<ICalendarEvent[]>;
     public listTitle: string;
+    public categorySelected:string;
 
     protected fixAllDayEvents(events: ICalendarEvent[]): ICalendarEvent[] {
         events.forEach((event: ICalendarEvent) => {

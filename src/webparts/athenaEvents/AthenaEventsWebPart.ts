@@ -5,7 +5,7 @@ import {
   IPropertyPaneConfiguration, IPropertyPaneDropdownOption, PropertyPaneDropdown
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import * as strings from 'AthenaEventsWebPartStrings';
 import AthenaEvents from './components/AthenaEvents';
 import { IAthenaEventsProps } from './components/IAthenaEventsProps';
@@ -21,13 +21,17 @@ export interface IAthenaEventsWebPartProps {
   maxTotal: number;
   WebPartTitle: string;
   dateRange: DateRange;
+  category:string;
 
 }
 
 export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEventsWebPartProps> {
   private _listOptions: IPropertyPaneDropdownOption[];
   private _listOptionsLoading: boolean = true;
+  private _categoryOptionsDisable: boolean = true;
+  private _categoryOptions: IPropertyPaneDropdownOption[];
   private defaultListKeyValue: string = "KEY_HEADERTEXT_LIST";
+  private defaultCategoryKeyValue: string = "All";
   private dataService: ListService.ListService;
   private _themeProvider: ThemeProvider;
   private _themeVariant: IReadonlyTheme | undefined;
@@ -68,7 +72,8 @@ export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEv
         updateProperty: (value: string) => {
           this.properties.WebPartTitle = value;
         },
-        clientWidth: clientWidth
+        clientWidth: clientWidth,
+        category:this.properties.category
       }
     );
     ReactDom.render(element, this.domElement);
@@ -95,8 +100,44 @@ export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEv
     provider.EventRange = new CalendarEventRange(this.properties.dateRange);
     provider.MaxTotal = this.properties.maxTotal;
     provider.listTitle = this.properties.ListName;
+    provider.categorySelected=this.properties.category;
     return provider;
 
+  }
+  public getListFields(listName: string, filter: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + "/_api/web/lists/GetByTitle('" + listName + "')/fields" + filter, SPHttpClient.configurations.v1).then(listData => {
+        return listData.json().then((listDataJson) => {
+          resolve(listDataJson);
+        });
+      }).catch(err => {
+        reject(err);
+        // AppInsightsService.trackException(this.serviceScope, err);
+      });
+    });
+  }
+  
+  public BindCategoryDropdown(listName: string,defaultCategoryKeyValue:string)
+  {
+    return this.getListFields(listName, "?$filter=(EntityPropertyName eq 'Category')")
+      .then((response) => {
+        if (response.value[0].Choices && response.value[0].Choices.length > 0) {
+          var options: Array<IPropertyPaneDropdownOption> = new Array<IPropertyPaneDropdownOption>();
+          if (defaultCategoryKeyValue && defaultCategoryKeyValue.length > 0) {
+            options.push({ key: defaultCategoryKeyValue, text: defaultCategoryKeyValue });
+          }
+          var data=response.value[0].Choices;
+          data.forEach(element => {
+            options.push({ key: element, text: element });
+          });
+          return options;
+        }
+      })
+      .catch((err) => {
+        console.error("ERROR loading list : " + JSON.stringify(err));
+        this.context.statusRenderer.clearLoadingIndicator(this.domElement);
+        this.context.propertyPane.refresh();
+      });
   }
   protected onPropertyPaneConfigurationStart(): void {
     this.context.statusRenderer.displayLoadingIndicator(this.domElement, "");
@@ -106,6 +147,16 @@ export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEv
         this._listOptions = lists;
         this.context.propertyPane.refresh();
         this._listOptionsLoading = false;
+        if(this.properties.ListName)
+        {
+           this._categoryOptions=[];
+           this.BindCategoryDropdown(this.properties.ListName, this.defaultCategoryKeyValue)
+           .then((categories: IPropertyPaneDropdownOption[])=> {
+             this._categoryOptions=categories;
+             this._categoryOptionsDisable = false;
+             this.context.propertyPane.refresh();
+           });
+        }
       });
   }
 
@@ -113,11 +164,18 @@ export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEv
     if (propertyPath === 'listId') {
       super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
       this.properties.ListName = "";
+      this._categoryOptions=[];
       (this._listOptions).forEach(list => {
         if (list.key == newValue) {
           this.properties.ListName = list.text;
           return true;
         }
+      });
+      this.BindCategoryDropdown(this.properties.ListName, this.defaultCategoryKeyValue)
+      .then((categories: IPropertyPaneDropdownOption[])=> {
+        this._categoryOptions=categories;
+        this._categoryOptionsDisable = false;
+        this.context.propertyPane.refresh();
       });
     }
   }
@@ -137,6 +195,12 @@ export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEv
                   options: this._listOptions,
                   disabled: this._listOptionsLoading,
                   selectedKey: (this.properties.listId && this.properties.listId.length > 0 ? this.properties.listId : this.defaultListKeyValue)
+                }),
+                PropertyPaneDropdown('category', {
+                  label: strings.CategoryLabel,
+                  options: this._categoryOptions,
+                  disabled: this._categoryOptionsDisable,
+                  selectedKey: (this.properties.category && this.properties.category.length > 0 ? this.properties.category : this.defaultCategoryKeyValue)
                 }),
                 PropertyPaneDropdown("dateRange", {
                   label: strings.DateRangeFieldLabel,

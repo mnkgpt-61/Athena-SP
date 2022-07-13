@@ -14,4 +14,5 @@ export interface IAthenaEventsProps {
   themeVariant: IReadonlyTheme;
   clientWidth: number;
   isConfigured: boolean;
+  category:string;
 }

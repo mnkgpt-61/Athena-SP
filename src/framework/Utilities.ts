@@ -213,4 +213,39 @@ export class Utilities {
         }
         return '';
     }
+
+    /** utility function to check null or undefined */
+    public static isNullOrUndefined = (value: any) => value === null || value === undefined;
+
+   /* * @param {string} url
+    * @return {string}
+    */
+   public static sanitizeUrl(url) {
+       if (!url) {
+           return "about:blank";
+       }
+       var invalidProtocolRegex = /^(%20|\s)*(javascript|data|vbscript)/im;
+       var ctrlCharactersRegex = /[^\x20-\x7EÀ-ž]/gim;
+       var urlSchemeRegex = /^([^:]+):/gm;
+       var sanitizedUrl = url.replace(ctrlCharactersRegex, "").trim();
+       if (this._isRelativeUrlWithoutProtocol(sanitizedUrl)) {
+           return sanitizedUrl;
+       }
+       var urlSchemeParseResults = sanitizedUrl.match(urlSchemeRegex);
+       if (!urlSchemeParseResults) {
+           return sanitizedUrl;
+       }
+       var urlScheme = urlSchemeParseResults[0];
+       if (invalidProtocolRegex.test(urlScheme)) {
+           return "about:blank";
+       }
+    
+       return sanitizedUrl;
+   }
+   
+   public static _isRelativeUrlWithoutProtocol(url) {
+       var relativeFirstCharacters = [".", "/"];
+       return relativeFirstCharacters.indexOf(url[0]) > -1;
+   }
+
 }
