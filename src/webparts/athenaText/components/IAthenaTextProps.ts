@@ -3,4 +3,6 @@ export interface IAthenaTextProps {
   selectedStyle: number;
   themeVariant: any;
   textLayout: number;
+  position:any;
+  enableStickyText:boolean;
 }

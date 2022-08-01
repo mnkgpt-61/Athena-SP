@@ -5,6 +5,7 @@ define([], function() {
     "BasicGroupName": "General Properties",
     "DisplayesTextFieldLabel": "Displayed text",
     "StyleFieldLabel": "Text style",
-    "LayoutFieldLabel": "Text layout"
+    "LayoutFieldLabel": "Text layout",
+    "EnableStickyLabel":"Enable Sticky Text"
   }
 });

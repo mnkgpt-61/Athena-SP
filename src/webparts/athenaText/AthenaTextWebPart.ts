@@ -4,7 +4,8 @@ import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
   PropertyPaneTextField,
-  PropertyPaneDropdown
+  PropertyPaneDropdown,
+  PropertyPaneToggle
 } from '@microsoft/sp-property-pane';
 import {
   ThemeProvider,
@@ -16,29 +17,34 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import * as strings from 'AthenaTextWebPartStrings';
 import AthenaText from './components/AthenaText';
 import { IAthenaTextProps } from './components/IAthenaTextProps';
+import { BrowserUtilities } from '../../framework/BrowserUtilities';
 
 
 export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaTextProps> {
   private _themeProvider: ThemeProvider;
   private _themeVariant: IReadonlyTheme | undefined;
-
+  private _textPositionStyle = 'static';
   protected onInit(): Promise<void> {
     this._themeProvider = this.context.serviceScope.consume(ThemeProvider.serviceKey);
     this._themeVariant = this._themeProvider.tryGetTheme();
-  
     this._themeProvider.themeChangedEvent.add(this, this._handleThemeChangedEvent);
-  
     return super.onInit();
   }
 
   public render(): void {
+    if (BrowserUtilities.IsMobile() === false && this.properties.enableStickyText === true) {
+      this._textPositionStyle = 'fixed';
+    }
+    else { this._textPositionStyle = 'static'; }
     const element: React.ReactElement<IAthenaTextProps> = React.createElement(
       AthenaText,
       {
         displayedText: this.properties.displayedText,
         selectedStyle: this.properties.selectedStyle,
         themeVariant: this._themeVariant,
-        textLayout: this.properties.textLayout
+        textLayout: this.properties.textLayout,
+        position: this._textPositionStyle,
+        enableStickyText: this.properties.enableStickyText
       }
     );
 
@@ -91,12 +97,12 @@ export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaText
                     { key: "8", text: "Heading with uppercase 16px" },
                     { key: "9", text: "Heading 44px" },
                     { key: "10", text: "Heading 36px" },
-                    { key: "11", text: "Heading 32px" },                   
+                    { key: "11", text: "Heading 32px" },
                     { key: "12", text: "Heading 28px" },
                     { key: "13", text: "Heading 20px" },
-                    { key: "14", text: "Heading 16px" }                    
-                ],
-                selectedKey: "0",
+                    { key: "14", text: "Heading 16px" }
+                  ],
+                  selectedKey: "0",
                 }),
                 PropertyPaneDropdown('textLayout', {
                   label: strings.LayoutFieldLabel,
@@ -105,8 +111,11 @@ export default class AthenaTextWebPart extends BaseClientSideWebPart<IAthenaText
                     { key: "1", text: "Center" },
                     { key: "2", text: "Right" },
                     { key: "3", text: "Justify" }
-                ],
-                selectedKey: "0",
+                  ],
+                  selectedKey: "0",
+                }),
+                PropertyPaneToggle('enableStickyText', {
+                  label: strings.EnableStickyLabel
                 })
               ]
             }
