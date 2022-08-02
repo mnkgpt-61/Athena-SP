@@ -5,6 +5,7 @@ declare interface IAthenaTextWebPartStrings {
   DisplayesTextFieldLabel: string;
   StyleFieldLabel: string;
   LayoutFieldLabel: string;
+  EnableStickyLabel:string;
 }
 
 declare module 'AthenaTextWebPartStrings' {

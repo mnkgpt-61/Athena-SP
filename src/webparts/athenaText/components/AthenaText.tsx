@@ -11,17 +11,17 @@ export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
     lines.forEach((line, i) => {
       shownElements.push(<span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />);
       if (i < (lines.length - 1))
-        shownElements.push(<br/>);
+        shownElements.push(<br />);
     });
-    
+
     const { semanticColors } = this.props.themeVariant;
 
     return (
-      <div className={ styles.athenaText } style={{backgroundColor: semanticColors.bodyBackground}}>
-        <div className={ styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '') + ' ' +(this.props.textLayout > 0 ? styles['layout' + this.props.textLayout] : '')}>
-         
-         {shownElements}
-         
+      <div className={styles.athenaText} style={{ backgroundColor: semanticColors.bodyBackground, position: this.props.position }}>
+        <div className={styles.displayedText + ' ' + (this.props.selectedStyle > 0 ? styles['heading' + this.props.selectedStyle] : '') + ' ' + (this.props.textLayout > 0 ? styles['layout' + this.props.textLayout] : '')}>
+
+          {shownElements}
+
         </div>
       </div>
     );
