@@ -518,10 +518,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (document.getElementById("SuiteNavPlaceholder") && document.getElementById("spSiteHeader")) {
             let suiteBarHeight = document.getElementById("SuiteNavPlaceholder").offsetHeight;
             let headerHeight = document.getElementById("spSiteHeader").offsetHeight;
+            let commandBarHeight = document.getElementById("spCommandBar").offsetHeight;
+
             console.log("getSuiteBarAndHeaderHeight() - SuiteNavPlaceholder ClientHeight: [" + document.getElementById("SuiteNavPlaceholder").clientHeight + "] OffsetHeight: [" + document.getElementById("SuiteNavPlaceholder").offsetHeight + "]");
             console.log("getSuiteBarAndHeaderHeight() - spSiteHeader ClientHeight: [" + document.getElementById("spSiteHeader").clientHeight + "] OffsetHeight: [" + document.getElementById("spSiteHeader").offsetHeight + "]");
+            console.log("getSuiteBarAndHeaderHeight() - spCommandBar ClientHeight: [" + document.getElementById("spCommandBar").clientHeight + "] OffsetHeight: [" + document.getElementById("spCommandBar").offsetHeight + "]");
 
-            return suiteBarHeight + headerHeight;
+            return suiteBarHeight + headerHeight + commandBarHeight;
         }
         else {
             return 0;
