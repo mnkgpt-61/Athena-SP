@@ -589,7 +589,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.sort(this.GetSortOrder("displayName"));
             pagesByReportIdList.forEach(list => {
-                pagesByReportIdOptionList.push({ key: list.Name, text: list.displayName, index: i });
+                pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
             });
             this.setState({ pagesByReportIdOptionList });
         }

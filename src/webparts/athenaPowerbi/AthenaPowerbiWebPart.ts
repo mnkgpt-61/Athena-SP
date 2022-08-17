@@ -133,6 +133,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
+        console.log("Updated after upgrade");
         this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
