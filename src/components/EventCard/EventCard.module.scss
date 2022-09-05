@@ -26,6 +26,11 @@
   text-align: left;
   color: #000000;
   -webkit-text-stroke-width: thin;
+  overflow:hidden;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
 .eventDatetimeDetails{
   padding: 15px 0 5px;

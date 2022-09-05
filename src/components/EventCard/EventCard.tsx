@@ -44,7 +44,7 @@ export const EventCard = (props: IEventCardProps) => {
     styles: {
       root: {
         color: '#0078d4',
-        fontSize: '12px',
+        fontSize: '14px',
         fontWeight: 800
       }
     }
@@ -132,7 +132,7 @@ export const EventCard = (props: IEventCardProps) => {
               </div>
 
               <div className={styles.detailsContainer}>
-                <p className={styles.eventLocation}>
+                <p className={styles.eventLocation} title={location}>
                   <i className="ms-Icon ms-Icon--POI" aria-hidden="true" style={iconStyles}></i>
                   {location}
                 </p>
