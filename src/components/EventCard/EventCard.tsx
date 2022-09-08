@@ -82,8 +82,10 @@ export const EventCard = (props: IEventCardProps) => {
                 themeVariant={themeVariant}
               />
             </div>
+            
             <div style={{ width: "228px" }}>
-              <div className={styles.title} style={themeVariant && { color: textColor }}>{title}</div>
+            <div className={styles.eventTypeNarrow}>{category}</div>
+              <div className={styles.title} style={themeVariant && { color: textColor }} title={title}>{title}</div>
               <div className={styles.datetime} style={themeVariant && { color: subTextColor }}>{dateString} ({userTZName})</div>
             </div>
             <div>

@@ -108,7 +108,9 @@
 }
 
 .box.boxIsSmall {
-  height: 62px;
+  min-height: 84px;
+  max-height: 100px;
+  //height: 62px;
   width: 62px;
 
   .month {

@@ -4,7 +4,6 @@
   width: 90%;
   height: 29px;
   font-family: Segoe UI,SegoeUI;
-  //margin-bottom: 5px;
   margin: 0 0 10px 3px;
   font-size: 14px;
   font-weight: 600;
@@ -16,6 +15,18 @@
   color: #000000;
   -webkit-text-stroke-width: thin;
 }
+.eventTypeNarrow{
+  width: 90%;
+  height: 23px;
+  font-family: Segoe UI,SegoeUI;
+  font-size: 12px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  color :#ffcad4;
+ 
+}
+
 .eventLocation{
   width: 200px;
   height: 19px;
@@ -98,9 +109,10 @@
   padding: 20px 20px 0 20px;
 }
 .regbtn{
-  margin-left: 30px;
+  margin-left: 20px;
   font-size: 12px;
   font-weight: 800px;
+  margin-right: 8px;
   }
   
 .cardWrapper {
@@ -173,6 +185,11 @@
   line-height: 19px;
   color:#0078d4 !important;
   -webkit-text-stroke-width: thin;
+  overflow:hidden;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
 
 .category,
@@ -205,7 +222,7 @@
 .addToMyCalendar,
 .title {
   font-weight: 700;
-  color:#0078d4// $ms-color-neutralPrimary;
+  color:#0078d4;
 }
 
 .addToMyCalendar {
@@ -241,7 +258,7 @@
   display: -ms-flexbox;
   display: flex;
   max-width: 320px;
-  height: 68px;
+ height:auto;
 }
 
 .rootIsActionable {
