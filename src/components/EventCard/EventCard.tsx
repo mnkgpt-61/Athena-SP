@@ -43,7 +43,7 @@ export const EventCard = (props: IEventCardProps) => {
     iconName: 'AddEvent',
     styles: {
       root: {
-        color: '#0078d4',
+        color: '#FBB0B8',
         fontSize: '14px',
         fontWeight: 800
       }
@@ -54,7 +54,8 @@ export const EventCard = (props: IEventCardProps) => {
     height: '16px',
     marginRight: '10px',
     fontSize: 'Medium',
-    fontWeight: 600
+    fontWeight: 500,
+    verticalAlign: 'top'
   };
   if (isNarrow) {
 
@@ -82,15 +83,15 @@ export const EventCard = (props: IEventCardProps) => {
                 themeVariant={themeVariant}
               />
             </div>
-            
+
             <div style={{ width: "228px" }}>
-            <div className={styles.eventTypeNarrow}>{category}</div>
+              <div className={styles.eventTypeNarrow}>{category}</div>
               <div className={styles.title} style={themeVariant && { color: textColor }} title={title}>{title}</div>
               <div className={styles.datetime} style={themeVariant && { color: subTextColor }}>{dateString} ({userTZName})</div>
             </div>
             <div>
               <ActionButton
-                className={styles.regbtn}
+                className={styles.regbtnCompactCard}
                 style={themeVariant && { color: textColor }}
                 iconProps={addEventIcon}
                 ariaLabel={strings.RegisterAriaLabel}
@@ -104,7 +105,7 @@ export const EventCard = (props: IEventCardProps) => {
       </div>
     );
   } else {
-     return (
+    return (
       <div>
         <div
           className={css(styles.box)}
@@ -139,7 +140,7 @@ export const EventCard = (props: IEventCardProps) => {
                   {location}
                 </p>
                 <p className={styles.eventType}>
-                  <i className="ms-Icon ms-Icon--AddOnlineMeeting" aria-hidden="true" style={iconStyles}></i>
+                  <i className="ms-Icon ms-Icon--Backlog" aria-hidden="true" style={iconStyles}></i>
                   {category}
                 </p>
 
@@ -149,7 +150,7 @@ export const EventCard = (props: IEventCardProps) => {
                 <div className={styles.cardfooteritem}></div>
                 <div className={styles.cardfooteritem}>
                   <ActionButton
-                    className={styles.addToMyCalendar}
+                    className={styles.regbtnNormalCard}
                     iconProps={addEventIcon}
                     ariaLabel={strings.RegisterAriaLabel}
                     onClick={selectedEvent}
