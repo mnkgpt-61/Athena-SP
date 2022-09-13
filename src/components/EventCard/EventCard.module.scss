@@ -1,10 +1,9 @@
 @import '~office-ui-fabric-react/dist/sass/References.scss';
 
-.eventType{
+.eventType {
   width: 90%;
   height: 29px;
-  font-family: Segoe UI,SegoeUI;
-  //margin-bottom: 5px;
+  font-family: Segoe UI, SegoeUI;
   margin: 0 0 10px 3px;
   font-size: 14px;
   font-weight: 600;
@@ -16,25 +15,50 @@
   color: #000000;
   -webkit-text-stroke-width: thin;
 }
-.eventLocation{
+
+.eventTypeNarrow {
+  width: 90%;
+  //height: 23px;
+  font-family: Segoe UI, SegoeUI;
+  font-size: 11px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-style: normal;
+  color: #000000;
+  display: inline-block;
+  width: fit-content;
+  height: fit-content;
+  background-color: #ffcad4;
+  text-transform: uppercase;
+
+}
+
+.eventLocation {
   width: 200px;
   height: 19px;
   margin: 0 0 10px 0px;
-  font-family: Segoe UI,SegoeUI;
+  font-family: Segoe UI, SegoeUI;
   font-size: 14px;
   font-weight: 600 !important;
   text-align: left;
   color: #000000;
   -webkit-text-stroke-width: thin;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
-.eventDatetimeDetails{
+
+.eventDatetimeDetails {
   padding: 15px 0 5px;
 }
-.titleDate{
+
+.titleDate {
   width: 90%;
   height: 24px;
   margin: -40px 0 15px 25px;
-  font-family: Segoe UI,SegoeUI;
+  font-family: Segoe UI, SegoeUI;
   font-size: 14px;
   font-weight: 600;
   font-stretch: normal;
@@ -45,10 +69,11 @@
   color: #000000;
   -webkit-text-stroke-width: thin;
 }
-.cardheading{
-  font-family: Segoe UI,SegoeUI;
+
+.cardheading {
+  font-family: Segoe UI, SegoeUI;
   font-size: 18px;
-  color: #0078d4;
+  color: #FBB0B8;
   padding: 2px 0;
   max-height: 3.6em;
   line-height: 1.1em;
@@ -58,9 +83,10 @@
   -webkit-text-stroke-width: thin;
   width: 100%;
   height: 3.2em;
-  font-weight:700;
+  font-weight: 700;
 }
-.cardfooter{
+
+.cardfooter {
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-between;
@@ -69,35 +95,40 @@
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
 }
-.cardfooteritem{
+
+.cardfooteritem {
   align-items: center;
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
   justify-content: flex-end;
 }
-.overlaytext{
+
+.overlaytext {
   font-size: 12px;
   font-weight: 100;
   padding-top: 10px;
-  overflow:hidden;
+  overflow: hidden;
   overflow-wrap: break-word;
   -webkit-line-clamp: 3;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  height:5.3em;
+  height: 5.3em;
 }
-.box{
-  box-shadow : #00000021 0px 1.6px 3.6px 0px, rgba(0,0,0,0.11) 0px 0.3px 0.9px 0px;
-  border:1px solid rgb(237,235,233);
+
+.box {
+  box-shadow: #00000021 0px 1.6px 3.6px 0px, rgba(0, 0, 0, 0.11) 0px 0.3px 0.9px 0px;
+  border: 1px solid rgb(237, 235, 233);
   padding: 20px 20px 0 20px;
 }
-.regbtn{
-  margin-left: 30px;
+
+.regbtnCompactCard {
+  margin-left: 20px;
   font-size: 12px;
   font-weight: 800px;
-  }
-  
+  margin-right: 8px;
+}
+
 .cardWrapper {
   border: 1px solid;
   border-color: transparent;
@@ -122,9 +153,9 @@
 
 .cardWrapper .dateBox {
   border-color: $ms-color-neutralLight;
-  box-shadow : #00000021 0px 1.6px 3.6px 0px, #0000001c 0px 0.3px 0.9px 0px;
-  border:1px solid rgb(237,235,233);
- 
+  box-shadow: #00000021 0px 1.6px 3.6px 0px, #0000001c 0px 0.3px 0.9px 0px;
+  border: 1px solid rgb(237, 235, 233);
+
 }
 
 .normalCard .dateBoxContainer {
@@ -137,7 +168,7 @@
   -ms-flex-align: center;
   align-items: center;
   border-bottom: 1px solid #d3d3d3;
-  background-color: rgb(243,242,241);
+  background-color: rgb(243, 242, 241);
 }
 
 .normalCard .category {
@@ -147,9 +178,9 @@
 .compactCard .dateBox {
   margin: auto 14px auto 0;
   min-width: 64px;
-  box-shadow: #00000021 0px 1.6px 3.6px 0px, rgba(0,0,0,0.11) 0px 0.3px 0.9px 0px;
-  border:1px solid rgb(237,235,233);
- 
+  box-shadow: #00000021 0px 1.6px 3.6px 0px, rgba(0, 0, 0, 0.11) 0px 0.3px 0.9px 0px;
+  border: 1px solid rgb(237, 235, 233);
+
 }
 
 [dir=rtl] .compactCard .dateBox {
@@ -166,8 +197,13 @@
   margin: 0 0 3px;
   max-height: 38px;
   line-height: 19px;
-  color:#0078d4 !important;
+  color: #000000 !important;
   -webkit-text-stroke-width: thin;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
 
 .category,
@@ -180,7 +216,7 @@
   white-space: normal;
   word-wrap: normal;
   height: 18px;
-  
+
 }
 
 .category,
@@ -197,46 +233,46 @@
   overflow: hidden;
 }
 
-.addToMyCalendar,
+.regbtnNormalCard,
 .title {
   font-weight: 700;
-  color:#0078d4// $ms-color-neutralPrimary;
+  color: #FBB0B8;
 }
 
-.addToMyCalendar {
+.regbtnNormalCard {
   font-size: 12px;
   margin-top: 10px;
 }
 
-[dir=ltr] .addToMyCalendar {
+[dir=ltr] .regbtnNormalCard {
   margin-left: -8px;
 }
 
-[dir=rtl] .addToMyCalendar {
+[dir=rtl] .regbtnNormalCard {
   margin-right: -8px;
 }
 
 .root {
-    width: 100%;
-    align-items: center;
-    -webkit-font-smoothing: antialiased;
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-    max-width: 320px;
-    min-width: 206px;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    position: relative;
-  }
+  width: 100%;
+  align-items: center;
+  -webkit-font-smoothing: antialiased;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  max-width: 320px;
+  min-width: 206px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  position: relative;
+}
 
 .rootIsCompact {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
   max-width: 320px;
-  height: 68px;
+  height: auto;
 }
 
 .rootIsActionable {
@@ -270,4 +306,3 @@
 .location {
   color: $ms-color-neutralSecondary;
 }
-

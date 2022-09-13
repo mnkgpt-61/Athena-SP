@@ -1,6 +1,6 @@
 @import '~office-ui-fabric-react/dist/sass/References.scss';
 
-.datestyles{
+.datestyles {
   height: 24px;
   margin-bottom: -5px;
   white-space: nowrap;
@@ -15,7 +15,8 @@
   margin-right: 12px;
   margin-left: 14px;
 }
-.dsupdiv{
+
+.dsupdiv {
   height: 162px;
   display: flex;
   flex-flow: column nowrap;
@@ -36,7 +37,7 @@
   -ms-flex-align: center;
   align-items: center;
   text-align: center;
-  width:-webkit-fill-available;
+  width: -webkit-fill-available;
 }
 
 .box.boxIsSingleDay {
@@ -108,7 +109,8 @@
 }
 
 .box.boxIsSmall {
-  height: 62px;
+  min-height: 84px;
+  max-height: 100px;
   width: 62px;
 
   .month {
