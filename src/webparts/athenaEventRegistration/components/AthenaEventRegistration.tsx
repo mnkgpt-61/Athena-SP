@@ -15,7 +15,7 @@ import { Constants } from '../../../framework/Constants';
 const blockOverlayClick = {
   isBlocking: true,
 };
-const dialogContentinfo = {
+let dialogContentinfo = {
   type: DialogType.largeHeader,
   title: strings.SuccessTitle,
   subText: strings.SuccessSubTitle
@@ -39,6 +39,7 @@ const DetailsIconClass = mergeStyles({
 
 var UserTimeZone = moment.tz.guess();
 var userTZName = moment.tz(UserTimeZone).zoneAbbr();
+var isStopLoading = true;
 export default class AthenaEventRegistration extends React.Component<IAthenaEventRegistrationProps, IAthenaEventRegistrationState> {
   private _appInsights: ApplicationInsights;
   constructor(props: IAthenaEventRegistrationProps, state: IAthenaEventRegistrationState) {
@@ -55,13 +56,24 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         location: "",
         description: "",
         url: "",
-        athenaEventOrganizerId: 0
+        athenaEventOrganizerId: 0,
+        maximunCapacity: 0
       },
       disabled: false,
+      disabledRegistration: true,
       isLoading: false,
       isShow: false,
       registerMsg: null,
-      isProceed: true
+      isProceed: true,
+      noofPersonsEnrolled: 0,
+      nextWaitingNumber: 0,
+      RegistrationStatus: null,
+      UserWaitingNumber: 0,
+      EventRegisterItemId: 0,
+      NextUserRegisterItemId: 0,
+      NextUserRegisterUserId: 0,
+      UpdateNoofPersonsEnrolled: 0,
+      hideConfirmDialog: true
     };
     if (this.props.EventId.toString() != 'NaN')
       this.getEventDetails();
@@ -89,7 +101,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     return (
       <div className={styles.athenaEventRegistration}>
         <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
-          <Spinner label="In Progress..." size={SpinnerSize.large} />
+          <Spinner label={strings.LoadingText} size={SpinnerSize.large} />
         </div>
         <div>
           <Dialog
@@ -99,7 +111,23 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             styles={this.dialogStyles}
             modalProps={blockOverlayClick}>
             <DialogFooter>
-              <PrimaryButton onClick={this._navigatePage} text="OK" />
+              <PrimaryButton onClick={this._navigatePage} text={strings.OK} />
+            </DialogFooter>
+          </Dialog>
+          <Dialog
+            hidden={this.state.hideConfirmDialog}
+            onDismiss={this.handleClose()} 
+            dialogContentProps={{
+              type: DialogType.close,
+              subText:strings.CancelConfirm
+            }}
+            modalProps={{
+              isBlocking: false,
+              styles: { main: { maxWidth: 450 } },
+            }}
+          >
+            <DialogFooter>
+              <PrimaryButton onClick={this._closeDialog} text={strings.Yes }/>
             </DialogFooter>
           </Dialog>
         </div>
@@ -147,7 +175,8 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
               <div>
                 <Stack horizontal tokens={stackTokens}>
                   <PrimaryButton text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
-                  <PrimaryButton text={strings.backBtn} onClick={this._OnCancel} />
+                  <PrimaryButton text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
+                  <PrimaryButton text={strings.backBtn} onClick={this._OnBack} />
                 </Stack>
                 <div style={{ marginTop: "2em", color: "green" }}>
                   {this.state.registerMsg}
@@ -164,7 +193,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
   public checkRegisteredUser = async (): Promise<void> => {
     return this.props.context.spHttpClient.get(
       this.props.context.pageContext.web.absoluteUrl +
-      "/_api/web/lists/getbytitle('" + this.props.listName + "')/Items/?$expand=AthenaEventAttendees&$select=AthenaEventID,AthenaEventAttendees/EMail,AthenaEventAttendees/ID&$filter=AthenaEventID eq " + this.props.EventId + " and AthenaEventAttendees/ID eq '" + this.props.UserId + "'",
+      "/_api/web/lists/getbytitle('" + this.props.listName + "')/Items/?$expand=AthenaEventAttendees&$select=AthenaEventID,AthenaEventAttendees/EMail,AthenaEventAttendees/ID,AthenaAttendeesStatus,ID&$filter=AthenaEventID eq " + this.props.EventId + " and AthenaEventAttendees/ID eq '" + this.props.UserId + "'",
       SPHttpClient.configurations.v1)
       .then((response: SPHttpClientResponse) => {
         return response.json();
@@ -173,20 +202,38 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         if (jsonResponse.value.length > 0 && jsonResponse.value) {
           let AttendeeMail = jsonResponse.value[0].AthenaEventAttendees['EMail'];
           if (AttendeeMail.toLowerCase() == this.props.UserMail.toLowerCase()) {
-            this.setState({
-              disabled: true,
-              registerMsg: strings.registerMessage,
-              isProceed: false
-            });
+            if (jsonResponse.value[0].AthenaAttendeesStatus == strings.CancelStatus) {
+              this.setState({
+                disabled: true,
+                disabledRegistration: true,
+                registerMsg: strings.registerCancelMessage,
+                isProceed: false,
+                RegistrationStatus: jsonResponse.value[0].AthenaAttendeesStatus,
+                EventRegisterItemId: jsonResponse.value[0].ID
+              });
+            }
+            else
+              this.setState({
+                disabled: true,
+                disabledRegistration: false,
+                registerMsg: strings.registerMessage,
+                isProceed: false,
+                RegistrationStatus: jsonResponse.value[0].AthenaAttendeesStatus,
+                EventRegisterItemId: jsonResponse.value[0].ID
+              });
           }
           else {
             this.setState({
               disabled: false,
+              disabledRegistration: true,
               registerMsg: "",
-              isProceed: true
+              isProceed: true,
+              RegistrationStatus: jsonResponse.value[0].AthenaAttendeesStatus,
+              EventRegisterItemId: jsonResponse.value[0].ID
             });
           }
         }
+
       })
       .catch(error => {
         console.log("Error while fetching data from list");
@@ -214,8 +261,11 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
               allDay: Data.AllDay,
               location: Data.Location,
               category: Data.Category,
-              athenaEventOrganizerId: Data.AthenaEventOrganizerId
-            }
+              athenaEventOrganizerId: Data.AthenaEventOrganizerId,
+              maximunCapacity: Data.AthenaMaximumCapacity,
+            },
+            noofPersonsEnrolled: Data.AthenaNoofPersonsEnrolled,
+            nextWaitingNumber: Data.AthenaCurrentWaitingNumber
           });
         });
 
@@ -234,8 +284,6 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
           return graphClient;
         });
   }
-
-
   private _OnRegister = async (): Promise<void> => {
     this.setState({
       disabled: true
@@ -245,7 +293,31 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
       this.setState({
         isLoading: true
       });
-
+      await this.getEventDetails();
+      if (this.state.Event.maximunCapacity - this.state.noofPersonsEnrolled > 0) {
+        let enrolledNumber = this.state.noofPersonsEnrolled + 1;
+        this.setState({
+          UpdateNoofPersonsEnrolled: enrolledNumber,
+          RegistrationStatus: strings.EnrolledStatus
+        });
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.SuccessTitle,
+          subText: strings.SuccessSubTitle
+        };
+      }
+      else {
+        let waitingNumber = this.state.nextWaitingNumber + 1;
+        this.setState({
+          nextWaitingNumber: waitingNumber,
+          RegistrationStatus: strings.WaitingStatus
+        });
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.SuccessTitle,
+          subText: strings.SuccessWaiting
+        };
+      }
       this.GetGraphClient()
         .then(graph => {
           return graph.api('/sites/' + this.props.context.pageContext.site.id + '/lists/' + this.props.listName + '/items')
@@ -258,12 +330,15 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                 "AthenaEventStartTime": this.state.Event.start,
                 "AthenaEventEndTime": this.state.Event.end,
                 "AthenaEventAttendeesLookupId": this.props.UserId,
-                "AthenaEventOrganizerLookupId": this.state.Event.athenaEventOrganizerId
+                "AthenaEventOrganizerLookupId": this.state.Event.athenaEventOrganizerId,
+                "AthenaAttendeesStatus": this.state.RegistrationStatus,
+                "AthenaWaitingNumber": this.state.nextWaitingNumber,
+                "UpdateNoofPersonsEnrolled": this.state.UpdateNoofPersonsEnrolled
               }
             }, (error, response: any) => {
               if (error) {
                 (console.log("Failed to create the item"));
-                this._appInsights.trackException({ exception: new Error("Failed to create the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Error loading Event list data", error, "Event ID": this.props.EventId } });
+                this._appInsights.trackException({ exception: new Error("Failed to create the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Error loading Event list data", error:error, "Event ID": this.props.EventId } });
                 this.setState({ isLoading: false });
               }
               if (response) {
@@ -271,15 +346,154 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                 this.setState({ isShow: true });
               }
             });
-
         });
+      
     }
+  }
 
+  private _OnCancel = async (): Promise<void> => {
+    this.setState({
+      hideConfirmDialog: false,
+      disabledRegistration: true
+    });
+  }
+  private _closeDialog = async (): Promise<void> => {
+    this.setState({
+      isLoading: true
+    });
+    this.setState({
+      hideConfirmDialog: true
+    });
+    await this.getEventDetails();
+    switch (this.state.RegistrationStatus) {
+      case strings.EnrolledStatus:
+        if (this.state.Event.maximunCapacity - this.state.noofPersonsEnrolled > 0) {
+          let enrolledNumber = this.state.noofPersonsEnrolled - 1;
+          const itemFieldsEnrolledCase: any = {
+            "AthenaAttendeesStatus": strings.CancelStatus,
+            "AthenaWaitingNumber": null,
+            "UpdateNoofPersonsEnrolled": enrolledNumber
+          };
+          dialogContentinfo = {
+            type: DialogType.largeHeader,
+            title: strings.CancelRegistrationTitle,
+            subText: strings.CancelRegistrationSubTitle
+          };
+          await this._updateEventAttendeesItem(itemFieldsEnrolledCase, true);
+        }
+        //Assign Next waiting member
+        else {
+          await this.getNextWaitingUser();
+        }
+        break;
+      case strings.WaitingStatus:
+        const itemDefinition: any = {
+          "AthenaAttendeesStatus": strings.CancelStatus,
+          "AthenaWaitingNumber": null,
+          "UpdateNoofPersonsEnrolled": this.state.noofPersonsEnrolled
+        };
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.CancelRegistrationTitle,
+          subText: strings.CancelRegistrationSubTitle
+        };
+        await this._updateEventAttendeesItem(itemDefinition, true);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private async _updateEventAttendeesItem(itemDefinition, isLoadingtobeStop): Promise<any> {
+    try{
+    let itemId = this.state.EventRegisterItemId;
+    const fullUrl = this.props.context.pageContext.web.absoluteUrl +
+      `/_api/web/lists/getByTitle('` + this.props.listName + `')/Items(${itemId})`;
+    const headers: any = {
+      'X-HTTP-Method': 'MERGE',
+      'IF-Match': '*'
+    };
+    const spHttpClientOption: ISPHttpClientOptions = {
+      'body': JSON.stringify(itemDefinition),
+      'headers': headers
+    };
+    this.props.context.spHttpClient.post(fullUrl, SPHttpClient.configurations.v1, spHttpClientOption)
+      .then((response: SPHttpClientResponse) => {
+        if (response.status === 204) {
+          if (isLoadingtobeStop) {
+            this.setState({ isLoading: false });
+            this.setState({ isShow: true });
+          }
+          return true;
+        }
+        else {
+          this._appInsights.trackException({ exception: new Error("Failed to update the item in AthenaEventAttendees list"), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "Failed to update the item in AthenaEventAttendees list",errorcode:response.status, "Event ID": this.props.EventId } });
+          this.setState({ isLoading: false });
+          return false;
+        }
+      });
+    } 
+    catch(error) {
+      console.log("Failed to update the item in AthenaEventAttendees list");
+      this._appInsights.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "update the item in AthenaEventAttendees list", error, "Event ID": this.props.EventId } });
+    }
+  }
+ 
+  public getNextWaitingUser = async (): Promise<void> => {
+    return this.props.context.spHttpClient.get(
+      this.props.context.pageContext.web.absoluteUrl +
+      "/_api/web/lists/getbytitle('" + this.props.listName + "')/Items/?$top=1&$orderby=AthenaWaitingNumber asc&$filter=AthenaEventID eq " + this.props.EventId + " and AthenaAttendeesStatus eq '" + strings.WaitingStatus + "'",
+      SPHttpClient.configurations.v1)
+      .then((response: SPHttpClientResponse) => {
+        return response.json();
+      })
+      .then(async (jsonResponse: any) => {
+        if (jsonResponse.value.length > 0 && jsonResponse.value) {
+          let Data = jsonResponse.value[0];
+          const itemCancelCase: any = {
+            "AthenaAttendeesStatus": strings.CancelStatus,
+            "AthenaWaitingNumber": null,
+            "UpdateNoofPersonsEnrolled": this.state.noofPersonsEnrolled,
+            "IsNextWaitingUserAvailble": "Yes",
+            "NextUserRegisterItemId": Data.ID
+          };
+          dialogContentinfo = {
+            type: DialogType.largeHeader,
+            title: strings.CancelRegistrationTitle,
+            subText: strings.CancelRegistrationSubTitle
+          };
+          await this._updateEventAttendeesItem(itemCancelCase, true);
+        }
+        else {
+          let enrolledNumber = this.state.noofPersonsEnrolled - 1;
+          const itemNextWaitingCancelCase: any = {
+            "AthenaAttendeesStatus": strings.CancelStatus,
+            "AthenaWaitingNumber": null,
+            "UpdateNoofPersonsEnrolled": enrolledNumber
+          };
+          dialogContentinfo = {
+            type: DialogType.largeHeader,
+            title: strings.CancelRegistrationTitle,
+            subText: strings.CancelRegistrationSubTitle
+          };
+          await this._updateEventAttendeesItem(itemNextWaitingCancelCase, true);
+        }
+      })
+      .catch(error => {
+        console.log("Error while fetching data from list");
+        this._appInsights.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.props.context.pageContext.user.email, component: "Event Registration", method: "checkRegisteredUser", error, "Event ID": this.props.EventId } });
+      });
   }
   private _navigatePage = () => {
     window.location.href = this.props.RedirectUrl;
   }
-  private _OnCancel = () => {
+  private _OnBack = () => {
     window.location.href = this.props.RedirectUrl;
+  }
+  private handleClose = () => () => {  
+    this.setState({
+      hideConfirmDialog: true,
+      disabledRegistration: false
+    });
   }
 }

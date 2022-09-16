@@ -10,6 +10,18 @@ declare interface IAthenaEventRegistrationWebPartStrings {
   registerMessage:string;
   registerBtn:string;
   backBtn:string;
+  SuccessWaiting:string;
+  cancelBtn:string;
+  EnrolledStatus:string;
+  WaitingStatus:string;
+  CancelStatus:string;
+  CancelRegistrationSubTitle:string;
+  CancelRegistrationTitle:string;
+  registerCancelMessage:string;
+  CancelConfirm:string;
+  OK:string;
+  Yes:string;
+  LoadingText:string;
 }
 
 declare module 'AthenaEventRegistrationWebPartStrings' {
