@@ -18,8 +18,8 @@ define([], function () {
     "CancelStatus": "Cancelled",
     "CancelRegistrationTitle": "Sorry to see you go",
     "CancelRegistrationSubTitle":"Your registration has been cancelled.",
-    "registerCancelMessage": "You have already Cancelled your Registration once !",
-    "CancelConfirm":"Are you sure you want to Cancel your registration?",
+    "registerCancelMessage": "You have already cancelled your registration once !",
+    "CancelConfirm":"Are you sure you want to cancel your registration?",
     "OK":"OK",
     "Yes":"Yes",
     "LoadingText":"In Progress...."
