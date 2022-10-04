@@ -22,6 +22,7 @@ declare interface IAthenaEventRegistrationWebPartStrings {
   OK:string;
   Yes:string;
   LoadingText:string;
+  CancelTitle:string;
 }
 
 declare module 'AthenaEventRegistrationWebPartStrings' {

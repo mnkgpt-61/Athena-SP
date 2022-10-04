@@ -19,10 +19,11 @@ define([], function () {
     "CancelRegistrationTitle": "Sorry to see you go",
     "CancelRegistrationSubTitle":"Your registration has been cancelled.",
     "registerCancelMessage": "You have already cancelled your registration once !",
-    "CancelConfirm":"Are you sure you want to cancel your registration?",
+    "CancelConfirm":"Are you sure you want to cancel your registration? Please be aware you cannot enroll again for the same training if you cancel",
     "OK":"OK",
     "Yes":"Yes",
-    "LoadingText":"In Progress...."
+    "LoadingText":"In Progress....",
+    "CancelTitle":"Confirmation"
   }
 });
 

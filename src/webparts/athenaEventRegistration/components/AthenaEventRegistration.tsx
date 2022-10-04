@@ -119,7 +119,8 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             onDismiss={this.handleClose()} 
             dialogContentProps={{
               type: DialogType.close,
-              subText:strings.CancelConfirm
+              subText:strings.CancelConfirm,
+              title:strings.CancelTitle
             }}
             modalProps={{
               isBlocking: false,
