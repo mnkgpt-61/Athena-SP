@@ -12,7 +12,7 @@ define([], function () {
     "registerBtn": "Register Now",
     "backBtn": "Back",
     "SuccessWaiting": "Since all allocated seats are full, You are on Waiting List",
-    "cancelBtn": "Cancel Registeration",
+    "cancelBtn": "Cancel registration",
     "EnrolledStatus": "Enrolled",
     "WaitingStatus": "On Waiting List",
     "CancelStatus": "Cancelled",
