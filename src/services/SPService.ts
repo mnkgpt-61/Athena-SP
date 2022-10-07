@@ -17,6 +17,7 @@ export class SPService {
                         options.push({ key: defaultKey, text: defaultKeyText });
                     }
                     return response.json().then((data) => {
+                        
                         data.value.forEach(list => {
                             options.push({ key: list.Id, text: list.Title });
                         });
@@ -34,6 +35,8 @@ export class SPService {
             let expandQuery: any[] = [];
             let listItems = [];
             let items: any;
+            let isdocLibrary=false;
+           
             for (var i = 0; i < selectedFields.length; i++) {
                 switch (selectedFields[i].fieldType) {
                     case 'SP.FieldUser':
@@ -49,6 +52,7 @@ export class SPService {
                             selectQuery.push('File/Name');
                             expandQuery.push('File/Name');
                             selectQuery.push('FileRef');
+                            isdocLibrary=true;
                         }
                         else {
                             selectQuery.push('Attachments,AttachmentFiles');
@@ -70,6 +74,13 @@ export class SPService {
             while (items.hasNext) {
                 items = await items.getNext();
                 listItems = [...listItems, ...items.results];
+            }
+            if (isdocLibrary) {
+
+                
+                    var newArray = listItems.filter((value)=>value.FileRef.split(/[#?]/)[0].split('.').pop().trim() != value.FileRef);
+               console.log(newArray);
+               listItems=newArray;
             }
             return listItems;
         } catch (err) {
@@ -123,7 +134,7 @@ export class SPService {
             const allFields: any[] = await _web.lists
                 .getById(selectedList)
                 .fields
-                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments'")
+                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments' and InternalName ne '_ExtendedDescription' and Title ne 'Audience'")
                 .get();
             return allFields;
         }

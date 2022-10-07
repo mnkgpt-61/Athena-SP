@@ -90,6 +90,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       /** Format list items for data grid */
       listItems = listItems && listItems.map(item => ({
         id: item.Id, ...fields.reduce((ob, f) => {
+          if(f.key=="FileLeafRef"){
+            ob[f.key] = this.formatColumnValue(item.FileRef,"FileLeafRef");
+          }
+          else
           ob[f.key] = item[f.key] ? this.formatColumnValue(item[f.key], f.fieldType) : '-';
           return ob;
         }, {})
@@ -115,6 +119,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   public formatColumnValue(value: any, type: string) {
+    
     if (!value) {
       return value;
     }
@@ -145,11 +150,19 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       case 'SP.FieldComputed':
         value = value;
         break;
-      case 'SP.FieldUrl':
-        let url = value['Url'];
-        let description = value['Description'];
-        value = <RenderImageOrLink url={url} description={description}></RenderImageOrLink>;
+      case 'FileLeafRef':
+        let url1 = value;
+        
+        let lengthArray=value.split('/').length;
+        let docname1=value.split('/')[lengthArray-1];
+        value = <RenderImageOrLink url={url1} description={docname1} ></RenderImageOrLink>;
+       
         break;
+        case 'SP.FieldUrl':
+          let url = value['Url'];
+          let description = value['Description'];
+          value = <RenderImageOrLink url={url} description={description}></RenderImageOrLink>;
+          break;
       case 'SP.FieldLocation':
         value = JSON.parse(value).DisplayName;
         break;
@@ -170,14 +183,19 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   public filterListItems() {
     let { searchBy, enableSorting } = this.props;
     let { sortingFields, listItems, searchText } = this.state;
+   
     if (searchText) {
       if (searchBy) {
         listItems = listItems && listItems.length && listItems.filter(l => searchBy.some(field => {
-          return (l[field] && l[field].toString().toLowerCase().includes(searchText.toLowerCase()));
+          
+          if(field === 'FileLeafRef')
+            return (l[field].props.description && l[field].props.description.toString().toLowerCase().includes(searchText.toLowerCase()));
+            else
+            return (l[field] && l[field].toString().toLowerCase().includes(searchText.toLowerCase()));
         }));
       }
     }
-    if (enableSorting && sortingFields) {
+   if (enableSorting && sortingFields) {
       listItems = this.sortListItems(listItems);
     }
     return listItems;
@@ -192,8 +210,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       case 'SP.FieldDateTime':
         sortFn = (a, b) => ((new Date(a[sortingFields]).getTime() > new Date(b[sortingFields]).getTime()) ? 1 : -1) * isAsc;
         break;
+        case 'SP.Field':
+          sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
+          break;
       default:
-        sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
+        //sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
+       sortFn = (a, b) => (( a[sortingFields].localeCompare(b[sortingFields], undefined, {sensitivity: 'base'}))) * isAsc;
         break;
     }
     listItems.sort(sortFn);
