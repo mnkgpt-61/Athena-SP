@@ -116,7 +116,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
           </Dialog>
           <Dialog
             hidden={this.state.hideConfirmDialog}
-            onDismiss={this.handleClose()} 
+            onDismiss={this.handleClose} 
             dialogContentProps={{
               type: DialogType.close,
               subText:strings.CancelConfirm,
@@ -129,6 +129,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
           >
             <DialogFooter>
               <PrimaryButton onClick={this._closeDialog} text={strings.Yes }/>
+              <PrimaryButton onClick={this.handleClose} text={strings.No }/>
             </DialogFooter>
           </Dialog>
         </div>
@@ -491,7 +492,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
   private _OnBack = () => {
     window.location.href = this.props.RedirectUrl;
   }
-  private handleClose = () => () => {  
+  private handleClose =() => {  
     this.setState({
       hideConfirmDialog: true,
       disabledRegistration: false

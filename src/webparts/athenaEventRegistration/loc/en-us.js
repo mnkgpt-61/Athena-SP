@@ -23,7 +23,8 @@ define([], function () {
     "OK":"OK",
     "Yes":"Yes",
     "LoadingText":"In Progress....",
-    "CancelTitle":"Confirmation"
+    "CancelTitle":"Confirmation",
+    "No":"No"
   }
 });
 
