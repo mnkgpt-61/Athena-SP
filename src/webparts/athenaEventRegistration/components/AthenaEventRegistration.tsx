@@ -120,11 +120,12 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             dialogContentProps={{
               type: DialogType.close,
               subText:strings.CancelConfirm,
-              title:strings.CancelTitle
+              title:strings.CancelTitle,
+              
             }}
             modalProps={{
               isBlocking: false,
-              styles: { main: { maxWidth: 450 } },
+              styles: { main: { maxWidth: 300 } },
             }}
           >
             <DialogFooter>
@@ -163,6 +164,18 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                   <Icon iconName='WebComponents' className={DetailsIconClass} />
                   <div >
                     <p style={{ margin: 0 }}> {this.state.Event.category}</p>
+                  </div>
+                </section>
+                <section className={styles.DetailsSection}>
+                  <Icon iconName='PeopleBlock' className={DetailsIconClass} />
+                  <div >
+                    <p style={{ margin: 0 }}> {this.state.Event.maximunCapacity - this.state.noofPersonsEnrolled }- Persons Enrolled</p>
+                  </div>
+                </section>
+                <section className={styles.DetailsSection}>
+                  <Icon iconName='People' className={DetailsIconClass} />
+                  <div >
+                    <p style={{ margin: 0 }}> {this.state.Event.maximunCapacity}- Maximum Capacity of Event</p>
                   </div>
                 </section>
               </div>
