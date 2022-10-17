@@ -9,6 +9,7 @@ import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
 import * as strings from 'AthenaTourWebPartStrings';
 import DOMPurify from 'dompurify';
 
+
 export interface IAthenaTourState {
   isTourOpen: boolean;
   steps: any[];
@@ -72,9 +73,12 @@ export default class AthenaTour extends React.Component<IAthenaTourProps, IAthen
             maskClassName="mask"
             className={styles.TourCustomCss}
             accentColor={"#FBB0B8"}
-            rounded={20}
+            rounded={10}
             onAfterOpen={this._disableBody}
             onBeforeClose={this._enableBody}
+            showNumber={false}
+            closeWithMask={false}
+            lastStepNextButton={<PrimaryButton>End tour</PrimaryButton>}
           />
 
          </div>
@@ -88,8 +92,13 @@ export default class AthenaTour extends React.Component<IAthenaTourProps, IAthen
   private _openTour = () => {
     this.setState({ isTourOpen: true });
   }
-  private _disableBody = target => disableBodyScroll(target);
-  private _enableBody = target => enableBodyScroll(target);
+  private _disableBody = target =>{ 
+    disableBodyScroll(target);
+    
+  }
+  private _enableBody = target => {
+    enableBodyScroll(target);
+  }
 
   private _closeTour = () => {
     this.setState({ isTourOpen: false });

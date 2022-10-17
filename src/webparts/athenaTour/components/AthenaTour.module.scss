@@ -16,8 +16,12 @@
 }
 .TourCustomCss {
   --reactour-accent: #FBB0B8!important;
+  width:500px;
+  height:100px;
+  overflow-y: auto;
+  overflow-x: hidden;
   line-height: 1.3 !important;
-  color: #2d2323 !important;
+  color: #27251F !important;
   font-family: -apple-system,
   BlinkMacSystemFont,
   'Segoe UI',
