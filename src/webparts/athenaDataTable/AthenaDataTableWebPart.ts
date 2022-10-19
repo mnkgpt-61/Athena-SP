@@ -16,6 +16,7 @@ import { IAthenaDataTableProps } from './components/IAthenaDataTableProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { SPService } from '../../services/SPService';
 import { PropertyFieldColorPicker, PropertyFieldColorPickerStyle } from '@pnp/spfx-property-controls/lib/PropertyFieldColorPicker';
+import { CustomCollectionFieldType, PropertyFieldCollectionData } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 export interface IAthenaDataTableWebPartProps {
   title: string;
   list: string;
@@ -30,6 +31,7 @@ export interface IAthenaDataTableWebPartProps {
   webUrl: any;
   modalFields: any;
   modalFieldDetails: any;
+  collectionData: any[];
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -93,6 +95,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         onChangeProperty: this.onChangeProperty,
         webUrl: this.properties.webUrl,
         modalFields: this.mapModalFieldsToObjects(),
+        listinformation: this.properties.collectionData  
       }
     );
 
@@ -198,6 +201,35 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   label: strings.PaginationLabel,
                   checked: false
                 }),
+                PropertyFieldCollectionData("collectionData", {
+                  key: "collectionData",
+                  label: "Collection data",
+                  panelHeader: "Collection data panel header",
+                  manageBtnLabel: "Manage collection data",
+                  value: this.properties.collectionData,
+                  fields: [
+                    {
+                      id: "TitleField",
+                      title: "FieldTitle",
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                   
+                    {
+                      id: "color",
+                      title: "color",
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "OptionsField",
+                      title: "OptionsField",
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    }
+                  ],
+                  disabled: false
+                })
               ]
             },
           ]

@@ -130,6 +130,26 @@ export class SPService {
 
     public async getFields(selectedList: string, webUrl: any): Promise<any> {
         const _web = Web(webUrl);
+        debugger;
+        try {
+            const allFields: any[] = await _web.lists
+                .getById(selectedList)
+                .fields
+                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments' and InternalName ne '_ExtendedDescription' and Title ne 'Audience'")
+                .get();
+              /*  let allFields1:any[];
+                allFields.forEach(element => {
+                    if(element.FieldTypeKind===6)
+                    allFields1.push(element);
+                });*/
+            return allFields;
+        }
+        catch (err) {
+            Promise.reject(err);
+        }
+    }
+    public async getChoiceFields(selectedList: string, webUrl: any): Promise<any> {
+        const _web = Web(webUrl);
         try {
             const allFields: any[] = await _web.lists
                 .getById(selectedList)

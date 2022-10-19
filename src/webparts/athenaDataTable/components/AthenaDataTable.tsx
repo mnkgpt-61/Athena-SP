@@ -3,7 +3,7 @@ import styles from './AthenaDataTable.module.scss';
 import { IAthenaDataTableProps } from './IAthenaDataTableProps';
 import { IAthenaDataTableState } from './IAthenaDataTableState';
 import { DetailsDialog } from '../../../components/Dialog/DetailsDialog';
-import { DetailsList, DetailsListLayoutMode, IColumn, MessageBar, SelectionMode } from 'office-ui-fabric-react';
+import { arraysEqual, DetailsList, DetailsListLayoutMode, DetailsRow, IColumn, IDetailsListProps, IDetailsRowStyles, MessageBar, SelectionMode } from 'office-ui-fabric-react';
 import * as strings from 'AthenaDataTableWebPartStrings';
 import { DatatablePagination } from '../../../components/DatatablePagination/DatatablePagination';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
@@ -15,10 +15,12 @@ import { Link, Selection, IRenderFunction, IDetailsHeaderProps, TooltipHost, IDe
 import { WebPartTitle } from '@pnp/spfx-controls-react';
 import { RenderImageOrLink } from '../../../components/RenderImageOrLink/RenderImageOrLink';
 import { RenderProfilePicture } from '../../../components/RenderProfilePicture/RenderProfilePicture';
+import { pink } from '@material-ui/core/colors';
 
 export default class AthenaDataTable extends React.Component<IAthenaDataTableProps, IAthenaDataTableState> {
   private _services: SPService = null;
   private _selection: Selection;
+  public collectionData: any[];
   constructor(props: IAthenaDataTableProps) {
     super(props);
     this._selection = new Selection({
@@ -90,15 +92,20 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       /** Format list items for data grid */
       listItems = listItems && listItems.map(item => ({
         id: item.Id, ...fields.reduce((ob, f) => {
-          if(f.key=="FileLeafRef"){
-            ob[f.key] = this.formatColumnValue(item.FileRef,"FileLeafRef");
+          if (f.key == "FileLeafRef") {
+            ob[f.key] = this.formatColumnValue(item.FileRef, "FileLeafRef");
           }
           else
-          ob[f.key] = item[f.key] ? this.formatColumnValue(item[f.key], f.fieldType) : '-';
+            ob[f.key] = item[f.key] ? this.formatColumnValue(item[f.key], f.fieldType) : '-';
           return ob;
         }, {})
       }));
+      let array;
+      if(this.props.listinformation !=null)
+      { array=this.groupByKey(this.props.listinformation, 'TitleField');
+     }
       let dataGridColumns: IColumn[] = [...fields].map(f => ({
+
         key: f.key as string,
         name: f.text,
         fieldName: f.key as string,
@@ -108,7 +115,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         maxWidth: 200,
         headerClassName: styles.colHeader,
         isMultiline: true,
-
+        data: array
       }));
       this.setState({ listItems: listItems, columns: dataGridColumns });
     }
@@ -117,9 +124,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   private _onConfigure() {
     this.props.context.propertyPane.open();
   }
-
+  public groupByKey(array, key) {
+    return array
+      .reduce((hash, obj) => {
+        if(obj[key] === undefined) return hash; 
+        return Object.assign(hash, { [obj[key]]:( hash[obj[key]] || [] ).concat(obj)})
+      }, {})
+ }
   public formatColumnValue(value: any, type: string) {
-    
+
     if (!value) {
       return value;
     }
@@ -152,17 +165,17 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         break;
       case 'FileLeafRef':
         let url1 = value;
-        
-        let lengthArray=value.split('/').length;
-        let docname1=value.split('/')[lengthArray-1];
+
+        let lengthArray = value.split('/').length;
+        let docname1 = value.split('/')[lengthArray - 1];
         value = <RenderImageOrLink url={url1} description={docname1} ></RenderImageOrLink>;
-       
+
         break;
-        case 'SP.FieldUrl':
-          let url = value['Url'];
-          let description = value['Description'];
-          value = <RenderImageOrLink url={url} description={description}></RenderImageOrLink>;
-          break;
+      case 'SP.FieldUrl':
+        let url = value['Url'];
+        let description = value['Description'];
+        value = <RenderImageOrLink url={url} description={description}></RenderImageOrLink>;
+        break;
       case 'SP.FieldLocation':
         value = JSON.parse(value).DisplayName;
         break;
@@ -183,19 +196,19 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   public filterListItems() {
     let { searchBy, enableSorting } = this.props;
     let { sortingFields, listItems, searchText } = this.state;
-   
+
     if (searchText) {
       if (searchBy) {
         listItems = listItems && listItems.length && listItems.filter(l => searchBy.some(field => {
-          
-          if(field === 'FileLeafRef')
+
+          if (field === 'FileLeafRef')
             return (l[field].props.description && l[field].props.description.toString().toLowerCase().includes(searchText.toLowerCase()));
-            else
+          else
             return (l[field] && l[field].toString().toLowerCase().includes(searchText.toLowerCase()));
         }));
       }
     }
-   if (enableSorting && sortingFields) {
+    if (enableSorting && sortingFields) {
       listItems = this.sortListItems(listItems);
     }
     return listItems;
@@ -206,16 +219,19 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     const isAsc = sortDirection === 'asc' ? 1 : -1;
     let sortFieldDetails = this.props.fields.filter(f => f.key === sortingFields)[0];
     let sortFn: (a, b) => number;
+    this.props.listinformation && this.props.listinformation.map((val) => {
+      console.log(val);
+    })
     switch (sortFieldDetails.fieldType) {
       case 'SP.FieldDateTime':
         sortFn = (a, b) => ((new Date(a[sortingFields]).getTime() > new Date(b[sortingFields]).getTime()) ? 1 : -1) * isAsc;
         break;
-        case 'SP.Field':
-          sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
-          break;
+      case 'SP.Field':
+        sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
+        break;
       default:
         //sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
-       sortFn = (a, b) => (( a[sortingFields].localeCompare(b[sortingFields], undefined, {sensitivity: 'base'}))) * isAsc;
+        sortFn = (a, b) => ((a[sortingFields].localeCompare(b[sortingFields], undefined, { sensitivity: 'base' }))) * isAsc;
         break;
     }
     listItems.sort(sortFn);
@@ -271,16 +287,51 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   private _onRenderItemColumn(item: any, index: number, column: IColumn): JSX.Element {
+
     if (column.fieldName === 'Title') {
       return <Link data-selection-invoke={true} style={{ color: 'blue' }} >{item[column.fieldName]}</Link>;
     }
+
+    debugger;
+    let keyName: string;
+    let colorbackground: string;
+   /* if(column.data !=null){
+    column.data.map((val) => {
+      keyName = val.TitleField;
+      if (item[column.fieldName] === val.OptionsField)
+      colorbackground=val.color;
+    })
+    }*/
+    debugger;
+    if(column.data !=null){
+      let array1=column.data[column.fieldName];
+      let color1;
+        if(array1 !=null){
+          array1.forEach(element => {
+            if (item[column.fieldName] === element.OptionsField)
+           // return <div className={styles.columnCustom} style={{ backgroundColor: element.color }}><span style={{ color: 'brown' }}>{item[column.fieldName]}</span></div>;
+           color1=element.color;
+          });
+          return <div className={styles.columnCustom} style={{ backgroundColor: color1 }}><span style={{ color: 'brown' }}>{item[column.fieldName]}</span></div>;
+        }
+      
+    }
+  /*  if (column.fieldName === keyName) {
+       return <div className={styles.columnCustom} style={{ backgroundColor: colorbackground }}><span style={{ color: 'brown' }}>{item[column.fieldName]}</span></div>;
+    }*/
+
     return item[column.fieldName];
   }
+
+
+
   public render(): React.ReactElement<IAthenaDataTableProps> {
     let filteredItems = this.filterListItems();
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
     let { columns } = this.state;
     let filteredPageItems = enablePagination ? this.paginateFn(filteredItems) : filteredItems;
+
+    this.collectionData = this.props.listinformation;
     return (
       <div className={styles.athenaDataTable}>
         {
@@ -324,6 +375,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         selection={this._selection}
                         setKey="set"
                         onRenderItemColumn={this._onRenderItemColumn}
+
                       />
                       <div>
                         {this.props.enablePagination ?
