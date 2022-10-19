@@ -270,7 +270,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 this.currentReport = embeddedreport;
-                if (!BrowserUtilities.IsMobile() === true) {
+                // if (!BrowserUtilities.IsMobile() === true) {
                     if (document.querySelector(".ButtonContainer") !== null) {
                         //Remove previous Full Screen element generated before token issued
                         if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
@@ -285,12 +285,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     this.domElement.style.display = "flex";
                     this.domElement.style.flexDirection = "row-reverse";
                     this.domElement.insertBefore(this.setBtnContainer(embeddedreport), this.domElement.children[0]);
-                }
-                else {
-                    if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
-                        document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
-                    }
-                }
+                // }
+                // else {
+                //     if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
+                //         document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
+                //     }
+                // }
 
                 embeddedreport.on("loaded", (event: any) => {
                     // [loaded] initiator
