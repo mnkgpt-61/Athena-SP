@@ -770,15 +770,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 personalBookmarksEnabled: true,
                 panes: {
                     pageNavigation: {
-                        visible: this.properties.showPageNavigationDesktop,
+                        visible: true,
                         position:models.PageNavigationPosition.Left,
                     },
                     filters: {
-                        visible: this.properties.showFilterPaneDesktop,
+                        visible: true,
                         expanded: false,
                     },
                     bookmarks: {
-                        visible: this.properties.showBookmarksPane,
+                        visible: true,
+                     },
+                     bars: {
+                        visible: true
                      }
                 },
                 background: this.properties.showtransparentBackgroundOnDesktop ? models.BackgroundType.Transparent : models.BackgroundType.Default,
