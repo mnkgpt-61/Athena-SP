@@ -23,7 +23,10 @@
     "officeFabricIconFontName": "InfoSolid",
     "properties": {
       "description": "AthenaTour",
-      "tourButtonText" : "Start Tour"
+      "tourButtonText" : "Start Tour",
+      "pictureWidth":50,
+      "pictureHeight":50,
+      "webpartUI":false
     }
   }]
 }

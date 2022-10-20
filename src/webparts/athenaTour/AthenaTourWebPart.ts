@@ -3,7 +3,9 @@ import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
-  PropertyPaneTextField
+  PropertyPaneSlider,
+  PropertyPaneTextField,
+  PropertyPaneToggle
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import * as strings from 'AthenaTourWebPartStrings';
@@ -16,17 +18,22 @@ import { sp } from '@pnp/sp';
 import { ClientsidePageFromFile } from "@pnp/sp/clientside-pages";
 import "@pnp/sp/comments/clientside-page";
 import "@pnp/sp/webs";
-import styles from '../athenaTour/components/AthenaTour.module.scss';
+import { PropertyFieldFilePicker,  IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
 
 export interface IAthenaTourWebPartProps {
   tourButtonText: string;
   tourStepsData: any[];
+  filePickerResult: IFilePickerResult;
+  absUrl: string;
+  pictureWidth: number;
+  pictureHeight: number;
+  webpartUI: boolean;
 
 }
-
 export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTourWebPartProps> {
   private loadIndicator: boolean = true;
   private webpartList: any[] = new Array<any[]>();
+  
 
   public onInit(): Promise<void> {
     return super.onInit().then(_ => {
@@ -38,12 +45,25 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
   }
 
   public render(): void {
+   if (this.properties.filePickerResult) {
+      this.properties.absUrl = this.properties.filePickerResult.fileAbsoluteUrl;
+    }
+    else {
+      this.properties.absUrl = "";
+    }
+    this.properties.tourButtonText = (this.properties.tourButtonText == "") ? null : this.properties.tourButtonText;
+    this.properties.absUrl = (this.properties.absUrl == "") ? null : this.properties.absUrl;
+    
     const element: React.ReactElement<IAthenaTourProps> = React.createElement(
       AthenaTour,
       {
         tourButtonText: this.properties.tourButtonText,
         tourStepsData: this.properties.tourStepsData,
-        context: this.context,        
+        context: this.context,
+        imgUrl: this.properties.absUrl,
+        pictureWidth: this.properties.pictureWidth,
+        pictureHeight: this.properties.pictureHeight,
+        webpartUI: this.properties.webpartUI
       }
     );
 
@@ -60,6 +80,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
     return Version.parse('1.0');
   }
 
+
   public getAllWebpartInPage = async (): Promise<any> => {
 
     let file = sp.web.getFileByServerRelativePath(this.context.pageContext.site.serverRequestPath);
@@ -68,15 +89,15 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
 
     page.sections.forEach(section => {
       section.columns.forEach(column => {
-        column.controls.forEach(control => {          
+        column.controls.forEach(control => {
           let webPartName = {};
-          
-          if (control.data.webPartData != undefined && (this.context.instanceId !== control.data.id )) {
+
+          if (control.data.webPartData != undefined && (this.context.instanceId !== control.data.id)) {
             webPartName = `sec[${section.order}] col[${column.order}] - ${control.data.webPartData.title}`;
             let webPart = { text: webPartName, key: control.data.webPartData.instanceId };
             webPartData.push(webPart);
           }
-          
+
         });
 
       });
@@ -134,7 +155,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                                 placeHolder: "Description",
                                 key: itemId,
                                 value: value,
-                                onChange: (event: React.FormEvent<HTMLTextAreaElement>) => {                                  
+                                onChange: (event: React.FormEvent<HTMLTextAreaElement>) => {
                                   onUpdate(field.id, event.currentTarget.value);
                                 }
                               })
@@ -157,7 +178,29 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                     }
                   ],
                   disabled: false
+                }),
+                PropertyFieldFilePicker('filePicker', {
+                  context: this.context,
+                  filePickerResult: this.properties.filePickerResult,
+                  onPropertyChange: this.onPropertyPaneFieldChanged.bind(this),
+                  properties: this.properties,
+                  onSave: (e: IFilePickerResult) => { console.log(e); this.properties.filePickerResult = e; },
+                  onChanged: (e: IFilePickerResult) => { console.log(e); this.properties.filePickerResult = e; },
+                  key: "filePickerId",
+                  buttonLabel: "Image picker",
+                  label: strings.filePickerLabel,
+                }),
+
+                PropertyPaneTextField('pictureWidth', {
+                  label: strings.pictureWidthLabel
+                }),
+                PropertyPaneTextField('pictureHeight', {
+                  label: strings.pictureHeightLabel
+                }),
+                PropertyPaneToggle('webpartUI', {
+                  label: strings.tourImageLabel,                                 
                 })
+
               ]
             }
           ]

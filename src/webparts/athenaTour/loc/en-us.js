@@ -10,6 +10,10 @@ define([], function() {
     "descriptionColTitle":"Feature Description",
     "placeholderIconText":"Configure the web part",
     "placeholderDescription":"Please configure the web part",
-    "placeholderButton":"Configure"
+    "placeholderButton":"Configure",
+    "filePickerLabel":"Image picker",
+    "pictureWidthLabel":"Enter width of image in px",
+    "pictureHeightLabel":"Enter width of image in px",
+    "tourImageLabel":"Enable image to appear as button"
   }
 });

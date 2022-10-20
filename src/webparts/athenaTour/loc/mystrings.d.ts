@@ -10,6 +10,10 @@ declare interface IAthenaTourWebPartStrings {
   placeholderIconText:string;
   placeholderDescription:string;
   placeholderButton:string;
+  filePickerLabel:string;
+  pictureWidthLabel:string;
+  pictureHeightLabel:string;
+  tourImageLabel:string;
 }
 
 declare module 'AthenaTourWebPartStrings' {
