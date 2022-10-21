@@ -128,8 +128,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     return array
       .reduce((hash, obj) => {
         if(obj[key] === undefined) return hash; 
-        return Object.assign(hash, { [obj[key]]:( hash[obj[key]] || [] ).concat(obj)})
-      }, {})
+        return Object.assign(hash, { [obj[key]]:( hash[obj[key]] || [] ).concat(obj)});
+      }, {});
  }
   public formatColumnValue(value: any, type: string) {
 
@@ -219,9 +219,6 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     const isAsc = sortDirection === 'asc' ? 1 : -1;
     let sortFieldDetails = this.props.fields.filter(f => f.key === sortingFields)[0];
     let sortFn: (a, b) => number;
-    this.props.listinformation && this.props.listinformation.map((val) => {
-      console.log(val);
-    })
     switch (sortFieldDetails.fieldType) {
       case 'SP.FieldDateTime':
         sortFn = (a, b) => ((new Date(a[sortingFields]).getTime() > new Date(b[sortingFields]).getTime()) ? 1 : -1) * isAsc;
