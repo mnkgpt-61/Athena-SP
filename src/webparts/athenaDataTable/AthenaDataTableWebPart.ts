@@ -208,13 +208,19 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   manageBtnLabel: "Manage collection data",
                   value: this.properties.collectionData,
                   fields: [
-                    {
+                   /* {
                       id: "TitleField",
                       title: "FieldTitle",
                       type: CustomCollectionFieldType.string,
                       required: true
-                    },
-                   
+                    },*/
+                   { 
+                    id: "TitleField",
+                    title: "FieldTitle",
+                    type: CustomCollectionFieldType.dropdown,
+                    options: this._selectedFields,
+                    required: true
+                  },
                     {
                       id: "color",
                       title: "color",

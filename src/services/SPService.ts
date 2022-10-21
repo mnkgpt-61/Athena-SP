@@ -132,10 +132,15 @@ export class SPService {
         const _web = Web(webUrl);
         debugger;
         try {
-            const allFields: any[] = await _web.lists
+           /* const allFields: any[] = await _web.lists
                 .getById(selectedList)
                 .fields
-                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments' and InternalName ne '_ExtendedDescription' and Title ne 'Audience'")
+                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments'")
+                .get();*/
+                const allFields: any[] = await _web.lists
+                .getById(selectedList)
+                .fields
+                .filter("Hidden eq false and Title ne 'Content Type' and Title ne 'Attachments' and InternalName ne '_ExtendedDescription' and Title ne 'Audience'")
                 .get();
               /*  let allFields1:any[];
                 allFields.forEach(element => {
