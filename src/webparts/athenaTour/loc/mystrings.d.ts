@@ -14,6 +14,7 @@ declare interface IAthenaTourWebPartStrings {
   pictureWidthLabel:string;
   pictureHeightLabel:string;
   tourImageLabel:string;
+  saveAndCloseBtn:string;
 }
 
 declare module 'AthenaTourWebPartStrings' {

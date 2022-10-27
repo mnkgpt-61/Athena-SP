@@ -14,6 +14,7 @@ define([], function() {
     "filePickerLabel":"Image picker",
     "pictureWidthLabel":"Enter width of image in px",
     "pictureHeightLabel":"Enter width of image in px",
-    "tourImageLabel":"Enable image to appear as button"
+    "tourImageLabel":"Enable image to appear as button",
+    "saveAndCloseBtn":"Save and close"
   }
 });

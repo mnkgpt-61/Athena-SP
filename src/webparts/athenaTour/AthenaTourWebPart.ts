@@ -18,7 +18,7 @@ import { sp } from '@pnp/sp';
 import { ClientsidePageFromFile } from "@pnp/sp/clientside-pages";
 import "@pnp/sp/comments/clientside-page";
 import "@pnp/sp/webs";
-import { PropertyFieldFilePicker,  IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
+import { PropertyFieldFilePicker, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
 
 export interface IAthenaTourWebPartProps {
   tourButtonText: string;
@@ -33,7 +33,7 @@ export interface IAthenaTourWebPartProps {
 export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTourWebPartProps> {
   private loadIndicator: boolean = true;
   private webpartList: any[] = new Array<any[]>();
-  
+
 
   public onInit(): Promise<void> {
     return super.onInit().then(_ => {
@@ -45,7 +45,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
   }
 
   public render(): void {
-   if (this.properties.filePickerResult) {
+    if (this.properties.filePickerResult) {
       this.properties.absUrl = this.properties.filePickerResult.fileAbsoluteUrl;
     }
     else {
@@ -53,7 +53,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
     }
     this.properties.tourButtonText = (this.properties.tourButtonText == "") ? null : this.properties.tourButtonText;
     this.properties.absUrl = (this.properties.absUrl == "") ? null : this.properties.absUrl;
-    
+
     const element: React.ReactElement<IAthenaTourProps> = React.createElement(
       AthenaTour,
       {
@@ -133,7 +133,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                   panelHeader: strings.panelHeaderLabel,
                   manageBtnLabel: strings.buttonLabel,
                   value: this.properties.tourStepsData,
-
+                  saveAndAddBtnLabel: strings.saveAndCloseBtn,
                   fields: [
                     {
                       id: "webPart",
@@ -189,6 +189,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                   key: "filePickerId",
                   buttonLabel: "Image picker",
                   label: strings.filePickerLabel,
+                  hideLocalUploadTab: true
                 }),
 
                 PropertyPaneTextField('pictureWidth', {
@@ -198,7 +199,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                   label: strings.pictureHeightLabel
                 }),
                 PropertyPaneToggle('webpartUI', {
-                  label: strings.tourImageLabel,                                 
+                  label: strings.tourImageLabel,
                 })
 
               ]
