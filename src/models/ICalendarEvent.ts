@@ -8,4 +8,5 @@ export interface ICalendarEvent {
     location: string|undefined;
     url:string;
     athenaEventOrganizerId:number;
+    maximunCapacity:number;
    }

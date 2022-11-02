@@ -28,6 +28,21 @@ export const EventCard = (props: IEventCardProps) => {
   let dateString: string = allDay ? eventDate.format(strings.AllDayDateFormat) : eventDate.format(strings.LocalizedTimeFormat);
   var UserTimeZone = moment.tz.guess();
   var userTZName = moment.tz(UserTimeZone).zoneAbbr();
+  let eventDuration=null; 
+  if(moment.utc(end).diff(moment.utc(start), 'hours')<24){
+    if(moment.utc(end).diff(moment.utc(start), 'hours')<=1)
+    eventDuration=moment.utc(end).diff(moment.utc(start), 'hours') +' hour';
+    else
+    eventDuration=moment.utc(end).diff(moment.utc(start), 'hours') +' hours';
+  }
+  else
+  {
+    if(moment.utc(end).diff(moment.utc(start), 'days')<=1)
+    eventDuration= moment.utc(end).diff(moment.utc(start), 'days') +' day';
+    else
+    eventDuration= moment.utc(end).diff(moment.utc(start), 'days') +' days';
+  }
+  
   /**
    * Handle Register to event
    */
@@ -88,6 +103,7 @@ export const EventCard = (props: IEventCardProps) => {
               <div className={styles.eventTypeNarrow}>{category}</div>
               <div className={styles.title} style={themeVariant && { color: textColor }} title={title}>{title}</div>
               <div className={styles.datetime} style={themeVariant && { color: subTextColor }}>{dateString} ({userTZName})</div>
+              <div className={styles.datetime} style={themeVariant && { color: subTextColor }}>{eventDuration}</div>
             </div>
             <div>
               <ActionButton
@@ -143,7 +159,11 @@ export const EventCard = (props: IEventCardProps) => {
                   <i className="ms-Icon ms-Icon--Backlog" aria-hidden="true" style={iconStyles}></i>
                   {category}
                 </p>
-
+                <p className={styles.eventType}>
+                  <i className="ms-Icon ms-Icon--Timeline" aria-hidden="true" style={iconStyles}></i>
+                  {eventDuration}
+                </p>
+               
                 <div className={styles.overlaytext} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} />
               </div>
               <div className={styles.cardfooter}>

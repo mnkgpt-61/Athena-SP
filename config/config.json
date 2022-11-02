@@ -113,6 +113,14 @@
           "manifest": "./src/webparts/athenaDataTable/AthenaDataTableWebPart.manifest.json"
         }
       ]
+    },
+    "athena-tour-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaTour/AthenaTourWebPart.js",
+          "manifest": "./src/webparts/athenaTour/AthenaTourWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -132,6 +140,7 @@
     "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js",
     "AthenaEventsWebPartStrings": "lib/webparts/athenaEvents/loc/{locale}.js",
     "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js",
-    "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js"
+    "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js",
+    "AthenaTourWebPartStrings": "lib/webparts/athenaTour/loc/{locale}.js"
   }
 }
