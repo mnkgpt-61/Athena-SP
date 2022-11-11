@@ -169,7 +169,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
                 <section className={styles.DetailsSection}>
                   <Icon iconName='PeopleAdd' className={DetailsIconClass} />
                   <div >
-                    <p style={{ margin: 0 }}> {this.state.Event.maximunCapacity - this.state.noofPersonsEnrolled }- Persons Enrolled</p>
+                    <p style={{ margin: 0 }}> {this.state.noofPersonsEnrolled }- Persons Enrolled</p>
                   </div>
                 </section>
                 <section className={styles.DetailsSection}>
