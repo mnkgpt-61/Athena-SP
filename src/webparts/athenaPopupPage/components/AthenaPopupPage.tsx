@@ -75,7 +75,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
             <IconButton styles={iconButtonStyles} iconProps={cancelIcon} ariaLabel={closeButtonText} onClick={() => this.setState({ isModalOpen: false })} />
           </div>
           <span id="athenapopuptitleid"></span>
-          <iframe src={url} name="athenapopupiframeid" height="100%" width="100%" allowFullScreen={true}></iframe>
+          <iframe src={url} name="athenapopupiframeid" height="90%" width="90%" allowFullScreen={true}></iframe>
         </Modal>
       </div>
     );
