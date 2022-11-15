@@ -1,0 +1,19 @@
+declare interface IAthenaPopupPageWebPartStrings {
+  PropertyPaneDescription: string;
+  BasicGroupName: string;
+  ButtonLabel: string;
+  PopupUrlLabel: string;
+  FilePickerLabel: string;
+  FilePickerButtonLabel: string;
+  CloseButtonLabel: string;
+
+  AppLocalEnvironmentSharePoint: string;
+  AppLocalEnvironmentTeams: string;
+  AppSharePointEnvironment: string;
+  AppTeamsTabEnvironment: string;
+}
+
+declare module 'AthenaPopupPageWebPartStrings' {
+  const strings: IAthenaPopupPageWebPartStrings;
+  export = strings;
+}

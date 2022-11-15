@@ -1,0 +1,15 @@
+define([], function() {
+  return {
+    "PropertyPaneDescription": "Properties",
+    "BasicGroupName": "Configuration",
+    "ButtonLabel": "Button Text",
+    "PopupUrlLabel": "Popup Page URL",
+    "FilePickerLabel": "Please select the page for the dialog",
+    "FilePickerButtonLabel": "Select File",
+    "CloseButtonLabel": "Close",
+    "AppLocalEnvironmentSharePoint": "The app is running on your local environment as SharePoint web part",
+    "AppLocalEnvironmentTeams": "The app is running on your local environment as Microsoft Teams app",
+    "AppSharePointEnvironment": "The app is running on SharePoint page",
+    "AppTeamsTabEnvironment": "The app is running in Microsoft Teams"
+  }
+});
