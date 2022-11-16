@@ -1,14 +1,17 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider, PropertyPaneLabel } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider } from '@microsoft/sp-property-pane';
 import { PropertyFieldFilePicker, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker"; // IPropertyFieldFilePickerProps
 import { FilePickerTabType } from '@pnp/spfx-property-controls/lib/propertyFields/filePicker/filePickerControls/FilePicker.types';
+import { DisplayMode } from "@microsoft/sp-core-library";
 
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
 
 import * as strings from 'AthenaPopupPageWebPartStrings';
+import styles from "./components/AthenaPopupPage.module.scss";
+
 import AthenaPopupPage from './components/AthenaPopupPage';
 import { IAthenaPopupPageProps } from './components/IAthenaPopupPageProps';
 
@@ -23,13 +26,11 @@ export interface IAthenaPopupPageWebPartProps {
 }
 
 export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthenaPopupPageWebPartProps> {
-
-  private _isDarkTheme: boolean = false;
-  private _environmentMessage: string = '';
+  private popupButtonModificationRunning: boolean = false;
+  private moreButtonModificationRunning: boolean = false;
+  private addPopupButtonToNavBarFunc: () => void;
 
   protected onInit(): Promise<void> {
-    this._environmentMessage = this._getEnvironmentMessage();
-
     return super.onInit();
   }
 
@@ -46,15 +47,166 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       }
     );
 
-    ReactDom.render(element, this.domElement);
+    if (this.displayMode === DisplayMode.Read && this.properties.showIconInCorner === true) {
+
+      let popupButtonWrapper = document.createElement("div");
+      ReactDom.render(element, popupButtonWrapper);
+      this.configurePopupButtonInActionBar(popupButtonWrapper);
+    }
+    else {
+      ReactDom.render(element, this.domElement);
+    }
   }
 
-  private _getEnvironmentMessage(): string {
-    if (!!this.context.sdks.microsoftTeams) { // running in Teams
-      return this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentTeams : strings.AppTeamsTabEnvironment;
+  private configurePopupButtonInActionBar(divElement: HTMLDivElement) {
+    this.getNavBar().then(navBar => {
+      if (this.addPopupButtonToNavBarFunc) {
+        navBar.removeEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
+      }
+      this.addPopupButtonToNavBarFunc = () => this.addPopupButtonToActionBar(navBar, divElement);
+      navBar.addEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
+    });
+  }
+
+  private addPopupButtonToActionBar(navBar: Element, divElement: HTMLDivElement) {
+    const actionsWrapper = navBar.querySelector("[class^='actionsWrapper']");
+    if (actionsWrapper) {
+      let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcell']") : null;
+      if (actions && actions.id !== "AthenaPopupSubcell".concat(this.instanceId)) {
+        actions.parentElement.removeChild(actions);
+        actions = null;
+      }
+      if (!actions && !this.popupButtonModificationRunning) {
+        this.popupButtonModificationRunning = true;
+        setTimeout(() => {
+          actions = document.createElement("div");
+          actions.id = "AthenaPopupSubcell".concat(this.instanceId);
+          actions.classList.add("actionsSubcell");
+          actions.appendChild(divElement);
+          actionsWrapper.appendChild(actions);
+          this.popupButtonModificationRunning = false;
+        });
+      }
     }
 
-    return this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentSharePoint : strings.AppSharePointEnvironment;
+    let sideActionsWrapper = navBar.querySelector("[class^='sideActionsWrapper']");
+    if (sideActionsWrapper) {
+      let moreActionButtonWrapper = sideActionsWrapper ? sideActionsWrapper.querySelector("[class^='moreActionButton']") : null;
+      if (!moreActionButtonWrapper) {
+        moreActionButtonWrapper = document.createElement("div");
+        moreActionButtonWrapper.classList.add("moreActionButton");
+        sideActionsWrapper.appendChild(moreActionButtonWrapper);
+        setTimeout(() => {
+          sideActionsWrapper.querySelectorAll(":not(.moreActionButton)")
+            .forEach(elem => {
+              if (elem.parentElement == sideActionsWrapper)
+                sideActionsWrapper.removeChild(elem);
+            });
+        });
+      }
+      let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
+      if (moreButton && moreButton.id !== "popupMoreButton".concat(this.instanceId)) {
+        moreButton.parentElement.removeChild(moreButton);
+        moreButton = null;
+      }
+      if (!moreButton && !this.moreButtonModificationRunning) {
+        this.moreButtonModificationRunning = true;
+        setTimeout(() => {
+          moreButton = this.generateMoreButton();
+          moreButton.id = "popupMoreButton".concat(this.instanceId);
+          moreActionButtonWrapper.appendChild(moreButton);
+          moreButton.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const rect = moreButton.getBoundingClientRect();
+
+            if (document.getElementById("myInsightsPopUp"))
+              return;
+
+            const popUp = document.createElement("div");
+            popUp.id = "popupBox".concat(this.instanceId);
+            popUp.className = styles.popupBox;
+            popUp.style.top = rect.bottom + "px";
+            popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
+
+            popUp.addEventListener("mouseenter", () => {
+              popUp.style.backgroundColor = "rgb(244, 244, 244)";
+            });
+            popUp.addEventListener("mouseleave", () => {
+              popUp.style.backgroundColor = "rgb(255, 255, 255)";
+            });
+
+            // const myInsightsButton = this.generateMyInsightsButton("rgb(39, 37, 31)", "rgb(86, 82, 72)", "20px", "auto 4px 0 4px");
+            // myInsightsButton.style.width = "100%";
+            // popUp.appendChild(myInsightsButton);
+            popUp.appendChild(divElement);
+
+            const clickFunction = () => {
+              window.removeEventListener("click", clickFunction);
+              window.removeEventListener("resize", clickFunction);
+              window.removeEventListener("wheel", clickFunction);
+              popUp.parentElement.removeChild(popUp);
+            };
+            window.addEventListener("click", clickFunction);
+            window.addEventListener("resize", clickFunction);
+            window.addEventListener("wheel", clickFunction);
+
+            document.body.appendChild(popUp);
+          });
+          this.moreButtonModificationRunning = false;
+        });
+      }
+    }
+  }
+
+  private generateMoreButton(): HTMLButtonElement {
+    const moreButton = document.createElement("button");
+    moreButton.setAttribute("type", "button");
+    moreButton.setAttribute("role", "button");
+    moreButton.setAttribute("aria-label", "More");
+    moreButton.className = styles.popupButtonIcon;
+
+    moreButton.addEventListener("mouseenter", () => {
+        moreButton.style.color = "rgb(86, 82, 72)";
+        moreButton.style.backgroundColor = "rgb(181, 178, 168)";
+    });
+    moreButton.addEventListener("mouseleave", () => {
+        moreButton.style.color = "rgb(110, 106, 94)";
+        moreButton.style.backgroundColor = "transparent";
+    });
+
+    const flexContainer = document.createElement("span");
+    flexContainer.className = styles.popupMoreButtonSpan;
+
+    const icon = document.createElement("i");
+    icon.innerText = "";
+    icon.className = styles.popupMoreButtonIcon;
+
+    flexContainer.appendChild(icon);
+    moreButton.appendChild(flexContainer);
+
+    return moreButton;
+}
+
+  private getNavBar(iteration: number = 0): Promise<Element> {
+    const WAITING_TIME = 100;
+    const WAITTING_ITTERATIONS = 300;
+
+    let navBar = document.querySelector("[data-automationid=SiteHeader]");
+    if (navBar)
+      return Promise.resolve(navBar);
+    else {
+      if (iteration < WAITTING_ITTERATIONS)
+        return this.waiter(WAITING_TIME)
+          .then(() => this.getNavBar(++iteration));
+      else
+        return Promise.reject("TIMEOUT");
+    }
+  }
+
+  private waiter(timeMs: number): Promise<void> {
+    return new Promise<void>((resolve) => {
+      setTimeout(() => resolve(), timeMs);
+    });
   }
 
   protected onThemeChanged(currentTheme: IReadonlyTheme | undefined): void {
@@ -62,10 +214,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       return;
     }
 
-    this._isDarkTheme = !!currentTheme.isInverted;
-    const {
-      semanticColors
-    } = currentTheme;
+    const { semanticColors } = currentTheme;
     this.domElement.style.setProperty('--bodyText', semanticColors.bodyText);
     this.domElement.style.setProperty('--link', semanticColors.link);
     this.domElement.style.setProperty('--linkHovered', semanticColors.linkHovered);

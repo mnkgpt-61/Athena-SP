@@ -32,3 +32,49 @@
     }
   }
 }
+
+.popupButtonIcon {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 600;
+  font-family: FabricMDL2Icons;
+  text-align: center;
+  flex-shrink: 0;
+  color: rgb(0, 0, 0);
+  margin: 0px 4px;
+  height: 16px;
+  line-height: initial;
+  align-self: center;
+  font-size: inherit;
+  margin-left: 5px;
+}
+
+.popupMoreButtonIcon {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 16px;
+  margin: 0px 4px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  flex-shrink: 0;
+  font-family: FabricMDL2Icons;
+}
+
+.popupMoreButtonSpan {
+  display: flex;
+  height: 100%;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+}
+
+.popupBox {
+  position: fixed;
+  background-color: rgb(255, 255, 255);
+  box-shadow: rgb(0 0 0 / 13%) 0px 3.2px 7.2px 0px, rgb(0 0 0 / 11%) 0px 0.6px 1.8px 0px;
+  border-radius: 2px;
+  min-width: 120px;
+
+}

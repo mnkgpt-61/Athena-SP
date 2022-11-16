@@ -1,8 +1,6 @@
 import * as React from 'react';
-import styles from './AthenaPopupPage.module.scss';
 import { IAthenaPopupPageProps } from './IAthenaPopupPageProps';
 import { PrimaryButton, getTheme, mergeStyleSets, FontWeights, Modal, IIconProps, IconButton, IButtonStyles } from 'office-ui-fabric-react';
-
 
 export interface IAthenaPopupPageState {
   isModalOpen: boolean;
