@@ -32,13 +32,19 @@ const contentStyles = mergeStyleSets({
     flexFlow: 'column nowrap',
     alignItems: 'stretch',
     width: '100%',
-    height: '100%',
+    height: '95%',
     'overflow-y': 'auto',
     'overflow-x': 'hidden'
   },
   nomargin: {
     padding: '0px 0px 0px 0px',
     margin: '0px 0px 0px 0px',
+  },
+  iframe: {
+    padding: '0px 0px 0px 0px',
+    margin: '0px 0px 0px 0px',
+    width: '100%',
+    height: '100%',
   },
 });
 
@@ -90,7 +96,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
           </div>
           <span id="athenapopuptitleid" className={contentStyles.nomargin}></span>
           <div className={contentStyles.iframebox}>
-            <iframe src={url} name="athenapopupiframeid" height="90%" width="98%" allowFullScreen={true} className={contentStyles.nomargin}></iframe>
+            <iframe src={url} name="athenapopupiframeid" allowFullScreen={true} className={contentStyles.iframe}></iframe>
           </div>
         </Modal>
       </div>
