@@ -78,7 +78,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
 
     if (actionsWrapper) {
       let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcell']") : null;
-      if (actions && actions.id !== 'AthenaPopupSubcell'.concat(instanceId)) {
+      if (actions && actions.id !== ('AthenaPopupSubcell' + instanceId)) {
         actions.parentElement.removeChild(actions);
         actions = null;
       }
@@ -87,7 +87,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         setTimeout(() => {
           console.log("addPopupButtonToActionBar().timeOut1 -> INSTANCEID: [" + instanceId + "]");
           actions = document.createElement("div");
-          actions.id = 'AthenaPopupSubcell'.concat(instanceId);
+          actions.id = ('AthenaPopupSubcell' + instanceId);
           actions.classList.add("actionsSubcell");
           actions.appendChild(divElement);
           actionsWrapper.appendChild(actions);
@@ -112,7 +112,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         });
       }
       let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
-      if (moreButton && moreButton.id !== 'popupMoreButton'.concat(instanceId)) {
+      if (moreButton && moreButton.id !== ('popupMoreButton' + instanceId)) {
         moreButton.parentElement.removeChild(moreButton);
         moreButton = null;
       }
@@ -121,7 +121,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         setTimeout(() => {
           moreButton = this.generateMoreButton();
           console.log("addPopupButtonToActionBar().timeOut2 -> INSTANCEID: [" + instanceId + "]");
-          moreButton.id = 'popupMoreButton'.concat(instanceId);
+          moreButton.id = ('popupMoreButton' + instanceId);
           moreButton.style.backgroundColor = "rgb(255, 255, 255)";
           moreButton.style.borderStyle = "none";
           moreActionButtonWrapper.appendChild(moreButton);
@@ -130,9 +130,9 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
             const rect = moreButton.getBoundingClientRect();
             console.log("addPopupButtonToActionBar().addEventListener -> INSTANCEID: [" + instanceId + "]");
 
-            if (!document.getElementById('popupBox'.concat(instanceId))) {
+            if (!document.getElementById(('popupBox' + instanceId))) {
               const popUp = document.createElement("div");
-              popUp.id = 'popupBox'.concat(instanceId);
+              popUp.id = ('popupBox' + instanceId);
               popUp.className = styles.popupBox;
               popUp.style.top = rect.bottom + "px";
               popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
