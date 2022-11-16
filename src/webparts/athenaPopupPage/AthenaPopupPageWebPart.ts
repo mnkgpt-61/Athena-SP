@@ -116,9 +116,6 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                   checkIfFileExists: true,
                   accepts: [".aspx"]
                 }),
-                PropertyPaneLabel('popupUrl', {
-                  text: strings.PopupUrlLabel
-                }),
                 PropertyPaneTextField('buttonText', {
                   label: strings.ButtonLabel
                 }),
