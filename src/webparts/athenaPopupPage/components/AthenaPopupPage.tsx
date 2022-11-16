@@ -33,9 +33,13 @@ const contentStyles = mergeStyleSets({
     alignItems: 'stretch',
     width: '100%',
     height: '100%',
-    'text-align': 'center',
-    overflow: 'auto'    
-  }
+    'overflow-y': 'auto',
+    'overflow-x': 'hidden'
+  },
+  nomargin: {
+    padding: '0px 0px 0px 0px',
+    margin: '0px 0px 0px 0px',
+  },
 });
 
 const iconButtonStyles: Partial<IButtonStyles> = {
@@ -70,7 +74,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
 
     let url: string = popupUrl + "?env=WebView";
     return (
-      <div>
+      <div className={contentStyles.nomargin}>
         <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{buttonText}</PrimaryButton>
         <Modal
           titleAriaId="athenapopuptitleid"
@@ -79,11 +83,12 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
           isBlocking={false}
           containerClassName={contentStyles.container}
           dragOptions={undefined}
+          className={contentStyles.nomargin}
         >
           <div className={contentStyles.header}>
             <IconButton styles={iconButtonStyles} iconProps={cancelIcon} ariaLabel={closeButtonText} onClick={() => this.setState({ isModalOpen: false })} />
           </div>
-          <span id="athenapopuptitleid"></span>
+          <span id="athenapopuptitleid" className={contentStyles.nomargin}></span>
           <div className={contentStyles.iframebox}>
             <iframe src={url} name="athenapopupiframeid" height="98%" width="98%" allowFullScreen={true}></iframe>
           </div>
