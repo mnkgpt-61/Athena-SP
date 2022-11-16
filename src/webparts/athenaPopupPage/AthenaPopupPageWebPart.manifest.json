@@ -19,7 +19,8 @@
       "showIconInCorner": false,
       "setWidthPct": 98,
       "setHeightPct": 90,
-      "showIcon": false
+      "showIcon": false,
+      "showTextLabel": true
     }
   }]
 }

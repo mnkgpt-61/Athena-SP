@@ -1,10 +1,9 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
-import { Version } from '@microsoft/sp-core-library';
+import { Version, DisplayMode } from '@microsoft/sp-core-library';
 import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider } from '@microsoft/sp-property-pane';
 import { PropertyFieldFilePicker, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker"; // IPropertyFieldFilePickerProps
 import { FilePickerTabType } from '@pnp/spfx-property-controls/lib/propertyFields/filePicker/filePickerControls/FilePicker.types';
-import { DisplayMode } from "@microsoft/sp-core-library";
 
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
@@ -21,6 +20,7 @@ export interface IAthenaPopupPageWebPartProps {
   closeButtonText: string;
   filePickerResult: IFilePickerResult;
   showIcon: boolean;
+  showTextLabel: boolean;
   showIconInCorner: boolean;
   setWidthPct: number;
   setHeightPct: number;
@@ -230,6 +230,27 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
 
   // https://pnp.github.io/sp-dev-fx-property-controls/controls/PropertyFieldFilePicker/
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
+
+    if (this.properties.showIcon === undefined || this.properties.showIcon === null) {
+      this.properties.showIcon = false;
+    }
+
+    if (this.properties.showTextLabel === undefined || this.properties.showTextLabel === null) {
+      this.properties.showTextLabel = true;
+    }
+
+    if (this.properties.showIconInCorner === undefined || this.properties.showIconInCorner === null) {
+      this.properties.showIconInCorner = false;
+    }
+
+    if (this.properties.setWidthPct === undefined || this.properties.setWidthPct === null) {
+      this.properties.setWidthPct = 90;
+    }
+
+    if (this.properties.setHeightPct === undefined || this.properties.setHeightPct === null) {
+      this.properties.setHeightPct = 90;
+    }
+
     return {
       pages: [
         {
@@ -296,7 +317,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                   value: this.properties.setHeightPct,
                   step: 1
                 }),
-                
+
               ]
             }
           ]
