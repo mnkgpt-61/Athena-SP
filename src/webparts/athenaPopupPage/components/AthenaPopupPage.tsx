@@ -26,7 +26,16 @@ const contentStyles = mergeStyleSets({
       fontWeight: FontWeights.semibold,
       padding: '0px 0px 0px 0px',
     },
-  ]
+  ],
+  iframebox: {
+    display: 'flex',
+    flexFlow: 'column nowrap',
+    alignItems: 'stretch',
+    width: '100%',
+    height: '100%',
+    'text-align': 'center',
+    overflow: 'auto'    
+  }
 });
 
 const iconButtonStyles: Partial<IButtonStyles> = {
@@ -75,7 +84,9 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
             <IconButton styles={iconButtonStyles} iconProps={cancelIcon} ariaLabel={closeButtonText} onClick={() => this.setState({ isModalOpen: false })} />
           </div>
           <span id="athenapopuptitleid"></span>
-          <iframe src={url} name="athenapopupiframeid" height="90%" width="90%" allowFullScreen={true}></iframe>
+          <div className={contentStyles.iframebox}>
+            <iframe src={url} name="athenapopupiframeid" height="98%" width="98%" allowFullScreen={true}></iframe>
+          </div>
         </Modal>
       </div>
     );
