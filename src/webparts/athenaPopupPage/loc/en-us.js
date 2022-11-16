@@ -7,7 +7,10 @@ define([], function() {
     "FilePickerLabel": "Please select the page for the dialog",
     "FilePickerButtonLabel": "Select File",
     "CloseButtonLabel": "Close",
-
+    "IconNameDescription": "Empty if none, otherwise name from https://developer.microsoft.com/en-us/fluentui#/styles/web/icons",
+    "IconNameLabel": "Icon Name",
+    "ShowIconLabel": "Show icon in button",
+  
     "ShowIconInCornerLabel": "Anchor Button",
     "SetWidthLabel": "Dialog Width (Percent)",
     "SetHeightLabel": "Dialog Height (Percent)",

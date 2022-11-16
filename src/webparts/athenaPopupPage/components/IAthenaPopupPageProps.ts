@@ -5,4 +5,5 @@ export interface IAthenaPopupPageProps {
   showIconInCorner: boolean;
   setWidthPct: number;
   setHeightPct: number;
+  iconName: string;
 }

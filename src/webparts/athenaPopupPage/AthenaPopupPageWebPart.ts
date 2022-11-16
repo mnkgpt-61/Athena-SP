@@ -20,6 +20,7 @@ export interface IAthenaPopupPageWebPartProps {
   buttonText: string;
   closeButtonText: string;
   filePickerResult: IFilePickerResult;
+  showIcon: boolean;
   showIconInCorner: boolean;
   setWidthPct: number;
   setHeightPct: number;
@@ -266,6 +267,15 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                 PropertyPaneTextField('buttonText', {
                   label: strings.ButtonLabel
                 }),
+                PropertyPaneToggle('showIcon', {
+                  label: strings.ShowIconLabel,
+                  checked: this.properties.showIcon
+                }),
+                PropertyPaneTextField('iconName', {
+                  description: strings.IconNameDescription,
+                  label: strings.IconNameLabel,
+                  disabled: !this.properties.showIcon
+                }),
                 PropertyPaneToggle('showIconInCorner', {
                   label: strings.ShowIconInCornerLabel,
                   checked: this.properties.showIconInCorner
@@ -286,6 +296,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                   value: this.properties.setHeightPct,
                   step: 1
                 }),
+                
               ]
             }
           ]

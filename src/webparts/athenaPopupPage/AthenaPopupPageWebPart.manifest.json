@@ -18,7 +18,8 @@
       "buttonText": "SHOW PAGE",
       "showIconInCorner": false,
       "setWidthPct": 98,
-      "setHeightPct": 90
+      "setHeightPct": 90,
+      "showIcon": false
     }
   }]
 }
