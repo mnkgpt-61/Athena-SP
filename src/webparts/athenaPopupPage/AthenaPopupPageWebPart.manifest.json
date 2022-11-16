@@ -15,7 +15,10 @@
     "description": { "default": "Show a popup page in a dialog window" },
     "officeFabricIconFontName": "EntryView",
     "properties": {
-      "buttonText": "SHOW PAGE"
+      "buttonText": "SHOW PAGE",
+      "showIconInCorner": false,
+      "setWidthPct": 98,
+      "setHeightPct": 90
     }
   }]
 }

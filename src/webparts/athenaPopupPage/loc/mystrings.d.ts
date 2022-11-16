@@ -7,6 +7,10 @@ declare interface IAthenaPopupPageWebPartStrings {
   FilePickerButtonLabel: string;
   CloseButtonLabel: string;
 
+  ShowIconInCornerLabel: string;
+  SetWidthLabel: string;
+  SetHeightLabel: string;
+
   AppLocalEnvironmentSharePoint: string;
   AppLocalEnvironmentTeams: string;
   AppSharePointEnvironment: string;

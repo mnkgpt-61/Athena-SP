@@ -1,8 +1,9 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration, PropertyPaneTextField } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneToggle, PropertyPaneSlider, PropertyPaneLabel } from '@microsoft/sp-property-pane';
 import { PropertyFieldFilePicker, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker"; // IPropertyFieldFilePickerProps
+import { FilePickerTabType } from '@pnp/spfx-property-controls/lib/propertyFields/filePicker/filePickerControls/FilePicker.types';
 
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
@@ -10,14 +11,15 @@ import { IReadonlyTheme } from '@microsoft/sp-component-base';
 import * as strings from 'AthenaPopupPageWebPartStrings';
 import AthenaPopupPage from './components/AthenaPopupPage';
 import { IAthenaPopupPageProps } from './components/IAthenaPopupPageProps';
-// import { TelemetryUpdateReason } from '@microsoft/applicationinsights-core-js';
-import { FilePickerTabType } from '@pnp/spfx-property-controls/lib/propertyFields/filePicker/filePickerControls/FilePicker.types';
 
 export interface IAthenaPopupPageWebPartProps {
   popupUrl: string;
   buttonText: string;
   closeButtonText: string;
   filePickerResult: IFilePickerResult;
+  showIconInCorner: boolean;
+  setWidthPct: number;
+  setHeightPct: number;
 }
 
 export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthenaPopupPageWebPartProps> {
@@ -37,7 +39,10 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       {
         popupUrl: this.properties.popupUrl,
         buttonText: this.properties.buttonText,
-        closeButtonText: strings.CloseButtonLabel
+        closeButtonText: strings.CloseButtonLabel,
+        showIconInCorner: this.properties.showIconInCorner,
+        setWidthPct: this.properties.setWidthPct,
+        setHeightPct: this.properties.setHeightPct
       }
     );
 
@@ -111,12 +116,32 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                   checkIfFileExists: true,
                   accepts: [".aspx"]
                 }),
-                PropertyPaneTextField('popupUrl', {
-                  label: strings.PopupUrlLabel
+                PropertyPaneLabel('popupUrl', {
+                  text: strings.PopupUrlLabel
                 }),
                 PropertyPaneTextField('buttonText', {
                   label: strings.ButtonLabel
-                })
+                }),
+                PropertyPaneToggle('showIconInCorner', {
+                  label: strings.ShowIconInCornerLabel,
+                  checked: this.properties.showIconInCorner
+                }),
+                PropertyPaneSlider('setWidthPct', {
+                  label: strings.SetWidthLabel,
+                  min: 10,
+                  max: 100,
+                  showValue: true,
+                  value: this.properties.setWidthPct,
+                  step: 1
+                }),
+                PropertyPaneSlider('setHeightPct', {
+                  label: strings.SetHeightLabel,
+                  min: 10,
+                  max: 100,
+                  showValue: true,
+                  value: this.properties.setHeightPct,
+                  step: 1
+                }),
               ]
             }
           ]

@@ -3,63 +3,6 @@ import styles from './AthenaPopupPage.module.scss';
 import { IAthenaPopupPageProps } from './IAthenaPopupPageProps';
 import { PrimaryButton, getTheme, mergeStyleSets, FontWeights, Modal, IIconProps, IconButton, IButtonStyles } from 'office-ui-fabric-react';
 
-const cancelIcon: IIconProps = { iconName: 'Cancel' };
-
-const theme = getTheme();
-const contentStyles = mergeStyleSets({
-  container: {
-    display: 'flex',
-    flexFlow: 'column nowrap',
-    alignItems: 'stretch',
-    width: '90%',
-    height: '90%'
-  },
-  header: [
-    // eslint-disable-next-line deprecation/deprecation
-    theme.fonts.xLargePlus,
-    {
-      flex: '1 1 auto',
-      borderBottom: `2px solid ${theme.palette.themePrimary}`,
-      color: theme.palette.neutralPrimary,
-      display: 'flex',
-      alignItems: 'right',
-      fontWeight: FontWeights.semibold,
-      padding: '0px 0px 0px 0px',
-    },
-  ],
-  iframebox: {
-    display: 'flex',
-    flexFlow: 'column nowrap',
-    alignItems: 'stretch',
-    width: '100%',
-    height: '95%',
-    'overflow-y': 'auto',
-    'overflow-x': 'hidden'
-  },
-  nomargin: {
-    padding: '0px 0px 0px 0px',
-    margin: '0px 0px 0px 0px',
-  },
-  iframe: {
-    padding: '0px 0px 0px 0px',
-    margin: '0px 0px 0px 0px',
-    width: '100%',
-    height: '100%',
-  },
-});
-
-const iconButtonStyles: Partial<IButtonStyles> = {
-  root: {
-    color: theme.palette.neutralPrimary,
-    marginLeft: 'auto',
-    marginTop: '2px',
-    marginRight: '2px',
-    marginBottom: '2px'
-  },
-  rootHovered: {
-    color: theme.palette.neutralDark,
-  },
-};
 
 export interface IAthenaPopupPageState {
   isModalOpen: boolean;
@@ -77,6 +20,55 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
 
   public render(): React.ReactElement<IAthenaPopupPageProps> {
     const { popupUrl, buttonText, closeButtonText } = this.props;
+    const cancelIcon: IIconProps = { iconName: 'Cancel' };
+    const theme = getTheme();
+
+    const contentStyles = mergeStyleSets({
+      container: {
+        display: 'flex',
+        flexFlow: 'column nowrap',
+        alignItems: 'stretch',
+        width: this.props.setWidthPct + '%',
+        height: this.props.setHeightPct + '%'
+      },
+      header: {
+        padding: '0px 0px 0px 0px',
+        margin: '0px 0px 0px 0px',
+      },
+      iframebox: {
+        display: 'flex',
+        flexFlow: 'column nowrap',
+        alignItems: 'stretch',
+        width: '100%',
+        height: '95%',
+        'overflow-y': 'auto',
+        'overflow-x': 'hidden'
+      },
+      nomargin: {
+        padding: '0px 0px 0px 0px',
+        margin: '0px 0px 0px 0px',
+      },
+      iframe: {
+        padding: '0px 0px 0px 0px',
+        margin: '0px 0px 0px 0px',
+        width: '100%',
+        height: '100%',
+      },
+    });
+
+    const iconButtonStyles: Partial<IButtonStyles> = {
+      root: {
+        color: theme.palette.neutralPrimary,
+        marginLeft: 'auto',
+        marginTop: '2px',
+        marginRight: '2px',
+        marginBottom: '2px'
+      },
+      rootHovered: {
+        color: theme.palette.neutralDark,
+      },
+    };
+
 
     let url: string = popupUrl + "?env=WebView";
     return (

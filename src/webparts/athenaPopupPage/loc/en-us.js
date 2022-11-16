@@ -7,6 +7,11 @@ define([], function() {
     "FilePickerLabel": "Please select the page for the dialog",
     "FilePickerButtonLabel": "Select File",
     "CloseButtonLabel": "Close",
+
+    "ShowIconInCornerLabel": "Anchor Button",
+    "SetWidthLabel": "Dialog Width (Percent)",
+    "SetHeightLabel": "Dialog Height (Percent)",
+
     "AppLocalEnvironmentSharePoint": "The app is running on your local environment as SharePoint web part",
     "AppLocalEnvironmentTeams": "The app is running on your local environment as Microsoft Teams app",
     "AppSharePointEnvironment": "The app is running on SharePoint page",
