@@ -114,43 +114,41 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         setTimeout(() => {
           moreButton = this.generateMoreButton();
           moreButton.id = "popupMoreButton".concat(this.instanceId);
+          moreButton.style.backgroundColor = "rgb(255, 255, 255)";
+          moreButton.style.borderStyle = "none";
           moreActionButtonWrapper.appendChild(moreButton);
           moreButton.addEventListener("click", (e) => {
             e.stopPropagation();
             const rect = moreButton.getBoundingClientRect();
 
-            if (document.getElementById("myInsightsPopUp"))
-              return;
+            if (!document.getElementById("popupBox".concat(this.instanceId))) {
+              const popUp = document.createElement("div");
+              popUp.id = "popupBox".concat(this.instanceId);
+              popUp.className = styles.popupBox;
+              popUp.style.top = rect.bottom + "px";
+              popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
 
-            const popUp = document.createElement("div");
-            popUp.id = "popupBox".concat(this.instanceId);
-            popUp.className = styles.popupBox;
-            popUp.style.top = rect.bottom + "px";
-            popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
+              popUp.addEventListener("mouseenter", () => {
+                popUp.style.backgroundColor = "rgb(244, 244, 244)";
+              });
+              popUp.addEventListener("mouseleave", () => {
+                popUp.style.backgroundColor = "rgb(255, 255, 255)";
+              });
 
-            popUp.addEventListener("mouseenter", () => {
-              popUp.style.backgroundColor = "rgb(244, 244, 244)";
-            });
-            popUp.addEventListener("mouseleave", () => {
-              popUp.style.backgroundColor = "rgb(255, 255, 255)";
-            });
+              popUp.appendChild(divElement);
 
-            // const myInsightsButton = this.generateMyInsightsButton("rgb(39, 37, 31)", "rgb(86, 82, 72)", "20px", "auto 4px 0 4px");
-            // myInsightsButton.style.width = "100%";
-            // popUp.appendChild(myInsightsButton);
-            popUp.appendChild(divElement);
+              const clickFunction = () => {
+                window.removeEventListener("click", clickFunction);
+                window.removeEventListener("resize", clickFunction);
+                window.removeEventListener("wheel", clickFunction);
+                popUp.parentElement.removeChild(popUp);
+              };
+              window.addEventListener("click", clickFunction);
+              window.addEventListener("resize", clickFunction);
+              window.addEventListener("wheel", clickFunction);
 
-            const clickFunction = () => {
-              window.removeEventListener("click", clickFunction);
-              window.removeEventListener("resize", clickFunction);
-              window.removeEventListener("wheel", clickFunction);
-              popUp.parentElement.removeChild(popUp);
-            };
-            window.addEventListener("click", clickFunction);
-            window.addEventListener("resize", clickFunction);
-            window.addEventListener("wheel", clickFunction);
-
-            document.body.appendChild(popUp);
+              document.body.appendChild(popUp);
+            }
           });
           this.moreButtonModificationRunning = false;
         });
@@ -166,12 +164,12 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
     moreButton.className = styles.popupButtonIcon;
 
     moreButton.addEventListener("mouseenter", () => {
-        moreButton.style.color = "rgb(86, 82, 72)";
-        moreButton.style.backgroundColor = "rgb(181, 178, 168)";
+      moreButton.style.color = "rgb(86, 82, 72)";
+      moreButton.style.backgroundColor = "rgb(181, 178, 168)";
     });
     moreButton.addEventListener("mouseleave", () => {
-        moreButton.style.color = "rgb(110, 106, 94)";
-        moreButton.style.backgroundColor = "transparent";
+      moreButton.style.color = "rgb(110, 106, 94)";
+      moreButton.style.backgroundColor = "transparent";
     });
 
     const flexContainer = document.createElement("span");
@@ -185,7 +183,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
     moreButton.appendChild(flexContainer);
 
     return moreButton;
-}
+  }
 
   private getNavBar(iteration: number = 0): Promise<Element> {
     const WAITING_TIME = 100;

@@ -67,8 +67,13 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
       },
     };
 
+    let url: string = popupUrl.concat("?env=WebView");
+    if (popupUrl.includes("?")) {
+      if (!popupUrl.includes("?env=") && !popupUrl.includes("&env=")) {
+        url = popupUrl.concat("&env=WebView");
+      }
+    }
 
-    let url: string = popupUrl + "?env=WebView";
     return (
       <div className={contentStyles.nomargin}>
         <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{buttonText}</PrimaryButton>
