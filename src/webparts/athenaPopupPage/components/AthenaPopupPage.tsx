@@ -90,7 +90,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
           </div>
           <span id="athenapopuptitleid" className={contentStyles.nomargin}></span>
           <div className={contentStyles.iframebox}>
-            <iframe src={url} name="athenapopupiframeid" height="98%" width="98%" allowFullScreen={true}></iframe>
+            <iframe src={url} name="athenapopupiframeid" height="90%" width="98%" allowFullScreen={true} className={contentStyles.nomargin}></iframe>
           </div>
         </Modal>
       </div>
