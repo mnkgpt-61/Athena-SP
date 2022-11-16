@@ -15,6 +15,17 @@
     font-weight: 600;
     font-size: 12px;
   }
+  .columnCustom{
+    box-sizing: border-box;
+    padding: 4px 8px 5px 8px;
+    display: flex;
+    border-radius: 16px;
+    height: 24px;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    margin: 4px 4px 4px 4px;
+  }
   //new modal css
   .containerModal {
     display: 'flex';

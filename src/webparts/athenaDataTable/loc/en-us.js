@@ -29,6 +29,13 @@ define([], function() {
     "NoItemsSelectedText":"No items selected",
     "ItemSelectedText:":"1 item selected:",
     "SelectlistText":"Select list",
-    "ConfigureIconText":"Configure your web part"
+    "ConfigureIconText":"Configure your web part",
+    "ConditionalFormatting":"Conditional Formatting Data",
+    "ManageConditionalformattingdata":"Manage Conditional formatting data",
+    "Collectiondatapanelheader":"Enter fields with options",
+    "Backgroundcolor":"Background color",
+    "Fontcolor":"font color",
+    "FieldTitle":"Field Title",
+    "OptionsField":"Options Field"
   }
 });

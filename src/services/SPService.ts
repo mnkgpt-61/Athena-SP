@@ -32,6 +32,7 @@ export class SPService {
         try {
             let selectQuery: any[] = ['Id'];
             let expandQuery: any[] = [];
+            let filterQuery: any[] = [];
             let listItems = [];
             let items: any;
             for (var i = 0; i < selectedFields.length; i++) {
@@ -49,6 +50,10 @@ export class SPService {
                             selectQuery.push('File/Name');
                             expandQuery.push('File/Name');
                             selectQuery.push('FileRef');
+                            filterQuery.push("ContentType ne 'Folder'");
+                        }
+                        else if(selectedFields[i].key == 'ID'){
+                            selectQuery.push(selectedFields[i].key);
                         }
                         else {
                             selectQuery.push('Attachments,AttachmentFiles');
@@ -64,6 +69,7 @@ export class SPService {
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
                 .expand(expandQuery.join())
+                .filter(filterQuery.join())
                 .top(4999)
                 .getPaged();
             listItems = items.results;
@@ -95,8 +101,18 @@ export class SPService {
                         expandQuery.push(selectedFields[i].key);
                         break;
                     case 'SP.Field':
-                        selectQuery.push('Attachments,AttachmentFiles');
-                        expandQuery.push('AttachmentFiles');
+                        if (selectedFields[i].key == 'FileLeafRef') {
+                            selectQuery.push('File/Name');
+                            expandQuery.push('File/Name');
+                            selectQuery.push('FileRef');
+                        }
+                        else if(selectedFields[i].key == 'ID'){
+                            selectQuery.push(selectedFields[i].key);
+                        }
+                        else {
+                            selectQuery.push('Attachments,AttachmentFiles');
+                            expandQuery.push('AttachmentFiles');
+                        }
                         break;
                     default:
                         selectQuery.push(selectedFields[i].key);
@@ -104,7 +120,6 @@ export class SPService {
                 }
             }
 
-            //items = await sp.web.lists.getById(selectedList).items
             items = await _web.lists.getById(selectedList).items
                 .getById(id)
                 .select(selectQuery.join())
@@ -123,9 +138,20 @@ export class SPService {
             const allFields: any[] = await _web.lists
                 .getById(selectedList)
                 .fields
-                .filter("Hidden eq false and ReadOnlyField eq false and Title ne 'Content Type' and Title ne 'Attachments'")
+                .filter("Hidden eq false and Title ne 'Content Type' and Title ne 'Attachments' and InternalName ne '_ExtendedDescription' and Title ne 'Audience'")
                 .get();
-            return allFields;
+            let selectedFields = [];
+            allFields.forEach((value, index) => {
+                if (value.Title !== "Edit" && value.Title !== "Version" && value.Title !== "Item Child Count"
+                    && value.Title !== "Folder Child Count" && value.Title !== "Label setting" && value.Title !== "Retention label"
+                    && value.Title !== "Retention label Applied" && value.Title !== "Label applied by" && value.Title !== "Item is a Record"
+                    && value.Title !== "App Created By" && value.Title !== "App Modified By" && value.InternalName!=="LinkFilenameNoMenu" && value.InternalName !="LinkTitleNoMenu"
+                    && value.InternalName !=="ParentLeafName" && value.InternalName !=="ParentVersionString" && value.InternalName !=="_LikeCount" &&value.InternalName !=="_CommentCount"
+                    && value.InternalName !=="_DisplayName" && value.InternalName!=="LinkFilename" && value.InternalName!=="_CopySource" && value.InternalName !="_ModernAudienceAadObjectIds") {
+                    selectedFields.push(value);
+                }
+            });
+            return selectedFields;
         }
         catch (err) {
             Promise.reject(err);
