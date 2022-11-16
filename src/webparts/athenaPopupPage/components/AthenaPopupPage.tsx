@@ -66,12 +66,16 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
       },
     };
 
-    let url: string = this.props.popupUrl + "?env=WebView";
-    if (this.props.popupUrl.includes("?")) {
-      if (!this.props.popupUrl.includes("?env=") && !this.props.popupUrl.includes("&env=")) {
-        url = this.props.popupUrl + "&env=WebView";
+    let popupUrl: string = (this.props.popupUrl === undefined || this.props.popupUrl === null) ? window.location.protocol + "//" + window.location.host : this.props.popupUrl;
+    let url: string = popupUrl.concat("?env=WebView");
+
+    if (popupUrl.includes("?")) {
+      if (!popupUrl.includes("?env=") && !popupUrl.includes("&env=")) {
+        url = popupUrl.concat("&env=WebView");
       }
     }
+
+    console.log("POPUPURL: " + url);
 
     return (
       <div className={contentStyles.nomargin}>
