@@ -64,16 +64,16 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       if (this.addPopupButtonToNavBarFunc) {
         navBar.removeEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
       }
-      this.addPopupButtonToNavBarFunc = () => this.addPopupButtonToActionBar(navBar, divElement);
+      this.addPopupButtonToNavBarFunc = () => this.addPopupButtonToActionBar(navBar, divElement, this.instanceId);
       navBar.addEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
     });
   }
 
-  private addPopupButtonToActionBar(navBar: Element, divElement: HTMLDivElement) {
+  private addPopupButtonToActionBar(navBar: Element, divElement: HTMLDivElement, instanceId: string) {
     const actionsWrapper = navBar.querySelector("[class^='actionsWrapper']");
     if (actionsWrapper) {
       let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcell']") : null;
-      if (actions && actions.id !== "AthenaPopupSubcell".concat(this.instanceId)) {
+      if (actions && actions.id !== "AthenaPopupSubcell".concat(instanceId)) {
         actions.parentElement.removeChild(actions);
         actions = null;
       }
@@ -81,7 +81,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         this.popupButtonModificationRunning = true;
         setTimeout(() => {
           actions = document.createElement("div");
-          actions.id = "AthenaPopupSubcell".concat(this.instanceId);
+          actions.id = "AthenaPopupSubcell".concat(instanceId);
           actions.classList.add("actionsSubcell");
           actions.appendChild(divElement);
           actionsWrapper.appendChild(actions);
@@ -106,7 +106,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         });
       }
       let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
-      if (moreButton && moreButton.id !== "popupMoreButton".concat(this.instanceId)) {
+      if (moreButton && moreButton.id !== "popupMoreButton".concat(instanceId)) {
         moreButton.parentElement.removeChild(moreButton);
         moreButton = null;
       }
@@ -114,7 +114,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         this.moreButtonModificationRunning = true;
         setTimeout(() => {
           moreButton = this.generateMoreButton();
-          moreButton.id = "popupMoreButton".concat(this.instanceId);
+          moreButton.id = "popupMoreButton".concat(instanceId);
           moreButton.style.backgroundColor = "rgb(255, 255, 255)";
           moreButton.style.borderStyle = "none";
           moreActionButtonWrapper.appendChild(moreButton);
@@ -122,9 +122,9 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
             e.stopPropagation();
             const rect = moreButton.getBoundingClientRect();
 
-            if (!document.getElementById("popupBox".concat(this.instanceId))) {
+            if (!document.getElementById("popupBox".concat(instanceId))) {
               const popUp = document.createElement("div");
-              popUp.id = "popupBox".concat(this.instanceId);
+              popUp.id = "popupBox".concat(instanceId);
               popUp.className = styles.popupBox;
               popUp.style.top = rect.bottom + "px";
               popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
