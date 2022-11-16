@@ -17,7 +17,6 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
   }
 
   public render(): React.ReactElement<IAthenaPopupPageProps> {
-    const { popupUrl, buttonText, closeButtonText } = this.props;
     const cancelIcon: IIconProps = { iconName: 'Cancel' };
     const theme = getTheme();
 
@@ -67,16 +66,16 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
       },
     };
 
-    let url: string = popupUrl.concat("?env=WebView");
-    if (popupUrl.includes("?")) {
-      if (!popupUrl.includes("?env=") && !popupUrl.includes("&env=")) {
-        url = popupUrl.concat("&env=WebView");
+    let url: string = this.props.popupUrl + "?env=WebView";
+    if (this.props.popupUrl.includes("?")) {
+      if (!this.props.popupUrl.includes("?env=") && !this.props.popupUrl.includes("&env=")) {
+        url = this.props.popupUrl + "&env=WebView";
       }
     }
 
     return (
       <div className={contentStyles.nomargin}>
-        <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{buttonText}</PrimaryButton>
+        <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{this.props.buttonText}</PrimaryButton>
         <Modal
           titleAriaId="athenapopuptitleid"
           isOpen={this.state.isModalOpen === true}
@@ -87,7 +86,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
           className={contentStyles.nomargin}
         >
           <div className={contentStyles.header}>
-            <IconButton styles={iconButtonStyles} iconProps={cancelIcon} ariaLabel={closeButtonText} onClick={() => this.setState({ isModalOpen: false })} />
+            <IconButton styles={iconButtonStyles} iconProps={cancelIcon} ariaLabel={this.props.closeButtonText} onClick={() => this.setState({ isModalOpen: false })} />
           </div>
           <span id="athenapopuptitleid" className={contentStyles.nomargin}></span>
           <div className={contentStyles.iframebox}>
