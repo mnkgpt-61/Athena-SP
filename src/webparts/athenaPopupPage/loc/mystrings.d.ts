@@ -15,7 +15,7 @@ declare interface IAthenaPopupPageWebPartStrings {
   IconNameLabel: string;
   ShowIconLabel: string;
   ShowTextLabel: string;
-  FlowRightLabel: string;
+  FlowLocationLabel: string;
 
   AppLocalEnvironmentSharePoint: string;
   AppLocalEnvironmentTeams: string;

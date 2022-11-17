@@ -5,5 +5,7 @@ export interface IAthenaPopupPageProps {
   setWidthPct: number;
   setHeightPct: number;
   iconName: string;
-  flowRight: boolean;
+  showIcon: boolean;
+  showTextLabel: boolean;
+  flowLocation: number;
 }

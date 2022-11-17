@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { IAthenaPopupPageProps } from './IAthenaPopupPageProps';
-import { PrimaryButton, getTheme, mergeStyleSets, FontWeights, Modal, IIconProps, IconButton, IButtonStyles } from 'office-ui-fabric-react';
+import { PrimaryButton, ActionButton, getTheme, mergeStyleSets, Modal, IIconProps, IconButton, IButtonStyles } from 'office-ui-fabric-react';
+import { ShowTextLabel } from 'AthenaPopupPageWebPartStrings';
 
 export interface IAthenaPopupPageState {
   isModalOpen: boolean;
@@ -19,8 +20,13 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
   public render(): React.ReactElement<IAthenaPopupPageProps> {
     const cancelIcon: IIconProps = { iconName: 'Cancel' };
     const theme = getTheme();
+    const FLOW_LEFT: number = 0;
+    const FLOW_CENTER: number = 1;
+    const FLOW_RIGHT: number = 2;
 
-    let floatValue = this.props.flowRight ? 'right': 'left';
+    // float: floatValue
+    // 'text-align': floatValue
+    let floatValue: string = (this.props.flowLocation === undefined || this.props.flowLocation === null || this.props.flowLocation === FLOW_LEFT) ? 'left' : this.props.flowLocation === FLOW_RIGHT ? 'right' : 'center';
 
     const contentStyles = mergeStyleSets({
       container: {
@@ -44,7 +50,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
         'overflow-x': 'hidden'
       },
       controlwrapper: {
-        float: floatValue,
+        'text-align': floatValue,
         padding: '0px 0px 0px 0px',
         margin: '0px 0px 0px 0px',
       },
@@ -82,11 +88,28 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
       }
     }
 
-    console.log("POPUPURL: " + url);
+    let btn: any = null;
 
+    let showIcon: boolean = (this.props.showIcon === undefined || this.props.showIcon === null) ? false : this.props.showIcon;
+    let showTextLabel: boolean = (this.props.showTextLabel === undefined || this.props.showTextLabel === null) ? false : this.props.showTextLabel;
+    let iconName: string = (this.props.iconName === undefined || this.props.iconName === null) ? "" : this.props.iconName;
+    let buttonText: string = (this.props.buttonText === undefined || this.props.buttonText === null) ? "" : this.props.buttonText;
+
+    const btnIcon: IIconProps = { iconName: this.props.iconName };
+    if (showIcon === true && showTextLabel === false && iconName !== "") {
+      btn = (<ActionButton onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} allowDisabledFocus disabled={false} checked={true}>{buttonText}</ActionButton>);
+    }
+    else if (showIcon === true && showTextLabel === true && iconName !== "") {
+      btn = (<IconButton onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} title={buttonText} ariaLabel={buttonText} disabled={false} checked={true} />);
+    }
+    else {
+      btn = (<PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{buttonText}</PrimaryButton>);
+    }
+
+    // <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{this.props.buttonText}</PrimaryButton>
     return (
       <div className={contentStyles.controlwrapper}>
-        <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{this.props.buttonText}</PrimaryButton>
+        {btn}
         <Modal
           titleAriaId="athenapopuptitleid"
           isOpen={this.state.isModalOpen === true}

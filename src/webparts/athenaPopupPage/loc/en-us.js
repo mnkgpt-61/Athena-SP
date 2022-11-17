@@ -11,7 +11,7 @@ define([], function() {
     "IconNameLabel": "Icon Name",
     "ShowIconLabel": "Show icon in button",
     "ShowTextLabel": "Show text label in button",
-    "FlowRightLabel": "Button is aligned right",
+    "FlowLocationLabel": "Button location (left | center | right)",
   
     "ShowIconInCornerLabel": "Anchor Button",
     "SetWidthLabel": "Dialog Width (Percent)",

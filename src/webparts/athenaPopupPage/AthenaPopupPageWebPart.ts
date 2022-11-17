@@ -19,10 +19,11 @@ export interface IAthenaPopupPageWebPartProps {
   buttonText: string;
   closeButtonText: string;
   filePickerResult: IFilePickerResult;
+  iconName: string;
   showIcon: boolean;
   showTextLabel: boolean;
   showIconInCorner: boolean;
-  flowRight: boolean;
+  flowLocation: number;
   setWidthPct: number;
   setHeightPct: number;
 }
@@ -31,6 +32,10 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
   private popupButtonModificationRunning: boolean = false;
   private moreButtonModificationRunning: boolean = false;
   private addPopupButtonToNavBarFunc: () => void;
+
+  private FLOW_LEFT: number = 0;
+  // private FLOW_CENTER: number = 1;
+  // private FLOW_RIGHT: number = 2;
 
   protected onInit(): Promise<void> {
     return super.onInit();
@@ -46,7 +51,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         showIconInCorner: this.properties.showIconInCorner,
         setWidthPct: this.properties.setWidthPct,
         setHeightPct: this.properties.setHeightPct,
-        flowRight: this.properties.flowRight
+        flowLocation: this.properties.flowLocation
       }
     );
 
@@ -249,8 +254,8 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       this.properties.showTextLabel = true;
     }
 
-    if (this.properties.flowRight === undefined || this.properties.flowRight === null) {
-      this.properties.flowRight = false;
+    if (this.properties.flowLocation === undefined || this.properties.flowLocation === null) {
+      this.properties.flowLocation = this.FLOW_LEFT;
     }
 
     if (this.properties.showIconInCorner === undefined || this.properties.showIconInCorner === null) {
@@ -302,6 +307,10 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                 PropertyPaneTextField('buttonText', {
                   label: strings.ButtonLabel
                 }),
+                PropertyPaneToggle('showTextLabel', {
+                  label: strings.ShowTextLabel,
+                  checked: this.properties.showTextLabel
+                }),
                 PropertyPaneToggle('showIcon', {
                   label: strings.ShowIconLabel,
                   checked: this.properties.showIcon
@@ -311,14 +320,19 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                   label: strings.IconNameLabel,
                   disabled: !this.properties.showIcon
                 }),
-                PropertyPaneToggle('showIconInCorner', {
-                  label: strings.ShowIconInCornerLabel,
-                  checked: this.properties.showIconInCorner
+                // PropertyPaneToggle('showIconInCorner', {
+                //   label: strings.ShowIconInCornerLabel,
+                //   checked: this.properties.showIconInCorner
+                // }),
+                PropertyPaneSlider('flowLocation', {
+                  label: strings.FlowLocationLabel,
+                  min: 0,
+                  max: 2,
+                  showValue: false,
+                  value: this.properties.flowLocation,
+                  step: 1
                 }),
-                PropertyPaneToggle('flowRight', {
-                  label: strings.FlowRightLabel,
-                  checked: this.properties.flowRight
-                }),
+
                 PropertyPaneSlider('setWidthPct', {
                   label: strings.SetWidthLabel,
                   min: 10,
