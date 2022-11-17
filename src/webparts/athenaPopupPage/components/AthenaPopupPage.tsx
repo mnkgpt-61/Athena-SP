@@ -64,6 +64,14 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
         width: '100%',
         height: '100%',
       },
+      buttonBackground: {
+        root: {
+          color: theme.palette.neutralPrimary
+        },
+        rootHovered: {
+          color: theme.palette.neutralDark
+        },
+      },
     });
 
     const iconButtonStyles: Partial<IButtonStyles> = {
@@ -96,11 +104,11 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
     let buttonText: string = (this.props.buttonText === undefined || this.props.buttonText === null) ? "" : this.props.buttonText;
 
     const btnIcon: IIconProps = { iconName: this.props.iconName };
-    if (showIcon === true && showTextLabel === false && iconName !== "") {
-      btn = (<ActionButton onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} allowDisabledFocus disabled={false} checked={true}>{buttonText}</ActionButton>);
+    if (showIcon === true && showTextLabel === true && iconName !== "") {
+      btn = (<ActionButton styles={iconButtonStyles} onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} allowDisabledFocus disabled={false} checked={true}>{buttonText}</ActionButton>);
     }
-    else if (showIcon === true && showTextLabel === true && iconName !== "") {
-      btn = (<IconButton onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} title={buttonText} ariaLabel={buttonText} disabled={false} checked={true} />);
+    else if (showIcon === true && showTextLabel === false && iconName !== "") {
+      btn = (<IconButton styles={iconButtonStyles} onClick={() => this.setState({ isModalOpen: true })} iconProps={btnIcon} title={buttonText} ariaLabel={buttonText} disabled={false} checked={true} />);
     }
     else {
       btn = (<PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{buttonText}</PrimaryButton>);
