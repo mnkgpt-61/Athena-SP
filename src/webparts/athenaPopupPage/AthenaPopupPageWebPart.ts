@@ -51,177 +51,180 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         showIconInCorner: this.properties.showIconInCorner,
         setWidthPct: this.properties.setWidthPct,
         setHeightPct: this.properties.setHeightPct,
-        flowLocation: this.properties.flowLocation
+        flowLocation: this.properties.flowLocation,
+        iconName: this.properties.iconName,
+        showIcon: this.properties.showIcon,
+        showTextLabel: this.properties.showTextLabel
       }
     );
 
-    if (this.displayMode === DisplayMode.Read && this.properties.showIconInCorner === true) {
+    // if (this.displayMode === DisplayMode.Read && this.properties.showIconInCorner === true) {
 
-      let popupButtonWrapper = document.createElement("div");
-      ReactDom.render(element, popupButtonWrapper);
-      this.configurePopupButtonInActionBar(popupButtonWrapper);
-    }
-    else {
+    //   let popupButtonWrapper = document.createElement("div");
+    //   ReactDom.render(element, popupButtonWrapper);
+    //   this.configurePopupButtonInActionBar(popupButtonWrapper);
+    // }
+    // else {
       ReactDom.render(element, this.domElement);
-    }
-  }
-
-  private configurePopupButtonInActionBar(divElement: HTMLDivElement) {
-    console.log("configurePopupButtonInActionBar() -> INSTANCEID: [" + this.instanceId + "]");
-    this.getNavBar().then(navBar => {
-      if (this.addPopupButtonToNavBarFunc) {
-        navBar.removeEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
-      }
-      this.addPopupButtonToNavBarFunc = () => this.addPopupButtonToActionBar(navBar, divElement, this.instanceId);
-      navBar.addEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
-    });
-  }
-
-  private addPopupButtonToActionBar(navBar: Element, divElement: HTMLDivElement, instanceId: string) {
-    const actionsWrapper = navBar.querySelector("[class^='actionsWrapper']");
-    console.log("addPopupButtonToActionBar() -> INSTANCEID1: [" + instanceId + "]");
-    instanceId = (instanceId === undefined || instanceId === null) ? "x" : instanceId;
-
-    if (actionsWrapper) {
-      let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcellPopup" + instanceId + "']") : null;
-      if (actions && actions.id !== ('AthenaPopupSubcell' + instanceId)) {
-        actions.parentElement.removeChild(actions);
-        actions = null;
-      }
-      if (!actions && !this.popupButtonModificationRunning) {
-        this.popupButtonModificationRunning = true;
-        setTimeout(() => {
-          console.log("addPopupButtonToActionBar().timeOut1 -> INSTANCEID: [" + instanceId + "]");
-          actions = document.createElement("div");
-          actions.id = ('AthenaPopupSubcell' + instanceId);
-          actions.classList.add("actionsSubcell");
-          actions.classList.add("actionsSubcellPopup" + instanceId);
-          actions.appendChild(divElement);
-          actionsWrapper.appendChild(actions);
-          this.popupButtonModificationRunning = false;
-        });
-      }
-    }
-
-    // let sideActionsWrapper = navBar.querySelector("[class^='sideActionsWrapper']");
-    // if (sideActionsWrapper) {
-    //   let moreActionButtonWrapper = sideActionsWrapper ? sideActionsWrapper.querySelector("[class^='moreActionButton']") : null;
-    //   if (!moreActionButtonWrapper) {
-    //     moreActionButtonWrapper = document.createElement("div");
-    //     moreActionButtonWrapper.classList.add("moreActionButton");
-    //     sideActionsWrapper.appendChild(moreActionButtonWrapper);
-    //     setTimeout(() => {
-    //       sideActionsWrapper.querySelectorAll(":not(.moreActionButton)")
-    //         .forEach(elem => {
-    //           if (elem.parentElement == sideActionsWrapper)
-    //             sideActionsWrapper.removeChild(elem);
-    //         });
-    //     });
-    //   }
-    //   let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
-    //   if (moreButton && moreButton.id !== ('popupMoreButton' + instanceId)) {
-    //     moreButton.parentElement.removeChild(moreButton);
-    //     moreButton = null;
-    //   }
-    //   if (!moreButton && !this.moreButtonModificationRunning) {
-    //     this.moreButtonModificationRunning = true;
-    //     setTimeout(() => {
-    //       moreButton = this.generateMoreButton();
-    //       console.log("addPopupButtonToActionBar().timeOut2 -> INSTANCEID: [" + instanceId + "]");
-    //       moreButton.id = ('popupMoreButton' + instanceId);
-    //       moreButton.style.backgroundColor = "rgb(255, 255, 255)";
-    //       moreButton.style.borderStyle = "none";
-    //       moreActionButtonWrapper.appendChild(moreButton);
-    //       moreButton.addEventListener("click", (e) => {
-    //         e.stopPropagation();
-    //         const rect = moreButton.getBoundingClientRect();
-    //         console.log("addPopupButtonToActionBar().addEventListener -> INSTANCEID: [" + instanceId + "]");
-
-    //         if (!document.getElementById(('popupBox' + instanceId))) {
-    //           const popUp = document.createElement("div");
-    //           popUp.id = ('popupBox' + instanceId);
-    //           popUp.className = styles.popupBox;
-    //           popUp.style.top = rect.bottom + "px";
-    //           popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
-
-    //           popUp.addEventListener("mouseenter", () => {
-    //             popUp.style.backgroundColor = "rgb(244, 244, 244)";
-    //           });
-    //           popUp.addEventListener("mouseleave", () => {
-    //             popUp.style.backgroundColor = "rgb(255, 255, 255)";
-    //           });
-
-    //           popUp.appendChild(divElement);
-
-    //           const clickFunction = () => {
-    //             window.removeEventListener("click", clickFunction);
-    //             window.removeEventListener("resize", clickFunction);
-    //             window.removeEventListener("wheel", clickFunction);
-    //             popUp.parentElement.removeChild(popUp);
-    //           };
-    //           window.addEventListener("click", clickFunction);
-    //           window.addEventListener("resize", clickFunction);
-    //           window.addEventListener("wheel", clickFunction);
-
-    //           document.body.appendChild(popUp);
-    //         }
-    //       });
-    //       this.moreButtonModificationRunning = false;
-    //     });
-    //   }
     // }
   }
 
-  private generateMoreButton(): HTMLButtonElement {
-    const moreButton = document.createElement("button");
-    moreButton.setAttribute("type", "button");
-    moreButton.setAttribute("role", "button");
-    moreButton.setAttribute("aria-label", "More");
-    moreButton.className = styles.popupButtonIcon;
+  // private configurePopupButtonInActionBar(divElement: HTMLDivElement) {
+  //   console.log("configurePopupButtonInActionBar() -> INSTANCEID: [" + this.instanceId + "]");
+  //   this.getNavBar().then(navBar => {
+  //     if (this.addPopupButtonToNavBarFunc) {
+  //       navBar.removeEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
+  //     }
+  //     this.addPopupButtonToNavBarFunc = () => this.addPopupButtonToActionBar(navBar, divElement, this.instanceId);
+  //     navBar.addEventListener("DOMSubtreeModified", this.addPopupButtonToNavBarFunc);
+  //   });
+  // }
 
-    moreButton.addEventListener("mouseenter", () => {
-      moreButton.style.color = "rgb(86, 82, 72)";
-      moreButton.style.backgroundColor = "rgb(181, 178, 168)";
-    });
-    moreButton.addEventListener("mouseleave", () => {
-      moreButton.style.color = "rgb(110, 106, 94)";
-      moreButton.style.backgroundColor = "transparent";
-    });
+  // private addPopupButtonToActionBar(navBar: Element, divElement: HTMLDivElement, instanceId: string) {
+  //   const actionsWrapper = navBar.querySelector("[class^='actionsWrapper']");
+  //   console.log("addPopupButtonToActionBar() -> INSTANCEID1: [" + instanceId + "]");
+  //   instanceId = (instanceId === undefined || instanceId === null) ? "x" : instanceId;
 
-    const flexContainer = document.createElement("span");
-    flexContainer.className = styles.popupMoreButtonSpan;
+  //   if (actionsWrapper) {
+  //     let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcellPopup" + instanceId + "']") : null;
+  //     if (actions && actions.id !== ('AthenaPopupSubcell' + instanceId)) {
+  //       actions.parentElement.removeChild(actions);
+  //       actions = null;
+  //     }
+  //     if (!actions && !this.popupButtonModificationRunning) {
+  //       this.popupButtonModificationRunning = true;
+  //       setTimeout(() => {
+  //         console.log("addPopupButtonToActionBar().timeOut1 -> INSTANCEID: [" + instanceId + "]");
+  //         actions = document.createElement("div");
+  //         actions.id = ('AthenaPopupSubcell' + instanceId);
+  //         actions.classList.add("actionsSubcell");
+  //         actions.classList.add("actionsSubcellPopup" + instanceId);
+  //         actions.appendChild(divElement);
+  //         actionsWrapper.appendChild(actions);
+  //         this.popupButtonModificationRunning = false;
+  //       });
+  //     }
+  //   }
 
-    const icon = document.createElement("i");
-    icon.innerText = "";
-    icon.className = styles.popupMoreButtonIcon;
+  //   // let sideActionsWrapper = navBar.querySelector("[class^='sideActionsWrapper']");
+  //   // if (sideActionsWrapper) {
+  //   //   let moreActionButtonWrapper = sideActionsWrapper ? sideActionsWrapper.querySelector("[class^='moreActionButton']") : null;
+  //   //   if (!moreActionButtonWrapper) {
+  //   //     moreActionButtonWrapper = document.createElement("div");
+  //   //     moreActionButtonWrapper.classList.add("moreActionButton");
+  //   //     sideActionsWrapper.appendChild(moreActionButtonWrapper);
+  //   //     setTimeout(() => {
+  //   //       sideActionsWrapper.querySelectorAll(":not(.moreActionButton)")
+  //   //         .forEach(elem => {
+  //   //           if (elem.parentElement == sideActionsWrapper)
+  //   //             sideActionsWrapper.removeChild(elem);
+  //   //         });
+  //   //     });
+  //   //   }
+  //   //   let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
+  //   //   if (moreButton && moreButton.id !== ('popupMoreButton' + instanceId)) {
+  //   //     moreButton.parentElement.removeChild(moreButton);
+  //   //     moreButton = null;
+  //   //   }
+  //   //   if (!moreButton && !this.moreButtonModificationRunning) {
+  //   //     this.moreButtonModificationRunning = true;
+  //   //     setTimeout(() => {
+  //   //       moreButton = this.generateMoreButton();
+  //   //       console.log("addPopupButtonToActionBar().timeOut2 -> INSTANCEID: [" + instanceId + "]");
+  //   //       moreButton.id = ('popupMoreButton' + instanceId);
+  //   //       moreButton.style.backgroundColor = "rgb(255, 255, 255)";
+  //   //       moreButton.style.borderStyle = "none";
+  //   //       moreActionButtonWrapper.appendChild(moreButton);
+  //   //       moreButton.addEventListener("click", (e) => {
+  //   //         e.stopPropagation();
+  //   //         const rect = moreButton.getBoundingClientRect();
+  //   //         console.log("addPopupButtonToActionBar().addEventListener -> INSTANCEID: [" + instanceId + "]");
 
-    flexContainer.appendChild(icon);
-    moreButton.appendChild(flexContainer);
+  //   //         if (!document.getElementById(('popupBox' + instanceId))) {
+  //   //           const popUp = document.createElement("div");
+  //   //           popUp.id = ('popupBox' + instanceId);
+  //   //           popUp.className = styles.popupBox;
+  //   //           popUp.style.top = rect.bottom + "px";
+  //   //           popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
 
-    return moreButton;
-  }
+  //   //           popUp.addEventListener("mouseenter", () => {
+  //   //             popUp.style.backgroundColor = "rgb(244, 244, 244)";
+  //   //           });
+  //   //           popUp.addEventListener("mouseleave", () => {
+  //   //             popUp.style.backgroundColor = "rgb(255, 255, 255)";
+  //   //           });
 
-  private getNavBar(iteration: number = 0): Promise<Element> {
-    const WAITING_TIME = 100;
-    const WAITTING_ITTERATIONS = 300;
+  //   //           popUp.appendChild(divElement);
 
-    let navBar = document.querySelector("[data-automationid=SiteHeader]");
-    if (navBar)
-      return Promise.resolve(navBar);
-    else {
-      if (iteration < WAITTING_ITTERATIONS)
-        return this.waiter(WAITING_TIME)
-          .then(() => this.getNavBar(++iteration));
-      else
-        return Promise.reject("TIMEOUT");
-    }
-  }
+  //   //           const clickFunction = () => {
+  //   //             window.removeEventListener("click", clickFunction);
+  //   //             window.removeEventListener("resize", clickFunction);
+  //   //             window.removeEventListener("wheel", clickFunction);
+  //   //             popUp.parentElement.removeChild(popUp);
+  //   //           };
+  //   //           window.addEventListener("click", clickFunction);
+  //   //           window.addEventListener("resize", clickFunction);
+  //   //           window.addEventListener("wheel", clickFunction);
 
-  private waiter(timeMs: number): Promise<void> {
-    return new Promise<void>((resolve) => {
-      setTimeout(() => resolve(), timeMs);
-    });
-  }
+  //   //           document.body.appendChild(popUp);
+  //   //         }
+  //   //       });
+  //   //       this.moreButtonModificationRunning = false;
+  //   //     });
+  //   //   }
+  //   // }
+  // }
+
+  // private generateMoreButton(): HTMLButtonElement {
+  //   const moreButton = document.createElement("button");
+  //   moreButton.setAttribute("type", "button");
+  //   moreButton.setAttribute("role", "button");
+  //   moreButton.setAttribute("aria-label", "More");
+  //   moreButton.className = styles.popupButtonIcon;
+
+  //   moreButton.addEventListener("mouseenter", () => {
+  //     moreButton.style.color = "rgb(86, 82, 72)";
+  //     moreButton.style.backgroundColor = "rgb(181, 178, 168)";
+  //   });
+  //   moreButton.addEventListener("mouseleave", () => {
+  //     moreButton.style.color = "rgb(110, 106, 94)";
+  //     moreButton.style.backgroundColor = "transparent";
+  //   });
+
+  //   const flexContainer = document.createElement("span");
+  //   flexContainer.className = styles.popupMoreButtonSpan;
+
+  //   const icon = document.createElement("i");
+  //   icon.innerText = "";
+  //   icon.className = styles.popupMoreButtonIcon;
+
+  //   flexContainer.appendChild(icon);
+  //   moreButton.appendChild(flexContainer);
+
+  //   return moreButton;
+  // }
+
+  // private getNavBar(iteration: number = 0): Promise<Element> {
+  //   const WAITING_TIME = 100;
+  //   const WAITTING_ITTERATIONS = 300;
+
+  //   let navBar = document.querySelector("[data-automationid=SiteHeader]");
+  //   if (navBar)
+  //     return Promise.resolve(navBar);
+  //   else {
+  //     if (iteration < WAITTING_ITTERATIONS)
+  //       return this.waiter(WAITING_TIME)
+  //         .then(() => this.getNavBar(++iteration));
+  //     else
+  //       return Promise.reject("TIMEOUT");
+  //   }
+  // }
+
+  // private waiter(timeMs: number): Promise<void> {
+  //   return new Promise<void>((resolve) => {
+  //     setTimeout(() => resolve(), timeMs);
+  //   });
+  // }
 
   protected onThemeChanged(currentTheme: IReadonlyTheme | undefined): void {
     if (!currentTheme) {
