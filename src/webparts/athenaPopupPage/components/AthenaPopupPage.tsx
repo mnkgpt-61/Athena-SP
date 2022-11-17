@@ -20,6 +20,8 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
     const cancelIcon: IIconProps = { iconName: 'Cancel' };
     const theme = getTheme();
 
+    let floatValue = this.props.flowRight ? 'right': 'left';
+
     const contentStyles = mergeStyleSets({
       container: {
         display: 'flex',
@@ -42,7 +44,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
         'overflow-x': 'hidden'
       },
       controlwrapper: {
-        float: 'right';
+        float: floatValue;
         padding: '0px 0px 0px 0px',
         margin: '0px 0px 0px 0px',
       },

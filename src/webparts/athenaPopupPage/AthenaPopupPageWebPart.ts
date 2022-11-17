@@ -22,6 +22,7 @@ export interface IAthenaPopupPageWebPartProps {
   showIcon: boolean;
   showTextLabel: boolean;
   showIconInCorner: boolean;
+  flowRight: boolean;
   setWidthPct: number;
   setHeightPct: number;
 }
@@ -44,7 +45,8 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
         closeButtonText: strings.CloseButtonLabel,
         showIconInCorner: this.properties.showIconInCorner,
         setWidthPct: this.properties.setWidthPct,
-        setHeightPct: this.properties.setHeightPct
+        setHeightPct: this.properties.setHeightPct,
+        flowRight: this.properties.flowRight
       }
     );
 
@@ -247,6 +249,10 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       this.properties.showTextLabel = true;
     }
 
+    if (this.properties.flowRight === undefined || this.properties.flowRight === null) {
+      this.properties.flowRight = false;
+    }
+
     if (this.properties.showIconInCorner === undefined || this.properties.showIconInCorner === null) {
       this.properties.showIconInCorner = false;
     }
@@ -308,6 +314,10 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
                 PropertyPaneToggle('showIconInCorner', {
                   label: strings.ShowIconInCornerLabel,
                   checked: this.properties.showIconInCorner
+                }),
+                PropertyPaneToggle('flowRight', {
+                  label: strings.FlowRightLabel,
+                  checked: this.properties.flowRight
                 }),
                 PropertyPaneSlider('setWidthPct', {
                   label: strings.SetWidthLabel,
