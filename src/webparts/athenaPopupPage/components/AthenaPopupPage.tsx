@@ -41,6 +41,11 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
         'overflow-y': 'auto',
         'overflow-x': 'hidden'
       },
+      controlwrapper: {
+        float: 'right';
+        padding: '0px 0px 0px 0px',
+        margin: '0px 0px 0px 0px',
+      },
       nomargin: {
         padding: '0px 0px 0px 0px',
         margin: '0px 0px 0px 0px',
@@ -78,7 +83,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
     console.log("POPUPURL: " + url);
 
     return (
-      <div className={contentStyles.nomargin}>
+      <div className={contentStyles.controlwrapper}>
         <PrimaryButton onClick={() => this.setState({ isModalOpen: true })}>{this.props.buttonText}</PrimaryButton>
         <Modal
           titleAriaId="athenapopuptitleid"
