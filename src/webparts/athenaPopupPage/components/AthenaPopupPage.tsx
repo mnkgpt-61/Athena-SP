@@ -44,7 +44,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
         'overflow-x': 'hidden'
       },
       controlwrapper: {
-        float: floatValue;
+        float: floatValue,
         padding: '0px 0px 0px 0px',
         margin: '0px 0px 0px 0px',
       },
