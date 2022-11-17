@@ -75,7 +75,7 @@ export default class AthenaPopupPage extends React.Component<IAthenaPopupPagePro
       }
     }
 
-    console.log("POPUPURL: " + url);
+    console.log("POPUPURL: " + url);½½
 
     return (
       <div className={contentStyles.nomargin}>

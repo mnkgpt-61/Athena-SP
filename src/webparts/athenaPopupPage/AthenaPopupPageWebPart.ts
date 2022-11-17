@@ -74,10 +74,9 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
     const actionsWrapper = navBar.querySelector("[class^='actionsWrapper']");
     console.log("addPopupButtonToActionBar() -> INSTANCEID1: [" + instanceId + "]");
     instanceId = (instanceId === undefined || instanceId === null) ? "x" : instanceId;
-    console.log("addPopupButtonToActionBar() -> INSTANCEID2: [" + instanceId + "]");
 
     if (actionsWrapper) {
-      let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcell']") : null;
+      let actions = actionsWrapper ? actionsWrapper.querySelector("[class^='actionsSubcellPopup" + instanceId + "']") : null;
       if (actions && actions.id !== ('AthenaPopupSubcell' + instanceId)) {
         actions.parentElement.removeChild(actions);
         actions = null;
@@ -89,6 +88,7 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
           actions = document.createElement("div");
           actions.id = ('AthenaPopupSubcell' + instanceId);
           actions.classList.add("actionsSubcell");
+          actions.classList.add("actionsSubcellPopup" + instanceId);
           actions.appendChild(divElement);
           actionsWrapper.appendChild(actions);
           this.popupButtonModificationRunning = false;
@@ -96,73 +96,73 @@ export default class AthenaPopupPageWebPart extends BaseClientSideWebPart<IAthen
       }
     }
 
-    let sideActionsWrapper = navBar.querySelector("[class^='sideActionsWrapper']");
-    if (sideActionsWrapper) {
-      let moreActionButtonWrapper = sideActionsWrapper ? sideActionsWrapper.querySelector("[class^='moreActionButton']") : null;
-      if (!moreActionButtonWrapper) {
-        moreActionButtonWrapper = document.createElement("div");
-        moreActionButtonWrapper.classList.add("moreActionButton");
-        sideActionsWrapper.appendChild(moreActionButtonWrapper);
-        setTimeout(() => {
-          sideActionsWrapper.querySelectorAll(":not(.moreActionButton)")
-            .forEach(elem => {
-              if (elem.parentElement == sideActionsWrapper)
-                sideActionsWrapper.removeChild(elem);
-            });
-        });
-      }
-      let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
-      if (moreButton && moreButton.id !== ('popupMoreButton' + instanceId)) {
-        moreButton.parentElement.removeChild(moreButton);
-        moreButton = null;
-      }
-      if (!moreButton && !this.moreButtonModificationRunning) {
-        this.moreButtonModificationRunning = true;
-        setTimeout(() => {
-          moreButton = this.generateMoreButton();
-          console.log("addPopupButtonToActionBar().timeOut2 -> INSTANCEID: [" + instanceId + "]");
-          moreButton.id = ('popupMoreButton' + instanceId);
-          moreButton.style.backgroundColor = "rgb(255, 255, 255)";
-          moreButton.style.borderStyle = "none";
-          moreActionButtonWrapper.appendChild(moreButton);
-          moreButton.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const rect = moreButton.getBoundingClientRect();
-            console.log("addPopupButtonToActionBar().addEventListener -> INSTANCEID: [" + instanceId + "]");
+    // let sideActionsWrapper = navBar.querySelector("[class^='sideActionsWrapper']");
+    // if (sideActionsWrapper) {
+    //   let moreActionButtonWrapper = sideActionsWrapper ? sideActionsWrapper.querySelector("[class^='moreActionButton']") : null;
+    //   if (!moreActionButtonWrapper) {
+    //     moreActionButtonWrapper = document.createElement("div");
+    //     moreActionButtonWrapper.classList.add("moreActionButton");
+    //     sideActionsWrapper.appendChild(moreActionButtonWrapper);
+    //     setTimeout(() => {
+    //       sideActionsWrapper.querySelectorAll(":not(.moreActionButton)")
+    //         .forEach(elem => {
+    //           if (elem.parentElement == sideActionsWrapper)
+    //             sideActionsWrapper.removeChild(elem);
+    //         });
+    //     });
+    //   }
+    //   let moreButton: HTMLButtonElement = moreActionButtonWrapper ? moreActionButtonWrapper.querySelector("[aria-label='More'") : null;
+    //   if (moreButton && moreButton.id !== ('popupMoreButton' + instanceId)) {
+    //     moreButton.parentElement.removeChild(moreButton);
+    //     moreButton = null;
+    //   }
+    //   if (!moreButton && !this.moreButtonModificationRunning) {
+    //     this.moreButtonModificationRunning = true;
+    //     setTimeout(() => {
+    //       moreButton = this.generateMoreButton();
+    //       console.log("addPopupButtonToActionBar().timeOut2 -> INSTANCEID: [" + instanceId + "]");
+    //       moreButton.id = ('popupMoreButton' + instanceId);
+    //       moreButton.style.backgroundColor = "rgb(255, 255, 255)";
+    //       moreButton.style.borderStyle = "none";
+    //       moreActionButtonWrapper.appendChild(moreButton);
+    //       moreButton.addEventListener("click", (e) => {
+    //         e.stopPropagation();
+    //         const rect = moreButton.getBoundingClientRect();
+    //         console.log("addPopupButtonToActionBar().addEventListener -> INSTANCEID: [" + instanceId + "]");
 
-            if (!document.getElementById(('popupBox' + instanceId))) {
-              const popUp = document.createElement("div");
-              popUp.id = ('popupBox' + instanceId);
-              popUp.className = styles.popupBox;
-              popUp.style.top = rect.bottom + "px";
-              popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
+    //         if (!document.getElementById(('popupBox' + instanceId))) {
+    //           const popUp = document.createElement("div");
+    //           popUp.id = ('popupBox' + instanceId);
+    //           popUp.className = styles.popupBox;
+    //           popUp.style.top = rect.bottom + "px";
+    //           popUp.style.right = (document.body.clientWidth - rect.right - 16) + "px";
 
-              popUp.addEventListener("mouseenter", () => {
-                popUp.style.backgroundColor = "rgb(244, 244, 244)";
-              });
-              popUp.addEventListener("mouseleave", () => {
-                popUp.style.backgroundColor = "rgb(255, 255, 255)";
-              });
+    //           popUp.addEventListener("mouseenter", () => {
+    //             popUp.style.backgroundColor = "rgb(244, 244, 244)";
+    //           });
+    //           popUp.addEventListener("mouseleave", () => {
+    //             popUp.style.backgroundColor = "rgb(255, 255, 255)";
+    //           });
 
-              popUp.appendChild(divElement);
+    //           popUp.appendChild(divElement);
 
-              const clickFunction = () => {
-                window.removeEventListener("click", clickFunction);
-                window.removeEventListener("resize", clickFunction);
-                window.removeEventListener("wheel", clickFunction);
-                popUp.parentElement.removeChild(popUp);
-              };
-              window.addEventListener("click", clickFunction);
-              window.addEventListener("resize", clickFunction);
-              window.addEventListener("wheel", clickFunction);
+    //           const clickFunction = () => {
+    //             window.removeEventListener("click", clickFunction);
+    //             window.removeEventListener("resize", clickFunction);
+    //             window.removeEventListener("wheel", clickFunction);
+    //             popUp.parentElement.removeChild(popUp);
+    //           };
+    //           window.addEventListener("click", clickFunction);
+    //           window.addEventListener("resize", clickFunction);
+    //           window.addEventListener("wheel", clickFunction);
 
-              document.body.appendChild(popUp);
-            }
-          });
-          this.moreButtonModificationRunning = false;
-        });
-      }
-    }
+    //           document.body.appendChild(popUp);
+    //         }
+    //       });
+    //       this.moreButtonModificationRunning = false;
+    //     });
+    //   }
+    // }
   }
 
   private generateMoreButton(): HTMLButtonElement {
