@@ -339,6 +339,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                       </Grid>
                     </Grid>
                     <div id="generateTable" >
+                    { filteredPageItems.length > 0 ? (
                       <DetailsList
                         items={filteredPageItems}
                         columns={columns}
@@ -351,6 +352,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         setKey="set"
                         onRenderItemColumn={this._onRenderItemColumn}
                       />
+                      ) : 
+                      (
+                          <p>There are no items in the list.</p>
+                      )
+                  }
                       <div>
                         {this.props.enablePagination ?
                           <DatatablePagination
