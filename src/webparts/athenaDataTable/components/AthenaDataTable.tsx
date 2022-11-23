@@ -219,6 +219,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       case 'SP.FieldDateTime':
         sortFn = (a, b) => ((new Date(a[sortingFields]).getTime() > new Date(b[sortingFields]).getTime()) ? 1 : -1) * isAsc;
         break;
+      case 'SP.FieldNumber':
+        sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
+        break;
       case 'SP.Field':
         sortFn = (a, b) => ((a[sortingFields] > b[sortingFields]) ? 1 : -1) * isAsc;
         break;
@@ -335,12 +338,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                           : <></>}
                       </Grid>
                     </Grid>
-                    <div id="generateTable">
+                    <div id="generateTable" >
                       <DetailsList
                         items={filteredPageItems}
                         columns={columns}
                         selectionMode={SelectionMode.none}
-                        layoutMode={DetailsListLayoutMode.justified}
+                        layoutMode={DetailsListLayoutMode.fixedColumns}
                         isHeaderVisible={true}
                         onItemInvoked={this._onItemInvoked}
                         onRenderDetailsHeader={this._onRenderDetailsHeader}
