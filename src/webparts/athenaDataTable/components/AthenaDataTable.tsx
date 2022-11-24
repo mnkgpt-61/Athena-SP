@@ -320,15 +320,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
                 {list && fields && fields.length ?
                   <div>
-                    <div className={styles.dataTableUtilities}>
-                      <div className={styles.downloadButtons}>
+                    <div className="ms-Grid-row">
+                      <div  className={`ms-Grid-col ms-sm6 ms-xl6`}>
                         <WebPartTitle
                           title={title}
                           displayMode={DisplayMode.Read}
                           updateProperty={() => { }}>
                         </WebPartTitle>
                       </div>
-                      <div>
+                      <div  className={`ms-Grid-col ms-sm12 ms-xl6`}>
                         {enableSearching ?
                           <TextField
                             onChange={this.handleSearch.bind(this)}

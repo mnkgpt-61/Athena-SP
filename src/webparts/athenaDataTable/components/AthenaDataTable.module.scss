@@ -1,6 +1,21 @@
 @import '~office-ui-fabric-react/dist/sass/References.scss';
 
 .athenaDataTable {
+  .row {
+    @include ms-Grid-row;
+    @include ms-fontColor-white;
+    background-color: $ms-color-themeDark;
+    padding: 20px;
+  }
+
+  .column {
+    @include ms-Grid-col;
+    @include ms-lg10;
+    @include ms-xl8;
+    @include ms-xlPush2;
+    @include ms-lgPush1;
+  }
+
   .dataTableUtilities{
     margin-bottom: 10px;
     margin-top: 10px;
