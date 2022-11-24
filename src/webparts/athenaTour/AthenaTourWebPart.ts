@@ -180,7 +180,7 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
                   disabled: false
                 }),
                 PropertyFieldFilePicker('filePicker', {
-                  context: this.context,
+                  context: this.context as any,
                   filePickerResult: this.properties.filePickerResult,
                   onPropertyChange: this.onPropertyPaneFieldChanged.bind(this),
                   properties: this.properties,
