@@ -46,11 +46,26 @@ if (isProduction) {
             }
             return generatedConfiguration;
         }
+
     });
 }
 else {
     console.log("Webpack: Building development code");
     if (false === isFast) {
+        build.configureWebpack.mergeConfig({
+            additionalConfiguration: (generatedConfig) => {
+                console.log('<webpack.config type="object">');
+                console.log(generatedConfig);
+                console.log('</webpack.config>');
+
+                console.log('<webpack.config type="string">');
+                console.log(JSON.stringify(generatedConfig));
+                console.log('</webpack.config>');
+
+                return generatedConfig;
+            }
+        });
+
         build.configureWebpack.mergeConfig({
             additionalConfiguration: (generatedConfiguration) => {
                 const lastDirName = path.basename(__dirname);
@@ -69,6 +84,7 @@ else {
                 return generatedConfiguration;
             }
         });
+
     }
 }
 // build

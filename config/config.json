@@ -122,14 +122,14 @@
         }
       ]
     },
-    "athena-popup-page-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaPopupPage/AthenaPopupPageWebPart.js",
-          "manifest": "./src/webparts/athenaPopupPage/AthenaPopupPageWebPart.manifest.json"
-        }
-      ]
-    }
+    // "athena-popup-page-web-part": {
+    //   "components": [
+    //     {
+    //       "entrypoint": "./lib/webparts/athenaPopupPage/AthenaPopupPageWebPart.js",
+    //       "manifest": "./src/webparts/athenaPopupPage/AthenaPopupPageWebPart.manifest.json"
+    //     }
+    //   ]
+    // }
   },
   "externals": {},
   "localizedResources": {
@@ -150,6 +150,6 @@
     "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js",
     "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js",
     "AthenaTourWebPartStrings": "lib/webparts/athenaTour/loc/{locale}.js",
-    "AthenaPopupPageWebPartStrings": "lib/webparts/athenaPopupPage/loc/{locale}.js"
+    // "AthenaPopupPageWebPartStrings": "lib/webparts/athenaPopupPage/loc/{locale}.js"
   }
 }
