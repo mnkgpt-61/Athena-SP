@@ -38,6 +38,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     reportPage: string;
     searchValue: string;
     reportPagesByReportId: string;
+    scorecardID:string;
 
     // Report size configuration
     reportVisualSearch: string;
@@ -86,7 +87,7 @@ var orientation: string;
 
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
-const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
+const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5",scorecard = "6" }
 const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
@@ -220,7 +221,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     pageName: ""
                 };
                 let embeddedreport: pbi.Report;
-
+                let embeddedreport1: pbi.Embed;
+                
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
@@ -258,6 +260,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 //Visual
                 else if (this.properties.pbiVisual == pbiVisuals.ReportVisual) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
+                   
                     if (report !== undefined && report !== null) {
                         console.log(this.properties.reportPage);
                         reportVisual.accessToken = report.accessToken;
@@ -268,6 +271,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         report.pageName = this.properties.reportPage;
                         embeddedreport = await this.embedVisual(reportVisual, report);
                     }
+                }
+                else if (this.properties.pbiVisual == pbiVisuals.scorecard){
+                    console.log(pbiVisuals.scorecard)
+                     embeddedreport = await this.embedScorecard();
+                     
                 }
                 this.currentReport = embeddedreport;
                 if (!BrowserUtilities.IsMobile() === true) {
@@ -298,7 +306,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     lc.style.display = "none";
                     embeddedreport.off("loaded");
                 });
-
+                
                 embeddedreport.on("rendered", async (revent: any) => {
                     this.visualsByReportPageList.length = 0;
                     await embeddedreport.getPages().then((pages) => {
@@ -548,6 +556,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return this.context.aadTokenProviderFactory.getTokenProvider();
     }
 
+   
     private async getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
         if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
@@ -631,6 +640,18 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return calculatedHeight;
     }
 
+    private async embedScorecard(): Promise<pbi.Report>{
+        //createScoreCardConfiguration
+        let iFrameEmbedContainer=document.getElementById(this.containerId + this.instanceId);
+        let config:any=await this.createScoreCardConfiguration();
+        
+        iFrameEmbedContainer.parentElement.style.margin = "auto";
+        const PBI = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
+        PBI.reset(iFrameEmbedContainer);
+        return <pbi.Report>PBI.bootstrap(iFrameEmbedContainer, config);
+        
+    
+    }
     // Embed the report
     private async embedReport(report: PowerBiReport): Promise<pbi.Report> {
         if (report === undefined || report === null) {
@@ -755,6 +776,30 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     //Documentation of this configuration: https://github.com/Microsoft/PowerBI-JavaScript/wiki/Embed-Configuration-Details#settings
     //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
     //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
+    //---------------------
+    private async createScoreCardConfiguration(){
+        let scorecardID=`577b742a-c2bc-427e-bc73-fe41caa70f81`;
+        azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
+        let embedScoreCardUrl=`https://app.powerbi.com/scorecardEmbed?scorecardId=${scorecardID}`;
+        let configuration: any = {
+            type: "report",
+            id: scorecardID,
+            embedUrl: embedScoreCardUrl,              //Embed url received from the PowerBI Report configuration received
+            accessToken: null,          //Access token received from TokenProvider
+            tokenType:  null,
+        settings:{
+            hideShare:false,
+            hideChatInTeams:false,
+            disableEdit:true,
+            hideSensitivity:false,
+        } }
+        return configuration;
+    }
+
+
+
+
+
     private async createPowerBiConfiguration(report: PowerBiReport) {
         let configuration: any = {
             type: "report",
@@ -1045,6 +1090,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     { key: pbiVisuals.Tile, text: "Tile" },
                     { key: pbiVisuals.SharedReport, text: "SharedReport" },
                     { key: pbiVisuals.ReportVisual, text: "ReportVisual" },
+                    {key:pbiVisuals.scorecard,text:"Scorecard"}
                 ],
                 selectedKey: pbiVisuals.Report,
             }),
@@ -1053,7 +1099,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (this.properties.pbiVisual === undefined) {
             this.properties.pbiVisual = (this.properties.sharedReportId === undefined || this.properties.sharedReportId === null) ? pbiVisuals.Report : pbiVisuals.SharedReport;
         }
-
+        if(this.properties.pbiVisual===pbiVisuals.scorecard){
+            conditionalGroupFields.push(
+                PropertyPaneTextField("scorecardID", {
+                    label: "Enter scorecard ID",
+                })
+            )
+        }
         if (this.properties.pbiVisual === pbiVisuals.Report) {
             conditionalGroupFields.push(
                 PropertyPaneTextField("groupId", {
