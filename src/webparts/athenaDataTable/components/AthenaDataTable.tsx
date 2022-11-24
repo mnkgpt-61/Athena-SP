@@ -9,7 +9,6 @@ import { DatatablePagination } from '../../../components/DatatablePagination/Dat
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
 import { DisplayMode } from '@microsoft/sp-core-library';
 import { TextField } from 'office-ui-fabric-react/lib/TextField';
-import { Grid, } from '@material-ui/core';
 import { SPService } from '../../../services/SPService';
 import { Link, Selection, IRenderFunction, IDetailsHeaderProps, TooltipHost, IDetailsColumnRenderTooltipProps } from 'office-ui-fabric-react';
 import { WebPartTitle } from '@pnp/spfx-controls-react';
@@ -321,23 +320,23 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
                 {list && fields && fields.length ?
                   <div>
-                    <Grid container className={styles.dataTableUtilities}>
-                      <Grid item xs={6} className={styles.downloadButtons}>
+                    <div className={styles.dataTableUtilities}>
+                      <div className={styles.downloadButtons}>
                         <WebPartTitle
                           title={title}
                           displayMode={DisplayMode.Read}
                           updateProperty={() => { }}>
                         </WebPartTitle>
-                      </Grid>
-                      <Grid container justify='flex-end' xs={6}>
+                      </div>
+                      <div>
                         {enableSearching ?
                           <TextField
                             onChange={this.handleSearch.bind(this)}
                             placeholder="Search"
                             className={styles.txtSearchBox} />
                           : <></>}
-                      </Grid>
-                    </Grid>
+                      </div>
+                    </div>
                     <div id="generateTable" >
                     { filteredPageItems.length > 0 ? (
                       <DetailsList
