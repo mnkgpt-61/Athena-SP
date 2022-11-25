@@ -19,6 +19,7 @@ import { ClientsidePageFromFile } from "@pnp/sp/clientside-pages";
 import "@pnp/sp/comments/clientside-page";
 import "@pnp/sp/webs";
 import { PropertyFieldFilePicker, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
+import { BrowserUtilities } from '../../framework/BrowserUtilities';
 
 export interface IAthenaTourWebPartProps {
   tourButtonText: string;
@@ -66,8 +67,9 @@ export default class AthenaTourWebPart extends BaseClientSideWebPart<IAthenaTour
         webpartUI: this.properties.webpartUI
       }
     );
-
-    ReactDom.render(element, this.domElement);
+    if (BrowserUtilities.IsMobile() === false) {
+      ReactDom.render(element, this.domElement);
+    }
   }
 
 
