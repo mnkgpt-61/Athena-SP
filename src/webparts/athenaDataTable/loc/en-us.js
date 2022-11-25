@@ -36,6 +36,7 @@ define([], function() {
     "Backgroundcolor":"Background color",
     "Fontcolor":"font color",
     "FieldTitle":"Field Title",
-    "OptionsField":"Options Field"
+    "OptionsField":"Options Field",
+    "NoItem":"There are no items in the list."
   }
 });
