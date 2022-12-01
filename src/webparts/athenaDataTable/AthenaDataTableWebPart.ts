@@ -16,11 +16,13 @@ import { IAthenaDataTableProps } from './components/IAthenaDataTableProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { SPService } from '../../services/SPService';
 import { PropertyFieldColorPicker, PropertyFieldColorPickerStyle } from '@pnp/spfx-property-controls/lib/PropertyFieldColorPicker';
+import { CustomCollectionFieldType, PropertyFieldCollectionData } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 export interface IAthenaDataTableWebPartProps {
   title: string;
   list: string;
   fields: any;
   fieldDetails: any;
+  fieldChoices: any;
   searchBy: any[];
   sortBy: any[];
   enableSorting: boolean;
@@ -30,12 +32,14 @@ export interface IAthenaDataTableWebPartProps {
   webUrl: any;
   modalFields: any;
   modalFieldDetails: any;
+  collectionColorData: any[];
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
 
   private _services: SPService = null;
   private _selectedFields: Array<IPropertyPaneDropdownOption>;
+  private _selectedChoiceFields: Array<IPropertyPaneDropdownOption>;
   private _listOptions: IPropertyPaneDropdownOption[];
   public onInit(): Promise<void> {
     return super.onInit().then(_ => {
@@ -49,6 +53,15 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   private mapFieldsToObjects = () => {
     let { fields = [], fieldDetails = [] } = this.properties;
     return fields.map(f => fieldDetails.find(fDetails => fDetails.key === f));
+  }
+  private mapChoiceFieldsToObjects = (fieldSelectedDetails) => {
+    let { fieldChoices = [] } = this.properties;
+    fieldSelectedDetails.forEach(element => {
+      if (element.fieldType === "SP.FieldChoice" ||element.fieldType==="SP.FieldMultiChoice") {
+        fieldChoices.push(element);
+      }
+    });
+    return fieldChoices;
   }
   private mapModalFieldsToObjects = () => {
     let { modalFields = [], fieldDetails = [] } = this.properties;
@@ -65,7 +78,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
     this.properties.fields = [];
     this.properties.modalFields = [];
     this._listOptions = [];
-    await this._services.getSitelistNames(strings.SelectlistText, "KEY_HEADERTEXT_LIST",value)
+    await this._services.getSitelistNames(strings.SelectlistText, "KEY_HEADERTEXT_LIST", value)
       .then((externalLists: IPropertyPaneDropdownOption[]) => {
         this._listOptions = externalLists;
         this.context.propertyPane.refresh();
@@ -93,6 +106,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         onChangeProperty: this.onChangeProperty,
         webUrl: this.properties.webUrl,
         modalFields: this.mapModalFieldsToObjects(),
+        conditionalFormattingData: this.properties.collectionColorData
       }
     );
 
@@ -129,6 +143,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
     let isSearch = !this.properties.enableSearching;
     let isSort = !this.properties.enableSorting;
     this._selectedFields = this.mapFieldsToObjects();
+    this._selectedChoiceFields = this.mapChoiceFieldsToObjects(this._selectedFields);
     return {
       pages: [
         {
@@ -141,6 +156,9 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
               groupName: strings.ListConfigurationGroupName,
               isCollapsed: false,
               groupFields: [
+                PropertyPaneTextField('title', {
+                  label: strings.DataTableTitleFieldLabel
+                }),
                 PropertyPaneTextField('webUrl', {
                   label: strings.SiteURLLabel,
                   validateOnFocusOut: true,
@@ -151,9 +169,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this._listOptions,
                   selectedKey: this.properties.list
                 }),
-                PropertyPaneTextField('title', {
-                  label: strings.DataTableTitleFieldLabel
-                }),
+
                 PropertyFieldMultiSelect('fields', {
                   key: 'fields',
                   label: strings.MultiSelectFieldLabel,
@@ -198,6 +214,41 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   label: strings.PaginationLabel,
                   checked: false
                 }),
+                PropertyFieldCollectionData("collectionColorData", {
+                  key: "collectionColorData",
+                  label: strings.ConditionalFormatting,
+                  panelHeader: strings.Collectiondatapanelheader,
+                  manageBtnLabel: strings.ManageConditionalformattingdata,
+                  value: this.properties.collectionColorData,
+                  fields: [
+                    {
+                      id: "TitleField",
+                      title: strings.FieldTitle,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: this._selectedChoiceFields,
+                      required: true
+                    },
+                    {
+                      id: "OptionsField",
+                      title: strings.OptionsField,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "Backgroundcolor",
+                      title: strings.Backgroundcolor,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "fontcolor",
+                      title: strings.Fontcolor,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    }
+                  ],
+                  disabled: false
+                })
               ]
             },
           ]

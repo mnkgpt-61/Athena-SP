@@ -18,4 +18,5 @@ export interface IAthenaDataTableProps {
   fieldOrder: Array<any>;
   webUrl:any;
   modalFields:Array<IPropertyPaneDropdownOption & { fieldType: string }>;
+  conditionalFormattingData:any;
 }

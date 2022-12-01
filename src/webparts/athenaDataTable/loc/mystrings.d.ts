@@ -28,7 +28,15 @@ declare interface IAthenaDataTableWebPartStrings {
   NoItemsSelectedText:string;
   ItemSelectedText:string;
   SelectlistText:string;
-  ConfigureIconText:string
+  ConfigureIconText:string;
+  ConditionalFormatting:string;
+  ManageConditionalformattingdata:string;
+  Collectiondatapanelheader:string;
+  Backgroundcolor:string;
+  Fontcolor:string;
+  FieldTitle:string;
+  OptionsField:string;
+  NoItem:string;
 }
 
 declare module 'AthenaDataTableWebPartStrings' {
