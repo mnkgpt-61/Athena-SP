@@ -36,6 +36,7 @@ declare interface IAthenaDataTableWebPartStrings {
   Fontcolor:string;
   FieldTitle:string;
   OptionsField:string;
+  NoItem:string;
 }
 
 declare module 'AthenaDataTableWebPartStrings' {

@@ -13,7 +13,7 @@ define([], function() {
     "placeholderButton":"Configure",
     "filePickerLabel":"Image picker",
     "pictureWidthLabel":"Enter width of image in px",
-    "pictureHeightLabel":"Enter width of image in px",
+    "pictureHeightLabel":"Enter height of image in px",
     "tourImageLabel":"Enable image to appear as button",
     "saveAndCloseBtn":"Save and close"
   }

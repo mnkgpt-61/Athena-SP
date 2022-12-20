@@ -77,7 +77,7 @@ export default class AthenaTour extends React.Component<IAthenaTourProps, IAthen
               startAt={0}
               steps={this.state.steps}
               isOpen={this.state.isTourOpen}
-              maskClassName="mask"
+              maskClassName=""
               className={styles.TourCustomCss}
               accentColor={"#FBB0B8"}
               rounded={10}
