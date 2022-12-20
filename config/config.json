@@ -121,6 +121,14 @@
           "manifest": "./src/webparts/athenaTour/AthenaTourWebPart.manifest.json"
         }
       ]
+    },
+    "athena-goals-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/athenaGoals/AthenaGoalsWebPart.js",
+          "manifest": "./src/webparts/athenaGoals/AthenaGoalsWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
@@ -141,6 +149,7 @@
     "AthenaEventsWebPartStrings": "lib/webparts/athenaEvents/loc/{locale}.js",
     "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js",
     "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js",
-    "AthenaTourWebPartStrings": "lib/webparts/athenaTour/loc/{locale}.js"
+    "AthenaTourWebPartStrings": "lib/webparts/athenaTour/loc/{locale}.js",
+    "AthenaGoalsWebPartStrings": "lib/webparts/athenaGoals/loc/{locale}.js"
   }
 }

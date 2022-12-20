@@ -12,7 +12,9 @@ export class PowerBiService {
   private static restAPIBaseUrlGroups = "https://api.powerbi.com/v1.0/myorg/groups/";
   private static restAPIBaseUrlReports = "https://api.powerbi.com/v1.0/myorg/reports/";
   private static restAPIBaseUrlDashboards = "https://api.powerbi.com/v1.0/myorg/dashboards/";
+  //private static restAPIGoals="https://api.powerbi.com/v1.0/myorg/groups"
 
+ 
   public static GetWorkspaces = (serviceScope: ServiceScope): Promise<PowerBiWorkspace[]> => {
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
 
@@ -51,6 +53,25 @@ export class PowerBiService {
       });
   }
 
+  public static getGoalByID =(groupID,goalID,scorecardID,serviceScope: ServiceScope)=>{
+    let goalUrl = PowerBiService.restAPIBaseUrlGroups + groupID + "/scorecards(" + scorecardID + ")/goals("+goalID+")?$expand=goalValues";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(goalUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        if (response.status !== 200) {
+          console.error("Error loading report [" + response.status + "]");
+          throw "Error loading report [" + response.status + "]";
+        }
+        return response.json();
+      })
+      .then((goalsOdataResult: any) => {
+        console.log(goalsOdataResult);
+        return goalsOdataResult;
+      });
+
+  }
   public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string): Promise<PowerBiReport> => {
     console.log("PBISVC: GetReport()");
     if (Utilities.IsNullOrEmpty(groupId)) {

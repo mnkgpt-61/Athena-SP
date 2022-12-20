@@ -1,0 +1,71 @@
+@import '~office-ui-fabric-react/dist/sass/References.scss';
+
+.athenaGoals {
+  overflow: hidden;
+  padding: 1em;
+  color: "[theme:bodyText, default: #323130]";
+  color: var(--bodyText);
+  &.teams {
+    font-family: $ms-font-family-fallbacks;
+  }
+}
+.container{
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+  transition: 0.3s;
+  height: 150px;
+  width: 284px;
+  background-color: var(--fluent-theme-white-color, rgb(240, 187, 187));
+  color: var(--fluent-theme-neutral-primary-color, #323130);
+  border-radius: var(--card-border-radius);
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  align-items: inherit;
+}
+.goalname{
+  font-family: var(--fluent-font-family, "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif);
+  font-size: var(--lg-font-size, 20px);
+  font-weight: var(--font-weight-regular, 700);
+  line-height: 20px;
+  color: var(--fluent-theme-neutral-primary-color, #323130);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding:20px;
+}
+.dateandstatus{
+
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  background-color: var(--fluent-theme-white-color, #FFF);
+}
+.status{
+  width: 95px;
+  margin-right: 7px;
+}
+.welcome {
+  text-align: center;
+}
+
+.welcomeImage {
+  width: 100%;
+  max-width: 420px;
+}
+
+.links {
+  a {
+    text-decoration: none;
+    color: "[theme:link, default:#03787c]";
+    color: var(--link); // note: CSS Custom Properties support is limited to modern browsers only
+
+    &:hover {
+      text-decoration: underline;
+      color: "[theme:linkHovered, default: #014446]";
+      color: var(--linkHovered); // note: CSS Custom Properties support is limited to modern browsers only
+    }
+  }
+}
