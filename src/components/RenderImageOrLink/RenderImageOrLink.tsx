@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Utilities } from '../../framework/Utilities';
-import { Link } from '@material-ui/core';
+import { Link } from 'office-ui-fabric-react/lib/Link';
 import { Image,ImageFit } from 'office-ui-fabric-react/lib/Image';
 
 interface IImageOrLinkProps {
@@ -28,7 +28,7 @@ export function RenderImageOrLink(props: IImageOrLinkProps) {
                     />
                 ) :
                     (
-                        <Link href={url} target="_blank">{description}</Link>
+                        <Link href={url} style={{ color: 'blue' }} target="_blank">{description}</Link>
                     )
             )
         }
