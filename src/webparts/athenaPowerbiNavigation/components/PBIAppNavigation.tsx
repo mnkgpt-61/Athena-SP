@@ -32,15 +32,20 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
   }
 
   public componentDidMount(): void {
-    let regex = new RegExp(/^[ 0-9a-zA-Z_/-]*$/);
-    let navigationItemControls: IPBIAppNavControlOptions[] = [];
-    // console.log("PROPERTIES: [" + JSON.stringify(this.props) + "]");
-    if (this.props.navigationItems && this.props.navigationItems.length > 0) {
-      this.props.navigationItems.forEach((button) => {
-        navigationItemControls.push({ key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0] });
-      });
+    try {
+      let regex = new RegExp(/^[ 0-9a-zA-Z._/-]*$/);
+      let navigationItemControls: IPBIAppNavControlOptions[] = [];
+      if (this.props.navigationItems && this.props.navigationItems.length > 0) {
+        this.props.navigationItems.forEach((button) => {
+          navigationItemControls.push({ key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0] });
+        });
+      }
+      this.setState({ navigationItemsSelected: [], navigationItemControls: navigationItemControls });
     }
-    this.setState({ navigationItemsSelected: [], navigationItemControls: navigationItemControls });
+    catch (err) {
+      this.state = { navigationItemsSelected: [], navigationItemControls: [] };
+      throw err;
+    }
   }
 
   public render(): React.ReactElement<IPBIAppNavProps> {
