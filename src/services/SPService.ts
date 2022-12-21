@@ -65,7 +65,8 @@ export class SPService {
                         break;
                 }
             }
-
+            filterQuery.push("AthenaEventOrganizer/EMail eq 'extprira@pandora.net'");
+            expandQuery.push('AthenaEventOrganizer/EMail');
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
                 .expand(expandQuery.join())

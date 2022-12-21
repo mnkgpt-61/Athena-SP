@@ -26,6 +26,7 @@ export interface IAthenaDataTableWebPartProps {
   searchBy: any[];
   sortBy: any[];
   enableSorting: boolean;
+  enableOragnizerView:boolean;
   enableSearching: boolean;
   enablePagination: boolean;
   fieldOrder: Array<any>;
@@ -97,6 +98,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         fieldDetails: this.properties.fieldDetails,
         fields: this.mapFieldsToObjects(),
         enableSorting: this.properties.enableSorting,
+        enableOragnizerView:this.properties.enableOragnizerView,
         enableSearching: this.properties.enableSearching,
         enablePagination: this.properties.enablePagination,
         searchBy: this.properties.searchBy,
@@ -188,6 +190,10 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
               groupName: strings.SearchAndSortGroupName,
               isCollapsed: false,
               groupFields: [
+                PropertyPaneToggle('enableOragnizerView', {
+                  label: "enableOragnizerView",
+                  checked: false
+                }),
                 PropertyPaneToggle('enableSorting', {
                   label: strings.SortingToggleLabel,
                   checked: false
