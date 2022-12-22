@@ -51,6 +51,31 @@ export class PowerBiService {
       });
   }
 
+  public static GetScorecard = (serviceScope: ServiceScope, groupId: string, ScorecardId: string, accessToken: string): Promise<PowerBiReport> => {   
+    let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/scorecards(" + ScorecardId + ")";
+    let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+    var reqHeaders: HeadersInit = new Headers();
+    reqHeaders.append("Accept", "*");
+    return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+      .then((response: HttpClientResponse): Promise<any> => {
+        if (response.status !== 200) {
+          console.error("Error loading report [" + response.status + "]");
+          throw "Error loading report [" + response.status + "]";
+        }
+        return response.json();
+      })
+      .then((scOdataResult: any): PowerBiReport => {
+        return {
+          id: scOdataResult.id,
+          embedUrl: scOdataResult.embedUrl,
+          name: scOdataResult.name,
+          webUrl: scOdataResult.webUrl,
+          datasetId: scOdataResult.datasetId,
+          accessToken: accessToken
+        };
+      });
+  }
+
   public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string): Promise<PowerBiReport> => {
     console.log("PBISVC: GetReport()");
     if (Utilities.IsNullOrEmpty(groupId)) {

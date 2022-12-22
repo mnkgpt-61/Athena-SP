@@ -221,7 +221,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     pageName: ""
                 };
                 let embeddedreport: pbi.Report;
-                let embeddedreport1: pbi.Embed;
+                
                 
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
@@ -273,8 +273,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 else if (this.properties.pbiVisual == pbiVisuals.scorecard){
-                    console.log(pbiVisuals.scorecard)
-                     embeddedreport = await this.embedScorecard();
+                    let scorecard =await this.getScorecardFromPowerBI(azureAccessToken);
+                    
+                    embeddedreport = await this.embedScorecard(scorecard);
                      
                 }
                 this.currentReport = embeddedreport;
@@ -556,7 +557,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return this.context.aadTokenProviderFactory.getTokenProvider();
     }
 
-   
+    private async getScorecardFromPowerBI(accessToken: string): Promise<PowerBiReport> {
+        //Use the shared service created to fetch the report metadata/manifest from PowerBI
+        
+            return await PowerBiService.GetScorecard(this.context.serviceScope, this.properties.groupId, this.properties.scorecardID, azureAccessToken).catch((err) => { throw err; });
+        
+    }
     private async getReportFromPowerBI(accessToken: string): Promise<PowerBiReport> {
         //Use the shared service created to fetch the report metadata/manifest from PowerBI
         if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
@@ -640,10 +646,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return calculatedHeight;
     }
 
-    private async embedScorecard(): Promise<pbi.Report>{
+    private async embedScorecard(scorecard): Promise<pbi.Report>{
         //createScoreCardConfiguration
         let iFrameEmbedContainer=document.getElementById(this.containerId + this.instanceId);
-        let config:any=await this.createScoreCardConfiguration();
+        let config:any=await this.createScoreCardConfiguration(scorecard);
         
         iFrameEmbedContainer.parentElement.style.margin = "auto";
         const PBI = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
@@ -777,22 +783,23 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     //Embed for mobile: https://github.com/microsoft/PowerBI-JavaScript/wiki/Embed-For-Mobile
     //New documentation:https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/configure-report-settings
     //---------------------
-    private async createScoreCardConfiguration(){
-        let scorecardID=`577b742a-c2bc-427e-bc73-fe41caa70f81`;
+    private async createScoreCardConfiguration(scorecard){
+        let scorecardID=this.properties.scorecardID;
         azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
-        let embedScoreCardUrl=`https://app.powerbi.com/scorecardEmbed?scorecardId=${scorecardID}`;
+        let embedScoreCardUrl=`https://app.powerbi.com/scorecardEmbed?scorecardId=d5b91528-c1cd-48b9-99be-bd625ced4cbb`;
         let configuration: any = {
             type: "report",
-            id: scorecardID,
-            embedUrl: embedScoreCardUrl,              //Embed url received from the PowerBI Report configuration received
-            accessToken: null,          //Access token received from TokenProvider
+            id: scorecard.id,//scorecardID,
+            embedUrl: scorecard.embedUrl,//embedScoreCardUrl,              //Embed url received from the PowerBI Report configuration received
+            accessToken: scorecard.accessToken, //  azureAccessToken,          //Access token received from TokenProvider
             tokenType:  null,
+            
         settings:{
             hideShare:false,
             hideChatInTeams:false,
             disableEdit:true,
             hideSensitivity:false,
-        } }
+        } };
         return configuration;
     }
 
@@ -977,6 +984,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         return Version.parse("1.0");
     }
 
+
     private async getReportsByGroupId(): Promise<PowerBiReport[]> {
         if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
             return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
@@ -1099,12 +1107,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (this.properties.pbiVisual === undefined) {
             this.properties.pbiVisual = (this.properties.sharedReportId === undefined || this.properties.sharedReportId === null) ? pbiVisuals.Report : pbiVisuals.SharedReport;
         }
-        if(this.properties.pbiVisual===pbiVisuals.scorecard){
+        if(this.properties.pbiVisual == pbiVisuals.scorecard){
             conditionalGroupFields.push(
                 PropertyPaneTextField("scorecardID", {
-                    label: "Enter scorecard ID",
+                    label: "Enter  scorecard ID",
+                }),
+                PropertyPaneTextField("groupId", {
+                    label: strings.FieldLabelGroupId,
                 })
-            )
+            );
         }
         if (this.properties.pbiVisual === pbiVisuals.Report) {
             conditionalGroupFields.push(
@@ -1118,7 +1129,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 }),
                 PropertyPaneTextField("reportId", {
                     label: strings.FieldLabelReportId,
-                    disabled: true
+                    disabled: false
                 })
             );
         }
