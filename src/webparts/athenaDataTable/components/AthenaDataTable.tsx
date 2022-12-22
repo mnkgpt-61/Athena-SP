@@ -3,7 +3,7 @@ import styles from './AthenaDataTable.module.scss';
 import { IAthenaDataTableProps } from './IAthenaDataTableProps';
 import { IAthenaDataTableState } from './IAthenaDataTableState';
 import { DetailsDialog } from '../../../components/Dialog/DetailsDialog';
-import { DetailsList, DetailsListLayoutMode, IColumn, MessageBar, SelectionMode } from 'office-ui-fabric-react';
+import { DetailsList, DetailsListLayoutMode, IColumn, MessageBar, PrimaryButton, SelectionMode } from 'office-ui-fabric-react';
 import * as strings from 'AthenaDataTableWebPartStrings';
 import { DatatablePagination } from '../../../components/DatatablePagination/DatatablePagination';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
@@ -14,7 +14,7 @@ import { Link, Selection, IRenderFunction, IDetailsHeaderProps, TooltipHost, IDe
 import { WebPartTitle } from '@pnp/spfx-controls-react';
 import { RenderImageOrLink } from '../../../components/RenderImageOrLink/RenderImageOrLink';
 import { RenderProfilePicture } from '../../../components/RenderProfilePicture/RenderProfilePicture';
-
+import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient } from '@microsoft/sp-http';
 export default class AthenaDataTable extends React.Component<IAthenaDataTableProps, IAthenaDataTableState> {
   private _services: SPService = null;
   private _selection: Selection;
@@ -271,6 +271,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
   private _getSelectionDetails(): string {
     const selectionCount = this._selection.getSelectedCount();
+    this.setState({
+      selectionDetails: this._selection.getSelection()
+    });
     switch (selectionCount) {
       case 0:
         return strings.NoItemsSelectedText;
@@ -306,6 +309,49 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
     return item[column.fieldName];
   }
+  private _graphClient: MSGraphClient;
+  protected GetGraphClient(): Promise<MSGraphClient> {
+    return this._graphClient ? Promise.resolve(this._graphClient) :
+      this.props.context.msGraphClientFactory.getClient()
+        .then(graphClient => {
+          this._graphClient = graphClient;
+          return graphClient;
+        });
+  }
+  private _OnRegister = async (): Promise<void> => {
+    try{
+      let itemId =(this._selection.getSelection()[0] as any).id;
+      const fullUrl = this.props.context.pageContext.web.absoluteUrl +
+        `/_api/web/lists/getByTitle('AthenaEventAttendees')/Items(${itemId})`;
+      const headers: any = {
+        'X-HTTP-Method': 'MERGE',
+        'IF-Match': '*'
+      };
+      const itemDefinition: any = {
+        "AthenaAttendeesStatus": "Cancelled"
+       
+      };
+      const spHttpClientOption: ISPHttpClientOptions = {
+        'body': JSON.stringify(itemDefinition),
+        'headers': headers
+      };
+      this.props.context.spHttpClient.post(fullUrl, SPHttpClient.configurations.v1, spHttpClientOption)
+        .then((response: SPHttpClientResponse) => {
+          if (response.status === 204) {
+            this.getSelectedListItems();
+            alert("Training Status is changed sucessfully");
+          }
+          else {
+           
+            return false;
+          }
+        });
+      } 
+      catch(error) {
+        console.log("Failed to update the item in AthenaEventAttendees list");
+       
+      }
+  }
   public render(): React.ReactElement<IAthenaDataTableProps> {
     let filteredItems = this.filterListItems();
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
@@ -332,6 +378,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                           displayMode={DisplayMode.Read}
                           updateProperty={() => { }}>
                         </WebPartTitle>
+                        <PrimaryButton text='Cancel' onClick={this._OnRegister} />
+                      </div>
+                      <div>
                       </div>
                       <div className={`ms-Grid-col ms-sm12 ms-xl6`}>
                         {enableSearching ?
@@ -347,7 +396,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         <DetailsList
                           items={filteredPageItems}
                           columns={columns}
-                          selectionMode={SelectionMode.none}
+                          selectionMode={SelectionMode.single}
                           layoutMode={DetailsListLayoutMode.fixedColumns}
                           isHeaderVisible={true}
                           onItemInvoked={this._onItemInvoked}
@@ -355,6 +404,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                           selection={this._selection}
                           setKey="set"
                           onRenderItemColumn={this._onRenderItemColumn}
+                          ariaLabelForSelectAllCheckbox="Toggle selection for all items"
+                          ariaLabelForSelectionColumn="Toggle selection"
+                          checkButtonAriaLabel="Row checkbox"
                         />
                       ) :
                         (

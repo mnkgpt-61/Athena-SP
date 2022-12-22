@@ -273,9 +273,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 else if (this.properties.pbiVisual == pbiVisuals.scorecard){
+<<<<<<< HEAD
                     let scorecard =await this.getScorecardFromPowerBI(azureAccessToken);
                     
                     embeddedreport = await this.embedScorecard(scorecard);
+=======
+                     embeddedreport = await this.embedScorecard();
+>>>>>>> cb45a3b4e7e92a96118f9f428c3a4028a0c618f0
                      
                 }
                 this.currentReport = embeddedreport;

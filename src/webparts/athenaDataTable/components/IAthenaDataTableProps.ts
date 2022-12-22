@@ -11,6 +11,7 @@ export interface IAthenaDataTableProps {
   fieldDetails: any[];
   onChangeProperty: any;
   enableSorting: boolean;
+  enableOragnizerView:boolean;
   enableSearching: boolean;
   enablePagination: boolean;
   searchBy: string[];
