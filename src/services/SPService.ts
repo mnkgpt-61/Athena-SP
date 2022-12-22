@@ -65,7 +65,7 @@ export class SPService {
                         break;
                 }
             }
-            filterQuery.push(`AthenaEventOrganizer/EMail eq '${encodeURIComponent(this.context.pageContext.user.email)}'`);
+            filterQuery.push(`AthenaEventOrganizer/EMail eq '${this.context.pageContext.user.email}'`);
             expandQuery.push('AthenaEventOrganizer/EMail');
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
