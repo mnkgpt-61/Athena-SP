@@ -320,8 +320,6 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
   private _OnRegister = async (): Promise<void> => {
     try{
-      debugger;
-      
       let itemId =(this._selection.getSelection()[0] as any).id;
       const fullUrl = this.props.context.pageContext.web.absoluteUrl +
         `/_api/web/lists/getByTitle('AthenaEventAttendees')/Items(${itemId})`;
@@ -398,7 +396,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         <DetailsList
                           items={filteredPageItems}
                           columns={columns}
-                          selectionMode={SelectionMode.none}
+                          selectionMode={SelectionMode.single}
                           layoutMode={DetailsListLayoutMode.fixedColumns}
                           isHeaderVisible={true}
                           onItemInvoked={this._onItemInvoked}
@@ -406,6 +404,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                           selection={this._selection}
                           setKey="set"
                           onRenderItemColumn={this._onRenderItemColumn}
+                          ariaLabelForSelectAllCheckbox="Toggle selection for all items"
+                          ariaLabelForSelectionColumn="Toggle selection"
+                          checkButtonAriaLabel="Row checkbox"
                         />
                       ) :
                         (
