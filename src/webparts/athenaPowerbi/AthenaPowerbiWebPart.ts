@@ -273,7 +273,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     }
                 }
                 else if (this.properties.pbiVisual == pbiVisuals.scorecard){
-                    console.log(pbiVisuals.scorecard)
                      embeddedreport = await this.embedScorecard();
                      
                 }
@@ -792,7 +791,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             hideChatInTeams:false,
             disableEdit:true,
             hideSensitivity:false,
-        } }
+        } };
         return configuration;
     }
 
@@ -1104,7 +1103,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 PropertyPaneTextField("scorecardID", {
                     label: "Enter scorecard ID",
                 })
-            )
+            );
         }
         if (this.properties.pbiVisual === pbiVisuals.Report) {
             conditionalGroupFields.push(
