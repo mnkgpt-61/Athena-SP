@@ -650,7 +650,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         //createScoreCardConfiguration
         let iFrameEmbedContainer=document.getElementById(this.containerId + this.instanceId);
         let config:any=await this.createScoreCardConfiguration(scorecard);
-        
+        let calculatedHeight = this.calculateWebPartHeight();
+        this.setWebPartHeight(calculatedHeight);
         iFrameEmbedContainer.parentElement.style.margin = "auto";
         const PBI = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
         PBI.reset(iFrameEmbedContainer);
@@ -795,10 +796,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             tokenType:  null,
             
         settings:{
-            hideShare:false,
-            hideChatInTeams:false,
+            hideShare:true,
+            hideChatInTeams:true,
             disableEdit:true,
-            hideSensitivity:false,
+            hideSensitivity:true,
         } };
         return configuration;
     }
