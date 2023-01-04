@@ -57,7 +57,8 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         description: "",
         url: "",
         athenaEventOrganizerId: 0,
-        maximunCapacity: 0
+        maximunCapacity: 0,
+        isApprovalRequired:false
       },
       disabled: false,
       disabledRegistration: true,
@@ -96,7 +97,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     const startstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : startDate.format(strings.LocalizedTimeFormat);
     const endDate: moment.Moment = moment.utc(end).utcOffset(offset);
     const endstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : endDate.format(strings.LocalizedTimeFormat);
-
+    const isApprovalRequiredforRegistration=this.state.Event.isApprovalRequired;
 
     return (
       <div className={styles.athenaEventRegistration}>
@@ -278,6 +279,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
               category: Data.Category,
               athenaEventOrganizerId: Data.AthenaEventOrganizerId,
               maximunCapacity: Data.AthenaMaximumCapacity,
+              isApprovalRequired:Data.AthenaIsApprovalrequired,
             },
             noofPersonsEnrolled: Data.AthenaNoofPersonsEnrolled,
             nextWaitingNumber: Data.AthenaCurrentWaitingNumber
@@ -309,6 +311,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         isLoading: true
       });
       await this.getEventDetails();
+      if(!this.state.Event.isApprovalRequired){
       if (this.state.Event.maximunCapacity - this.state.noofPersonsEnrolled > 0) {
         let enrolledNumber = this.state.noofPersonsEnrolled + 1;
         this.setState({
@@ -333,6 +336,18 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
           subText: strings.SuccessWaiting
         };
       }
+    }
+    else
+    {
+      this.setState({
+        RegistrationStatus: strings.OnHoldStatus
+      });
+      dialogContentinfo = {
+        type: DialogType.largeHeader,
+        title: strings.SuccessTitle,
+        subText: strings.SuccessOnHold
+      };
+    }
       this.GetGraphClient()
         .then(graph => {
           return graph.api('/sites/' + this.props.context.pageContext.site.id + '/lists/' + this.props.listName + '/items')
@@ -414,6 +429,19 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
         };
         await this._updateEventAttendeesItem(itemDefinition, true);
         break;
+
+        case strings.OnHoldStatus:
+          const itemDefinitionOnHold: any = {
+            "AthenaAttendeesStatus": strings.OnHoldStatus,
+            "AthenaWaitingNumber": null
+          };
+          dialogContentinfo = {
+            type: DialogType.largeHeader,
+            title: strings.CancelRegistrationTitle,
+            subText: strings.CancelRegistrationSubTitle
+          };
+          await this._updateEventAttendeesItem(itemDefinitionOnHold, true);
+          break;
       default:
         break;
     }

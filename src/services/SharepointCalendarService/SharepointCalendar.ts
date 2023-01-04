@@ -38,7 +38,8 @@ export class SharePointCalendarService extends BaseCalendarService
                             location: item.Location,
                             url: eventurl,
                             athenaEventOrganizerId: item.AthenaEventOrganizerId,
-                            maximunCapacity:item.thenaMaximumCapacity
+                            maximunCapacity:item.AthenaMaximumCapacity,
+                            isApprovalRequired:item.AthenaIsApprovalrequired
                         };
                         return eventItem;
                     });
