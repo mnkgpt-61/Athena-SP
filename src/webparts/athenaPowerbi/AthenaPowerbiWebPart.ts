@@ -787,12 +787,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private async createScoreCardConfiguration(scorecard){
         let scorecardID=this.properties.scorecardID;
         azureAccessToken = await PowerBiService.GetAccessToken(await this.getTokenProvider());
-        let embedScoreCardUrl=`https://app.powerbi.com/scorecardEmbed?scorecardId=d5b91528-c1cd-48b9-99be-bd625ced4cbb`;
+        let embedScoreCardUrl=`https://app.powerbi.com/scorecardEmbed?scorecardId=b164c435-6a2c-48c0-9ce4-ed8152b273ef`;
         let configuration: any = {
             type: "report",
-            id: scorecard.id,//scorecardID,
-            embedUrl: scorecard.embedUrl,//embedScoreCardUrl,              //Embed url received from the PowerBI Report configuration received
-            accessToken: scorecard.accessToken, //  azureAccessToken,          //Access token received from TokenProvider
+            id:"b164c435-6a2c-48c0-9ce4-ed8152b273ef",  //scorecard.id,//scorecardID,
+            embedUrl: embedScoreCardUrl,                             //scorecard.embedUrl,//embedScoreCardUrl,              //Embed url received from the PowerBI Report configuration received
+            accessToken: azureAccessToken,                      ///scorecard.accessToken, //  azureAccessToken,          //Access token received from TokenProvider
             tokenType:  null,
             
         settings:{
