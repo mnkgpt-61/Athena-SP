@@ -15,7 +15,6 @@ import AthenaDataTable from './components/AthenaDataTable';
 import { IAthenaDataTableProps } from './components/IAthenaDataTableProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { SPService } from '../../services/SPService';
-import { PropertyFieldColorPicker, PropertyFieldColorPickerStyle } from '@pnp/spfx-property-controls/lib/PropertyFieldColorPicker';
 import { CustomCollectionFieldType, PropertyFieldCollectionData } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 export interface IAthenaDataTableWebPartProps {
   title: string;
@@ -33,6 +32,8 @@ export interface IAthenaDataTableWebPartProps {
   modalFields: any;
   modalFieldDetails: any;
   collectionColorData: any[];
+  enableOrganizerView:boolean;
+  enableDownloadAsCSV:boolean;
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -106,7 +107,9 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         onChangeProperty: this.onChangeProperty,
         webUrl: this.properties.webUrl,
         modalFields: this.mapModalFieldsToObjects(),
-        conditionalFormattingData: this.properties.collectionColorData
+        conditionalFormattingData: this.properties.collectionColorData,
+        enableOrganizerView:this.properties.enableOrganizerView,
+        enableDownloadAsCSV: this.properties.enableDownloadAsCSV != undefined ? this.properties.enableDownloadAsCSV : false,
       }
     );
 
@@ -142,6 +145,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     let isSearch = !this.properties.enableSearching;
     let isSort = !this.properties.enableSorting;
+    let isExportToCSV = !this.properties.enableOrganizerView;
     this._selectedFields = this.mapFieldsToObjects();
     this._selectedChoiceFields = this.mapChoiceFieldsToObjects(this._selectedFields);
     return {
@@ -182,6 +186,15 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this.properties.fieldDetails,
                   selectedKeys: this.properties.modalFields
                 }),
+                PropertyPaneToggle('enableOrganizerView', {
+                  label: strings.organizerViewToggleLabel,
+                  checked: false
+                }),
+                PropertyPaneToggle('enableDownloadAsCSV',{
+                  label: strings.enableDownloadAsCSVLabel,
+                  checked:false,
+                  disabled:isExportToCSV
+                })
               ]
             },
             {

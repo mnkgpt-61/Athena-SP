@@ -13,4 +13,11 @@ export interface IAthenaDataTableState {
   selectionDetails:any;
   selectedItem: any;  
   openDialog: boolean;
+  hideConfirmDialog:boolean;
+  noofPersonsEnrolled:number;
+  maximumCapacity:number;
+  isShow:boolean;
+  comments:string;
+  isLoading:boolean;
+  yesBtnIsDisabled:boolean;
 }

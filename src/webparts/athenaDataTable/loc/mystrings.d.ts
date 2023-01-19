@@ -37,6 +37,26 @@ declare interface IAthenaDataTableWebPartStrings {
   FieldTitle:string;
   OptionsField:string;
   NoItem:string;
+  organizerViewToggleLabel: string;
+  EnrolledStatus: string;
+  WaitingStatus: string;
+  CancelStatus: string;
+  CancelConfirm: string;
+  ItemDetailsText: string;
+  spinnerText: string;
+  CancelRegistrationTitle: string;
+  CancelRegistrationSubTitle: string;
+  Yes: string;
+  No: string;
+  Ok:string;
+  CommentsFieldLabel: string;
+  CommentsFieldPlaceholder: string;
+  enableDownloadAsCSVLabel: string;
+  CancelUserRegBtnText:string;
+  CancelUserRegBtnTootltip:string;
+  CancelStatusTitle:string;
+  CancelStatusSubTitle:string;
+
 }
 
 declare module 'AthenaDataTableWebPartStrings' {
