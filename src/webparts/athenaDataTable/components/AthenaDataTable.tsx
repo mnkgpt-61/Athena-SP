@@ -352,7 +352,18 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         return ob;
       }, {});
 
-      this.setState({ selectedItem: data, hideConfirmDialog: false, comments: null });
+      
+      if(data['Status'] == strings.CancelStatus){
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.CancelStatusTitle,
+          subText: strings.CancelStatusSubTitle
+        };
+        this.setState({isShow:true});
+      }
+      else{
+        this.setState({ selectedItem: data, hideConfirmDialog: false, comments: null });
+      }      
     }
 
 
@@ -453,18 +464,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         this._dataService = new EventService.Eventservice(this.props.context);
         result = await this._dataService.updateEventAttendeesItem(itemId, itemDefinition);
         if (result == true) {
-          this.setState({ isShow: true, hideConfirmDialog: true });
+          this.setState({ isShow: true,isLoading: false });
         }
         break;
-      case strings.CancelStatus:
-        dialogContentinfo = {
-          type: DialogType.largeHeader,
-          title: strings.CancelStatusTitle,
-          subText: strings.CancelStatusSubTitle
-        };
-        this.setState({isShow:true});
-        break;
-
+      
       default: break;
     }
 
