@@ -20,7 +20,7 @@ let dialogContentinfo = {
   title: strings.SuccessTitle,
   subText: strings.SuccessSubTitle
 };
-const stackTokens: IStackTokens = { childrenGap: 40 };
+const stackTokens: IStackTokens = { childrenGap: 20 };
 const IconClass = mergeStyles({
   fontSize: 20,
   paddingRight: '2rem',
@@ -189,7 +189,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             </section>
             <section>
               <div>
-                <Stack horizontal tokens={stackTokens}>
+                <Stack horizontal tokens={stackTokens} >
                   <PrimaryButton text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
                   <PrimaryButton text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
                   <PrimaryButton text={strings.backBtn} onClick={this._OnBack} />

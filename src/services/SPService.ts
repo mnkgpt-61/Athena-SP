@@ -38,14 +38,14 @@ export class SPService {
             for (var i = 0; i < selectedFields.length; i++) {
                 switch (selectedFields[i].fieldType) {
                     case 'SP.FieldDateTime':        
-                    if(selectedFields[i].key == 'AthenaEventStartTime' && organizerView ==true){
-                        selectQuery.push(selectedFields[i].key);
-                        filterQuery.push(`${selectedFields[i].key} ge datetime'`+new Date().toISOString()+`'`);
-                    }
-                    else{
-                        selectQuery.push(selectedFields[i].key);
-                    }
-                    break;
+                        if(selectedFields[i].key == 'AthenaEventStartTime' && organizerView ==true){
+                            selectQuery.push(selectedFields[i].key);
+                            filterQuery.push(`${selectedFields[i].key} ge datetime'`+new Date().toISOString()+`'`);
+                        }
+                        else{
+                            selectQuery.push(selectedFields[i].key);
+                        }
+                        break;
                     case 'SP.FieldUser':
                         if(selectedFields[i].key == 'AthenaEventOrganizer' && organizerView ==true){
                             selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
@@ -85,7 +85,7 @@ export class SPService {
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
                 .expand(expandQuery.join())
-                .filter(filterQuery.join(" and "))
+                .filter(organizerView?filterQuery.join(" and "):filterQuery.join())
                 .top(4999)
                 .getPaged();
             listItems = items.results;

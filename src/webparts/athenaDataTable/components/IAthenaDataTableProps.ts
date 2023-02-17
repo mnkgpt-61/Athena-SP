@@ -21,4 +21,5 @@ export interface IAthenaDataTableProps {
   conditionalFormattingData:any;
   enableOrganizerView:boolean;
   enableDownloadAsCSV:boolean;
+  individualColumnFilter:boolean;
 }

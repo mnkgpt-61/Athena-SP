@@ -7,6 +7,7 @@ export function csvCellFormatter(value: any, type: string) {
         value = value.props.children;
         break;
       case 'SP.FieldUser':
+        if (value != '-')
         value = value.props.displayName;
         break;
       default:

@@ -12,7 +12,7 @@ export interface IEventService {
 
 export class Eventservice {
   constructor(
-    private context: WebPartContext,
+    public context: WebPartContext,
 
   ) { }
 

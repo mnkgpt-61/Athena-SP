@@ -1,0 +1,330 @@
+
+import * as React from 'react';
+import * as strings from 'AthenaDataTableWebPartStrings';
+import { Dialog, DialogFooter, DialogType, PrimaryButton, Spinner, SpinnerSize, TextField } from 'office-ui-fabric-react';
+import * as EventService from '../../../services/Eventservice';
+import { SPService } from '../../../services/SPService';
+import { RenderImageOrLink } from '../../../components/RenderImageOrLink/RenderImageOrLink';
+import { RenderProfilePicture } from '../../../components/RenderProfilePicture/RenderProfilePicture';
+import { WebPartContext } from '@microsoft/sp-webpart-base';
+
+export interface IOrganizerViewProps {
+
+  listName: string;
+  webUrl: any;
+  selectedItem: any;
+  context: WebPartContext;
+}
+export interface IOrganizerViewState {
+  yesBtnIsDisabled: boolean;
+  isShow: boolean;
+  selectedItem: any;
+  hideConfirmDialog: boolean;
+  comments: string;
+  noofPersonsEnrolled: number;
+  maximumCapacity: number;
+  isLoading: boolean;
+}
+
+let dialogContentinfo = {
+  type: DialogType.largeHeader,
+  title: "strings.SuccessTitle",
+  subText: "strings.SuccessSubTitle"
+};
+var result;
+const dialogStyles = { main: { maxWidth: '800px !important' } };
+const blockOverlayClick = {
+  isBlocking: true,
+};
+export default class OrganizerView extends React.Component<IOrganizerViewProps, IOrganizerViewState> {
+  constructor(props, state) {
+    super(props);
+    this.state = {
+      yesBtnIsDisabled: true,
+      isShow: false,
+      selectedItem: {},
+      hideConfirmDialog: true,
+      comments: null,
+      noofPersonsEnrolled: 0,
+      maximumCapacity: 0,
+      isLoading: false
+    };
+    this._services = new SPService(this.props.context);
+
+  }
+  private _dataService: EventService.Eventservice;
+  private _services: SPService = null;
+  private getUserProfileUrl = (loginName: string) => {
+    return this._services.getUserProfileUrl(loginName);
+  }
+  public formatColumnValue(value: any, type: string, fromcolumnfilter?: boolean) {
+    if (!value) {
+      return value;
+    }
+    switch (type) {
+      case 'SP.FieldDateTime':
+        value = new Date(value).toLocaleString("en-IN", { timeZone: "UTC" });
+        break;
+      case 'SP.FieldMultiChoice':
+        value = (value instanceof Array) ? value.join() : value;
+        break;
+      case 'SP.Taxonomy.TaxonomyField':
+        value = value['Label'];
+        break;
+      case 'SP.FieldLookup':
+        value = value['Title'];
+        break;
+      case 'SP.FieldUser':
+        if (fromcolumnfilter) {
+          value = value.props.displayName;
+        }
+        else {
+          let loginName = value['Name'];
+          let userName = value['Title'];
+          value = <RenderProfilePicture loginName={loginName} displayName={userName} getUserProfileUrl={() => this.getUserProfileUrl(loginName)}  ></RenderProfilePicture>;
+        }
+        break;
+      case 'SP.FieldMultiLineText':
+        value = <div dangerouslySetInnerHTML={{ __html: value }}></div>;
+        break;
+      case 'SP.FieldText':
+        value = value;
+        break;
+      case 'SP.FieldComputed':
+        value = value;
+        break;
+      case 'FileLeafRef':
+        let docName = value.split('/')[value.split('/').length - 1];
+        value = <RenderImageOrLink url={value} description={docName} ></RenderImageOrLink>;
+        break;
+      case 'SP.FieldUrl':
+        let url = value['Url'];
+        let description = value['Description'];
+        value = <RenderImageOrLink url={url} description={description}></RenderImageOrLink>;
+        break;
+      case 'SP.FieldLocation':
+        value = JSON.parse(value).DisplayName;
+        break;
+      default:
+        break;
+    }
+    return value;
+  }
+  public handleClose = () => {
+    this.setState({ hideConfirmDialog: true });
+  }
+  public handleComments = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.value !== "" && event.target.value !== null)
+      this.setState({ comments: event.target.value, yesBtnIsDisabled: false });
+    else
+      this.setState({ yesBtnIsDisabled: true });
+  }
+  private _closeDialog = async () => {
+    this.setState({ isLoading: true, hideConfirmDialog: true });
+    let itemId = (this.props.selectedItem).id;
+    let eventID = this.state.selectedItem['Event ID'];
+
+    this._dataService = new EventService.Eventservice(this.props.context);
+    let eventDetails = await this._dataService.getEventDetails(eventID);
+    if (eventDetails.value && eventDetails.value.length > 0) {
+      this.setState({ maximumCapacity: eventDetails.value[0].AthenaMaximumCapacity, noofPersonsEnrolled: eventDetails.value[0].AthenaNoofPersonsEnrolled });
+    }
+    switch (this.state.selectedItem['Status']) {
+      case strings.EnrolledStatus:
+        if (this.state.maximumCapacity - this.state.noofPersonsEnrolled > 0) {
+          let enrolledNumber = this.state.noofPersonsEnrolled - 1;
+          const itemFieldsEnrolledCase: any = {
+            "AthenaAttendeesStatus": strings.CancelStatus,
+            "AthenaWaitingNumber": null,
+            "UpdateNoofPersonsEnrolled": enrolledNumber,
+            "AthenaOrganizerComments": this.state.comments
+          };
+          let noWLresult = await this._dataService.updateEventAttendeesItem(itemId, itemFieldsEnrolledCase);
+          if (noWLresult == true) {
+            dialogContentinfo = {
+              type: DialogType.largeHeader,
+              title: strings.CancelRegistrationTitle,
+              subText: strings.CancelRegistrationSubTitle
+            };
+            this.setState({ isShow: true, isLoading: false });
+          }
+        }
+        else {
+          let nextWaitingUser = await this._dataService.getNextWaitingUser(eventID);
+
+          if (nextWaitingUser.value && nextWaitingUser.value.length > 0) {
+            let data = nextWaitingUser.value[0];
+            const itemCancelCase: any = {
+              "AthenaAttendeesStatus": strings.CancelStatus,
+              "AthenaWaitingNumber": null,
+              "UpdateNoofPersonsEnrolled": this.state.noofPersonsEnrolled,
+              "IsNextWaitingUserAvailble": "Yes",
+              "NextUserRegisterItemId": data.ID,
+              "AthenaOrganizerComments": this.state.comments
+            };
+            result = await this._dataService.updateEventAttendeesItem(itemId, itemCancelCase);
+            if (result == true) {
+              dialogContentinfo = {
+                type: DialogType.largeHeader,
+                title: strings.CancelRegistrationTitle,
+                subText: strings.CancelRegistrationSubTitle
+              };
+              this.setState({ isShow: true, isLoading: false });
+            }
+
+          }
+          else {
+            let enrolledNumber = this.state.noofPersonsEnrolled - 1;
+            const itemNextWaitingCancelCase: any = {
+              "AthenaAttendeesStatus": strings.CancelStatus,
+              "AthenaWaitingNumber": null,
+              "UpdateNoofPersonsEnrolled": enrolledNumber,
+              "AthenaOrganizerComments": this.state.comments
+            };
+            result = await this._dataService.updateEventAttendeesItem(itemId, itemNextWaitingCancelCase);
+            if (result == true) {
+              dialogContentinfo = {
+                type: DialogType.largeHeader,
+                title: strings.CancelRegistrationTitle,
+                subText: strings.CancelRegistrationSubTitle
+              };
+              this.setState({ isShow: true, isLoading: false });
+            }
+          }
+
+
+        }
+        break;
+
+      case strings.WaitingStatus:
+        const itemDefinition: any = {
+          "AthenaAttendeesStatus": strings.CancelStatus,
+          "AthenaWaitingNumber": null,
+          "UpdateNoofPersonsEnrolled": this.state.noofPersonsEnrolled,
+          "AthenaOrganizerComments": this.state.comments
+        };
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.CancelRegistrationTitle,
+          subText: strings.CancelRegistrationSubTitle
+        };
+        this._dataService = new EventService.Eventservice(this.props.context);
+        result = await this._dataService.updateEventAttendeesItem(itemId, itemDefinition);
+        if (result == true) {
+          this.setState({ isShow: true, isLoading: false });
+        }
+        break;
+
+      default: break;
+    }
+
+
+  }
+  private _onCancelUserRegistrationByOrganizer = async () => {
+    let selectedItemID = (this.props.selectedItem).id;
+    let confirmDialogFields = [
+      { key: 'LinkTitle', text: 'Event Title', fieldType: 'SP.FieldComputed' },
+      { key: 'AthenaEventAttendees', text: 'Attendees', fieldType: 'SP.FieldUser' },
+      { key: 'AthenaAttendeesStatus', text: 'Status', fieldType: 'SP.FieldChoice' },
+      { key: 'AthenaEventID', text: 'Event ID', fieldType: 'SP.FieldNumber' },
+    ];
+
+    let Fields = confirmDialogFields || [];
+    console.log(Fields);
+    if (Fields && Fields.length) {
+      let items = await this._services.getListItemForModal(this.props.listName, Fields, this.props.webUrl, selectedItemID);
+      let data = Fields.reduce((ob, f) => {
+        if (f.key == "FileLeafRef") {
+          ob[f.text] = this.formatColumnValue(items['FileRef'], "FileLeafRef");
+        }
+        else
+          ob[f.text] = items[f.key] ? this.formatColumnValue(items[f.key], f.fieldType) : '-';
+        return ob;
+      }, {});
+
+
+      if (data['Status'] == strings.CancelStatus) {
+        dialogContentinfo = {
+          type: DialogType.largeHeader,
+          title: strings.CancelStatusTitle,
+          subText: strings.CancelStatusSubTitle
+        };
+        this.setState({ isShow: true });
+      }
+      else {
+        this.setState({ selectedItem: data, hideConfirmDialog: false, comments: null });
+      }
+    }
+
+
+  }
+  public ok = () => {
+    this.setState({ isShow: false });
+    this.render();
+  }
+  public render(): React.ReactElement<IOrganizerViewProps> {
+    return (
+      <>
+        <PrimaryButton
+          text={strings.CancelUserRegBtnText}
+          title={strings.CancelUserRegBtnTootltip}
+          iconProps={{ iconName: "UserRemove" }}
+          onClick={this._onCancelUserRegistrationByOrganizer} />
+        <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
+          <Spinner label={strings.spinnerText} size={SpinnerSize.large} />
+        </div>
+        <Dialog
+          hidden={this.state.hideConfirmDialog}
+          onDismiss={this.handleClose}
+          styles={dialogStyles}
+          dialogContentProps={{
+            type: DialogType.close,
+            title: strings.CancelConfirm,
+            subText: strings.ItemDetailsText
+          }}
+          modalProps={blockOverlayClick}
+        >
+          <div>
+            {
+              Object.keys(this.state.selectedItem).map((key, i) =>
+                <>
+                  <div key={i} style={{ margin: '15px 0 0 0', display: 'grid', gridTemplateColumns: '50% 70%' }}>
+                    <div style={{ paddingLeft: '20px' }}>
+                      <strong>{key} :</strong>
+                    </div>
+                    <div style={{ marginLeft: '-10px' }}>{this.state.selectedItem[key]}</div>
+                  </div>
+                </>
+              )
+            }
+          </div>
+          <div style={{ marginTop: "20px" }}>
+            <TextField
+              onChange={this.handleComments.bind(this)}
+              placeholder={strings.CommentsFieldPlaceholder}
+              multiline
+              label={strings.CommentsFieldLabel}
+              required
+            />
+          </div>
+          <DialogFooter>
+            <PrimaryButton onClick={this._closeDialog.bind(this)} text={strings.Yes} disabled={this.state.yesBtnIsDisabled} />
+            <PrimaryButton onClick={this.handleClose} text={strings.No} />
+          </DialogFooter>
+        </Dialog>
+        <Dialog
+          hidden={!this.state.isShow}
+          dialogContentProps={dialogContentinfo}
+          styles={dialogStyles}
+          modalProps={blockOverlayClick}>
+          <DialogFooter>
+            <PrimaryButton onClick={this.ok} text={strings.Ok} />
+          </DialogFooter>
+        </Dialog>
+
+      </>
+
+
+    );
+  }
+}

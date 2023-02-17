@@ -12,12 +12,12 @@ export interface IAthenaDataTableState {
   sortDirection: 'asc' | 'desc';
   selectionDetails:any;
   selectedItem: any;  
-  openDialog: boolean;
-  hideConfirmDialog:boolean;
-  noofPersonsEnrolled:number;
-  maximumCapacity:number;
-  isShow:boolean;
-  comments:string;
-  isLoading:boolean;
-  yesBtnIsDisabled:boolean;
+  openDialog: boolean;  
+  columnFilters:IColumnFilter[];
+  filteredItems:any[];
+}
+export interface IColumnFilter {
+  columnName: string;
+  filterToApply: string;
+  columnType: any;
 }

@@ -9,8 +9,9 @@ declare interface IAthenaDataTableWebPartStrings {
   MultiSelectFieldLabel: string;
   SortingToggleLabel: string;
   SortByLabel: string;
-  SearchingToggleLabel: string;
-  SearchByLabel: string;
+  GeneralFilteringToggleLabel: string;
+  GeneralFilterByLabel: string;
+  ColumnFilteringToggleLabel:string;
   PaginationLabel: string;
   DownloadAsCSVLabel: string;
   DownloadAsPDFLabel: string;
@@ -20,7 +21,8 @@ declare interface IAthenaDataTableWebPartStrings {
   OddRowColorLabel: string;
   OrderListItemsLabel: string;
   ListConfigurationGroupName: string;
-  SearchAndSortGroupName: string;
+  FilterConfigurationGroupName:string;
+  SortAndPaginationGroupName: string;
   AdvancedFeaturesGroupName: string;
   SiteURLLabel:string;
   ListLabelName:string;

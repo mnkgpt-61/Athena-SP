@@ -34,6 +34,7 @@ export interface IAthenaDataTableWebPartProps {
   collectionColorData: any[];
   enableOrganizerView:boolean;
   enableDownloadAsCSV:boolean;
+  individualColumnFilter:boolean;
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -110,6 +111,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         conditionalFormattingData: this.properties.collectionColorData,
         enableOrganizerView:this.properties.enableOrganizerView,
         enableDownloadAsCSV: this.properties.enableDownloadAsCSV != undefined ? this.properties.enableDownloadAsCSV : false,
+        individualColumnFilter:this.properties.individualColumnFilter
       }
     );
 
@@ -198,7 +200,29 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
               ]
             },
             {
-              groupName: strings.SearchAndSortGroupName,
+              groupName: strings.FilterConfigurationGroupName,
+              isCollapsed: false,
+              groupFields: [
+                
+                PropertyPaneToggle('individualColumnFilter', {
+                  label: strings.ColumnFilteringToggleLabel,
+                  checked: false
+                }),                
+                PropertyPaneToggle('enableSearching', {
+                  label: strings.GeneralFilteringToggleLabel,
+                  checked: false
+                }),
+                PropertyFieldMultiSelect('searchBy', {
+                  key: 'searchBy',
+                  label: strings.GeneralFilterByLabel,
+                  disabled: isSearch,
+                  options: this._selectedFields,
+                  selectedKeys: this.properties.searchBy
+                }),
+              ]
+            },
+            {
+              groupName: strings.SortAndPaginationGroupName,
               isCollapsed: false,
               groupFields: [
                 PropertyPaneToggle('enableSorting', {
@@ -212,17 +236,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this._selectedFields,
                   selectedKeys: this.properties.sortBy
                 }),
-                PropertyPaneToggle('enableSearching', {
-                  label: strings.SearchingToggleLabel,
-                  checked: false
-                }),
-                PropertyFieldMultiSelect('searchBy', {
-                  key: 'searchBy',
-                  label: strings.SearchByLabel,
-                  disabled: isSearch,
-                  options: this._selectedFields,
-                  selectedKeys: this.properties.searchBy
-                }),
+                
                 PropertyPaneToggle('enablePagination', {
                   label: strings.PaginationLabel,
                   checked: false
