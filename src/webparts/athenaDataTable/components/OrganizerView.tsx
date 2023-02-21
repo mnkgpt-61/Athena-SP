@@ -14,6 +14,7 @@ export interface IOrganizerViewProps {
   webUrl: any;
   selectedItem: any;
   context: WebPartContext;
+  callback:(value)=>void;
 }
 export interface IOrganizerViewState {
   yesBtnIsDisabled: boolean;
@@ -229,8 +230,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
       { key: 'AthenaEventID', text: 'Event ID', fieldType: 'SP.FieldNumber' },
     ];
 
-    let Fields = confirmDialogFields || [];
-    console.log(Fields);
+    let Fields = confirmDialogFields || [];    
     if (Fields && Fields.length) {
       let items = await this._services.getListItemForModal(this.props.listName, Fields, this.props.webUrl, selectedItemID);
       let data = Fields.reduce((ob, f) => {
@@ -259,20 +259,22 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
 
   }
   public ok = () => {
+    this.props.callback("CancelledRegistration");
     this.setState({ isShow: false });
-    this.render();
+   
   }
   public render(): React.ReactElement<IOrganizerViewProps> {
     return (
       <>
+       <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
+          <Spinner label={strings.spinnerText} size={SpinnerSize.large} labelPosition='right' />
+        </div>
         <PrimaryButton
           text={strings.CancelUserRegBtnText}
           title={strings.CancelUserRegBtnTootltip}
           iconProps={{ iconName: "UserRemove" }}
           onClick={this._onCancelUserRegistrationByOrganizer} />
-        <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
-          <Spinner label={strings.spinnerText} size={SpinnerSize.large} />
-        </div>
+       
         <Dialog
           hidden={this.state.hideConfirmDialog}
           onDismiss={this.handleClose}

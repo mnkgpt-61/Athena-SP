@@ -13,10 +13,8 @@ declare interface IAthenaDataTableWebPartStrings {
   GeneralFilterByLabel: string;
   ColumnFilteringToggleLabel:string;
   PaginationLabel: string;
-  DownloadAsCSVLabel: string;
-  DownloadAsPDFLabel: string;
-  CSVToggleLabel: string;
-  PDFToggleLabel: string;
+  DownloadAsCSVLabel: string;  
+  CSVToggleLabel: string;  
   EvenRowColorLabel: string;
   OddRowColorLabel: string;
   OrderListItemsLabel: string;

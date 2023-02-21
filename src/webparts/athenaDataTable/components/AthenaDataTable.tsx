@@ -64,6 +64,7 @@ const gridStyles: Partial<IDetailsListStyles> = {
 };
 
 const filterIcon: IIconProps = { iconName: 'Filter' };
+let refreshWPAfterCancelRegByOrg:boolean=false;
 export default class AthenaDataTable extends React.Component<IAthenaDataTableProps, IAthenaDataTableState> {
   private _services: SPService = null;
   private _selection: Selection;
@@ -118,6 +119,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
     else if (this.props.fields != prevProps.fields) {
       this.getSelectedListItems();
+    }
+    else if(refreshWPAfterCancelRegByOrg){
+      refreshWPAfterCancelRegByOrg=false;
+      if(this.props.individualColumnFilter){
+        this.filterListItemsByColumnsFilter(this.state.listItems,this.state.columnFilters);
+      }
     }
   }
   public async getSelectedListItemForModal(id) {
@@ -412,7 +419,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
   }
   private setNewFilterState(items: any[],   columnFilters: IColumnFilter[]) {    
-      this.setState({ filteredItems: items, columnFilters });    
+      this.setState({ filteredItems: items, columnFilters:columnFilters });    
   }
   private _getSelectionDetails(): string {
     const selectionCount = this._selection.getSelectedCount();
@@ -420,7 +427,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       case 0:
         return strings.NoItemsSelectedText;
       case 1:
-        return strings.ItemSelectedText + (this._selection.getSelection()[0]);
+        {
+          refreshWPAfterCancelRegByOrg=false;
+          return strings.ItemSelectedText + (this._selection.getSelection()[0]);
+        }
       default:
         return `${selectionCount}`;
     }
@@ -460,7 +470,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }));
   }
   
-  
+  public callBackFromOrganizerView = (v) => {
+    if (v == "CancelledRegistration") {
+      refreshWPAfterCancelRegByOrg = true;
+      this.getSelectedListItems();
+    }
+  }
   public render(): React.ReactElement<IAthenaDataTableProps> {
     let filteredItems=[];
      filteredItems= this.filterListItems();
@@ -501,6 +516,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                             webUrl={this.props.webUrl}
                             selectedItem={this._selection.getSelection()[0]}
                             context={this.props.context}
+                            callback={this.callBackFromOrganizerView}
                             />
                               
                               }
