@@ -33,7 +33,7 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
 
   public componentDidMount(): void {
     try {
-      let regex = new RegExp(/^[ 0-9a-zA-Z&!@#%._/-]*$/);
+      let regex = new RegExp(/^[ 0-9a-zA-Z!@#%'*$^&._/-]*$/);
       let navigationItemControls: IPBIAppNavControlOptions[] = [];
       if (this.props.navigationItems && this.props.navigationItems.length > 0) {
         this.props.navigationItems.forEach((button) => {
