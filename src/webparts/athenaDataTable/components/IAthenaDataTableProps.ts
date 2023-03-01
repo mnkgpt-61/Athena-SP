@@ -19,4 +19,7 @@ export interface IAthenaDataTableProps {
   webUrl:any;
   modalFields:Array<IPropertyPaneDropdownOption & { fieldType: string }>;
   conditionalFormattingData:any;
+  enableOrganizerView:boolean;
+  enableDownloadAsCSV:boolean;
+  individualColumnFilter:boolean;
 }

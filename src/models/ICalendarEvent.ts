@@ -9,4 +9,5 @@ export interface ICalendarEvent {
     url:string;
     athenaEventOrganizerId:number;
     maximunCapacity:number;
+    isApprovalRequired:boolean;
    }

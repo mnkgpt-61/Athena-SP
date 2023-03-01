@@ -71,6 +71,10 @@
       .DetailsSection + .DetailsSection{
         margin-top: 20px;
       }
+
+      .RegFormButton{
+        height:42px;
+      }
       
     }
   
@@ -116,7 +120,7 @@
     height: 32px;
 
     // Primary Button
-    min-width: 80px;
+    min-width: 70px;
     background-color: $ms-color-themePrimary;
     border-color: $ms-color-themePrimary;
     color: $ms-color-white;
@@ -132,7 +136,7 @@
     text-align: center;
     cursor: pointer;
     display: inline-block;
-    padding: 0 16px;
+    padding: 0px;
 
     .label {
       font-weight: $ms-font-weight-semibold;

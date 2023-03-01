@@ -9,18 +9,18 @@ declare interface IAthenaDataTableWebPartStrings {
   MultiSelectFieldLabel: string;
   SortingToggleLabel: string;
   SortByLabel: string;
-  SearchingToggleLabel: string;
-  SearchByLabel: string;
+  GeneralFilteringToggleLabel: string;
+  GeneralFilterByLabel: string;
+  ColumnFilteringToggleLabel:string;
   PaginationLabel: string;
-  DownloadAsCSVLabel: string;
-  DownloadAsPDFLabel: string;
-  CSVToggleLabel: string;
-  PDFToggleLabel: string;
+  DownloadAsCSVLabel: string;  
+  CSVToggleLabel: string;  
   EvenRowColorLabel: string;
   OddRowColorLabel: string;
   OrderListItemsLabel: string;
   ListConfigurationGroupName: string;
-  SearchAndSortGroupName: string;
+  FilterConfigurationGroupName:string;
+  SortAndPaginationGroupName: string;
   AdvancedFeaturesGroupName: string;
   SiteURLLabel:string;
   ListLabelName:string;
@@ -37,6 +37,26 @@ declare interface IAthenaDataTableWebPartStrings {
   FieldTitle:string;
   OptionsField:string;
   NoItem:string;
+  organizerViewToggleLabel: string;
+  EnrolledStatus: string;
+  WaitingStatus: string;
+  CancelStatus: string;
+  CancelConfirm: string;
+  ItemDetailsText: string;
+  spinnerText: string;
+  CancelRegistrationTitle: string;
+  CancelRegistrationSubTitle: string;
+  Yes: string;
+  No: string;
+  Ok:string;
+  CommentsFieldLabel: string;
+  CommentsFieldPlaceholder: string;
+  enableDownloadAsCSVLabel: string;
+  CancelUserRegBtnText:string;
+  CancelUserRegBtnTootltip:string;
+  CancelStatusTitle:string;
+  CancelStatusSubTitle:string;
+
 }
 
 declare module 'AthenaDataTableWebPartStrings' {

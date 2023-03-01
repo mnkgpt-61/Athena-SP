@@ -1,23 +1,74 @@
 import * as React from 'react';
 import styles from './AthenaDataTable.module.scss';
 import { IAthenaDataTableProps } from './IAthenaDataTableProps';
-import { IAthenaDataTableState } from './IAthenaDataTableState';
+import { IAthenaDataTableState, IColumnFilter } from './IAthenaDataTableState';
 import { DetailsDialog } from '../../../components/Dialog/DetailsDialog';
-import { DetailsList, DetailsListLayoutMode, IColumn, MessageBar, SelectionMode } from 'office-ui-fabric-react';
+import { DetailsHeader, DetailsList, DetailsListLayoutMode,  DialogType, IColumn,IDetailsListStyles, IIconProps, MessageBar, SearchBox, SelectionMode,Stack} from 'office-ui-fabric-react';
 import * as strings from 'AthenaDataTableWebPartStrings';
 import { DatatablePagination } from '../../../components/DatatablePagination/DatatablePagination';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
 import { DisplayMode } from '@microsoft/sp-core-library';
 import { TextField } from 'office-ui-fabric-react/lib/TextField';
 import { SPService } from '../../../services/SPService';
-import { Link, Selection, IRenderFunction, IDetailsHeaderProps, TooltipHost, IDetailsColumnRenderTooltipProps } from 'office-ui-fabric-react';
+import { Link, Selection, IRenderFunction, IDetailsHeaderProps,  IDetailsColumnRenderTooltipProps } from 'office-ui-fabric-react';
 import { WebPartTitle } from '@pnp/spfx-controls-react';
 import { RenderImageOrLink } from '../../../components/RenderImageOrLink/RenderImageOrLink';
 import { RenderProfilePicture } from '../../../components/RenderProfilePicture/RenderProfilePicture';
+import { ExportListItemsToCSV } from '../../../components/DatatableExportToCSV/ExportItemsToCSV';
+import { csvCellFormatter } from '../../../components/DatatableExportToCSV/ExportItemsToCSVFormatter';
+import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
+import  OrganizerView  from './OrganizerView';
 
+
+let dialogContentinfo = {
+  type: DialogType.largeHeader,
+  title: "strings.SuccessTitle",
+  subText: "strings.SuccessSubTitle"
+};
+
+const gridStyles: Partial<IDetailsListStyles> = {
+  root: {
+    overflowX: "auto",
+    selectors: {
+      "& [role=grid]": {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "normal",
+        
+      },
+      ".ms-TextField": {
+        padding: "0px 3px;"
+      }
+    }
+  },
+  headerWrapper: {
+    flex: "0 0 auto",
+    selectors: {
+      "& [role=presentation]": {
+        selectors: {
+          "& [role=row]": {
+            height: "102px;",
+            selectors: {
+              ".ms-DetailsHeader-cellIsCheck": {
+                height: "82px;"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  contentWrapper: {
+    flex: "1 1 auto"
+  }
+};
+
+const filterIcon: IIconProps = { iconName: 'Filter' };
+let refreshWPAfterCancelRegByOrg:boolean=false;
 export default class AthenaDataTable extends React.Component<IAthenaDataTableProps, IAthenaDataTableState> {
   private _services: SPService = null;
   private _selection: Selection;
+  
   constructor(props: IAthenaDataTableProps) {
     super(props);
     this._selection = new Selection({
@@ -35,7 +86,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       pageOfItems: [],
       selectionDetails: this._getSelectionDetails(),
       openDialog: false,
-      selectedItem: {}
+      selectedItem: {},      
+      columnFilters:[],
+      filteredItems:[]
     };
     this._services = new SPService(this.props.context);
     this._onConfigure = this._onConfigure.bind(this);
@@ -67,6 +120,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     else if (this.props.fields != prevProps.fields) {
       this.getSelectedListItems();
     }
+    else if(refreshWPAfterCancelRegByOrg){
+      refreshWPAfterCancelRegByOrg=false;
+      if(this.props.individualColumnFilter){
+        this.filterListItemsByColumnsFilter(this.state.listItems,this.state.columnFilters);
+      }
+    }
   }
   public async getSelectedListItemForModal(id) {
     let modalFields = this.props.modalFields || [];
@@ -88,7 +147,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   public async getSelectedListItems() {
     let fields = this.props.fields || [];
     if (fields.length) {
-      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl);
+      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl, this.props.enableOrganizerView);
       /** Format list items for data grid */
       listItems = listItems && listItems.map(item => ({
         id: item.Id, ...fields.reduce((ob, f) => {
@@ -114,10 +173,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         maxWidth: 200,
         headerClassName: styles.colHeader,
         isMultiline: true,
-        data: groupedArray
+        data: groupedArray,  
+        filterAriaLabel:f.fieldType
+                     
 
       }));
-      this.setState({ listItems: listItems, columns: dataGridColumns });
+      this.setState({ listItems: listItems,filteredItems:listItems, columns: dataGridColumns });
     }
   }
 
@@ -133,13 +194,13 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     this.props.context.propertyPane.open();
   }
 
-  public formatColumnValue(value: any, type: string) {
+  public formatColumnValue(value: any, type: string,fromcolumnfilter?:boolean) {
     if (!value) {
       return value;
     }
     switch (type) {
-      case 'SP.FieldDateTime':
-        value = value;
+      case 'SP.FieldDateTime':        
+        value = new Date(value).toLocaleString("en-IN",{timeZone:"UTC"});
         break;
       case 'SP.FieldMultiChoice':
         value = (value instanceof Array) ? value.join() : value;
@@ -151,9 +212,14 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         value = value['Title'];
         break;
       case 'SP.FieldUser':
-        let loginName = value['Name'];
-        let userName = value['Title'];
-        value = <RenderProfilePicture loginName={loginName} displayName={userName} getUserProfileUrl={() => this.getUserProfileUrl(loginName)}  ></RenderProfilePicture>;
+        if (fromcolumnfilter) {
+          value = value.props.displayName;
+        }
+        else {
+          let loginName = value['Name'];
+          let userName = value['Title'];
+          value = <RenderProfilePicture loginName={loginName} displayName={userName} getUserProfileUrl={() => this.getUserProfileUrl(loginName)}  ></RenderProfilePicture>;
+        }
         break;
       case 'SP.FieldMultiLineText':
         value = <div dangerouslySetInnerHTML={{ __html: value }}></div>;
@@ -192,26 +258,29 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
   public filterListItems() {
     let { searchBy, enableSorting } = this.props;
-    let { sortingFields, listItems, searchText } = this.state;
-    if (searchText) {
-      if (searchBy) {
-        listItems = listItems && listItems.length && listItems.filter(l => searchBy.some(field => {
-          if (field === 'FileLeafRef')
-            return (l[field].props.description && l[field].props.description.toString().toLowerCase().includes(searchText.toLowerCase()));
-          else if (l[field].props != null) {
-            if (l[field].props.displayName && l[field].props.displayName.toString().toLowerCase().includes(searchText.toLowerCase())) {
-              return (l[field].props.displayName && l[field].props.displayName.toString().toLowerCase().includes(searchText.toLowerCase()));
+    let { sortingFields,filteredItems, searchText } = this.state;
+    if(filteredItems && filteredItems.length>0){
+      if (searchText) {
+        if (searchBy) {
+          filteredItems = filteredItems && filteredItems.length && filteredItems.filter(l => searchBy.some(field => {
+            if (field === 'FileLeafRef')
+              return (l[field].props.description && l[field].props.description.toString().toLowerCase().includes(searchText.toLowerCase()));
+            else if (l[field].props != null && l[field].props!=undefined) {
+              if (l[field].props.displayName && l[field].props.displayName.toString().toLowerCase().includes(searchText.toLowerCase())) {
+                return (l[field].props.displayName && l[field].props.displayName.toString().toLowerCase().includes(searchText.toLowerCase()));
+              }
             }
-          }
-          else
-            return (l[field] && l[field].toString().toLowerCase().includes(searchText.toLowerCase()));
-        }));
+            else
+              return (l[field] && l[field].toString().toLowerCase().includes(searchText.toLowerCase()));
+          }));
+        }
       }
     }
-    if (enableSorting && sortingFields) {
-      listItems = this.sortListItems(listItems);
+    
+    if (enableSorting && sortingFields ) {
+      filteredItems = this.sortListItems(filteredItems);
     }
-    return listItems;
+    return filteredItems;
   }
 
   private sortListItems(listItems: any[]) {
@@ -255,19 +324,102 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     this.setState({ sortDirection: (isAsc ? 'desc' : 'asc'), sortingFields: property, columns: updateColumns });
   }
 
+  private _onRenderDetailsHeader: IRenderFunction<IDetailsHeaderProps> = (detailsHeaderProps: IDetailsHeaderProps,defaultRender) => {
+    if (this.props.individualColumnFilter) {
+      let onRenderColumnHeader: IRenderFunction<IDetailsColumnRenderTooltipProps> = tooltipHostProps => {
+        let column = tooltipHostProps.column;
+        
+        if (column === undefined) {
+          return (
+            <div className={tooltipHostProps.hostClassName}>
+              <span>{tooltipHostProps.children}</span>
+            </div>
+          );
+        }
+        else {
+          let filter: IColumnFilter = this.state.columnFilters.find(colFilter => colFilter.columnName == column.key);
+          return (
+            <>
+              <span>{tooltipHostProps.children}</span>
+              <SearchBox placeholder="Filter" iconProps={filterIcon} value={filter ? filter.filterToApply : ""}
+                onChange={(ev, value) => this.filterColumnListItems(column.key, value, column.filterAriaLabel)} onClear={e => this.filterColumnListItems(column.key, "", "SP.FieldText")} />
+            </>);
+        }
+      };
 
-  private _onRenderDetailsHeader: IRenderFunction<IDetailsHeaderProps> = (props, defaultRender) => {
-    if (!props) {
-      return null;
+      return (<DetailsHeader
+        {...detailsHeaderProps}
+        onRenderColumnHeaderTooltip={onRenderColumnHeader} />
+      );
     }
-    const onRenderColumnHeaderTooltip: IRenderFunction<IDetailsColumnRenderTooltipProps> = tooltipHostProps => (
-      <TooltipHost {...tooltipHostProps} />
-    );
-    return defaultRender!({
-      ...props,
-      onRenderColumnHeaderTooltip,
-    });
+    else {
+      return <DetailsHeader
+        {...detailsHeaderProps}
+        layoutMode={DetailsListLayoutMode.justified}
+        styles={{ root: { backgroundColor: 'transparent' } }}
+      />;
+    }
+  }
 
+  public filterColumnListItems = (propertyName: string, propertyValue: string, columnType) => {
+    try {
+      let isNewFilter: boolean = true;
+      let clearFilter: boolean = false;
+      let isMoreRestricted: boolean = false;
+      let newFitlers: IColumnFilter[] = this.state.columnFilters.filter(filter => {
+        if (filter.columnName === propertyName) {
+          isMoreRestricted = filter.filterToApply.length < propertyValue.length;
+          filter.filterToApply = propertyValue;
+          isNewFilter = false;
+
+        }
+        if (filter.filterToApply && filter.filterToApply.length > 0) { //Remove empty filters
+          return filter;
+        }
+        else {
+          clearFilter = true;
+        }
+      });
+
+      if (isNewFilter) newFitlers.push({ columnName: propertyName, filterToApply: propertyValue, columnType });
+
+      let itemsToRefine = clearFilter ? this.state.listItems : (isMoreRestricted ? this.state.filteredItems : this.state.listItems);
+      this.filterListItemsByColumnsFilter(itemsToRefine, newFitlers);
+    }
+    catch (error) {
+      console.error("error - filterColumnListItems");
+    }
+  }
+
+  public filterListItemsByColumnsFilter = (itemsToRefine: any[], newFilters: IColumnFilter[], isFromClearFilter?: boolean) => {
+
+    if (this.props.individualColumnFilter) {
+      let newItems: Array<any> = [];
+      itemsToRefine.map(item => {
+        let itemFounded: boolean = true;
+        newFilters.map(filter => {
+          let value: any;
+          if (item[filter.columnName].props != null) {
+            value = this.formatColumnValue(item[filter.columnName], filter.columnType, true);
+          }
+          else {
+            value = this.formatColumnValue(item[filter.columnName], filter.columnType);
+          }
+          if (value == undefined || value == "" || value.toString().toLowerCase().indexOf(filter.filterToApply.toLowerCase()) < 0) {
+            itemFounded = false;
+          }
+        });
+        if (itemFounded) newItems.push(item);
+      });
+
+      this.setNewFilterState(newItems, newFilters);
+    }
+    else {
+      this.setNewFilterState(itemsToRefine, newFilters);
+    }
+  }
+  private setNewFilterState(items: any[],   columnFilters: IColumnFilter[]) {    
+      this.setState({ filteredItems: items, columnFilters:columnFilters });    
   }
   private _getSelectionDetails(): string {
     const selectionCount = this._selection.getSelectedCount();
@@ -275,7 +427,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       case 0:
         return strings.NoItemsSelectedText;
       case 1:
-        return strings.ItemSelectedText + (this._selection.getSelection()[0]);
+        {
+          refreshWPAfterCancelRegByOrg=false;
+          return strings.ItemSelectedText + (this._selection.getSelection()[0]);
+        }
       default:
         return `${selectionCount}`;
     }
@@ -305,12 +460,29 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
     }
     return item[column.fieldName];
+  } 
+  private exportDataFormatter(fields: Array<IPropertyPaneDropdownOption & { fieldType: string }>, listItems: any[], cellFormatterFn: (value: any, type: string) => any) {
+    return listItems && listItems.map(item => ({
+      ...fields.reduce((ob, f) => {
+        ob[f.text] = item[f.key] ? cellFormatterFn(item[f.key], f.fieldType) : '-';
+        return ob;
+      }, {})
+    }));
+  }
+  
+  public callBackFromOrganizerView = (v) => {
+    if (v == "CancelledRegistration") {
+      refreshWPAfterCancelRegByOrg = true;
+      this.getSelectedListItems();
+    }
   }
   public render(): React.ReactElement<IAthenaDataTableProps> {
-    let filteredItems = this.filterListItems();
+    let filteredItems=[];
+     filteredItems= this.filterListItems();
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
     let { columns } = this.state;
     let filteredPageItems = enablePagination ? this.paginateFn(filteredItems) : filteredItems;
+
     return (
       <div className={styles.athenaDataTable}>
         {
@@ -322,54 +494,121 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
               buttonLabel={strings.ConfigureWebpartButtonLabel}
               hideButton={displayMode === DisplayMode.Read}
               onConfigure={this._onConfigure} /> : <><>
-
+               
                 {list && fields && fields.length ?
                   <div>
                     <div className="ms-Grid-row">
-                      <div className={`ms-Grid-col ms-sm6 ms-xl6`}>
+                      <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
                         <WebPartTitle
                           title={title}
                           displayMode={DisplayMode.Read}
                           updateProperty={() => { }}>
                         </WebPartTitle>
+
                       </div>
+                    </div>
+                  <div className="ms-Grid-row">
                       <div className={`ms-Grid-col ms-sm12 ms-xl6`}>
+                          <div className={`ms-Grid-col ms-sm12 ms-xl3`} style={{ marginTop: "10px" }}>
+                            {this.props.enableOrganizerView &&
+                            <OrganizerView
+                            listName={list}
+                            webUrl={this.props.webUrl}
+                            selectedItem={this._selection.getSelection()[0]}
+                            context={this.props.context}
+                            callback={this.callBackFromOrganizerView}
+                            />
+                              
+                              }
+                          </div>
+
+                          <div className={`ms-Grid-col ms-sm12 ms-xl3`} style={{ marginTop: "10px" }}>
+                            {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
+                              ? <ExportListItemsToCSV
+                                columnHeader={columns.map(c => c.name)}
+                                listName={list}
+                                description={title}
+                                dataSource={() => this.exportDataFormatter(fields, filteredItems, csvCellFormatter)}
+                              /> : <></>}
+                          </div>
+                        </div>
+
+                      <div className={`ms-Grid-col ms-sm12 ms-xl6`} style={{ marginTop: "10px" }}>
                         {enableSearching ?
                           <TextField
                             onChange={this.handleSearch.bind(this)}
                             placeholder="Search"
-                            className={styles.txtSearchBox} />
-                          : <></>}
-                      </div>
-                    </div>
-                    <div id="generateTable" >
-                      {filteredPageItems.length > 0 ? (
-                        <DetailsList
-                          items={filteredPageItems}
-                          columns={columns}
-                          selectionMode={SelectionMode.none}
-                          layoutMode={DetailsListLayoutMode.fixedColumns}
-                          isHeaderVisible={true}
-                          onItemInvoked={this._onItemInvoked}
-                          onRenderDetailsHeader={this._onRenderDetailsHeader}
-                          selection={this._selection}
-                          setKey="set"
-                          onRenderItemColumn={this._onRenderItemColumn}
-                        />
-                      ) :
-                        (
-                          <p>{strings.NoItem}</p>
-                        )
-                      }
-                      <div>
-                        {this.props.enablePagination ?
-                          <DatatablePagination
-                            currentPage={this.state.page}
-                            totalItems={filteredItems.length}
-                            onChange={this.handlePaginationChange.bind(this)}
+                            className={styles.txtSearchBox}
                           />
                           : <></>}
                       </div>
+                    </div>
+                    <div className="ms-Grid-row">
+                      <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
+                            <div id="generateTable" >
+                            {filteredPageItems.length >= 0 && (
+                              this.props.enableOrganizerView ?
+                                ( 
+                                   <>
+                                      <DetailsList
+                                        items={filteredPageItems}
+                                        columns={columns}
+                                        selectionMode={SelectionMode.single}
+                                        layoutMode={DetailsListLayoutMode.fixedColumns}
+                                        isHeaderVisible={true}
+                                        onItemInvoked={this._onItemInvoked}
+                                        onRenderDetailsHeader={(detailsHeaderProps) => this._onRenderDetailsHeader(detailsHeaderProps)}
+                                        selection={this._selection}
+                                        setKey="set"
+                                        onRenderItemColumn={this._onRenderItemColumn}
+                                        ariaLabelForSelectionColumn='Toggle selection'
+                                        ariaLabelForSelectAllCheckbox='Toggle selection for all items'
+                                        styles={this.props.individualColumnFilter?gridStyles:{}}
+                                      />
+                                       {!filteredPageItems.length  &&
+                                        <Stack horizontalAlign='center'>
+                                         <label>{strings.NoItem}</label>
+                                        </Stack>
+                                      }
+                                    </>
+                                      
+                                    ) : (
+                                          <>
+                                            <DetailsList
+                                              items={filteredPageItems}
+                                              columns={columns}
+                                              selectionMode={SelectionMode.none}
+                                              layoutMode={DetailsListLayoutMode.fixedColumns}
+                                              isHeaderVisible={true}
+                                              onItemInvoked={this._onItemInvoked}
+                                              onRenderDetailsHeader={(detailsHeaderProps) => this._onRenderDetailsHeader(detailsHeaderProps)}
+                                              selection={this._selection}
+                                              setKey="set"
+                                              onRenderItemColumn={this._onRenderItemColumn}
+                                              styles={this.props.individualColumnFilter?gridStyles:{}}
+                                            />
+                                            {!filteredPageItems.length  &&
+                                              <Stack horizontalAlign='center'>
+                                              <label>{strings.NoItem}</label>
+                                              </Stack>   
+                                            }                                       
+                                          </>
+                                        )
+                              ) 
+                              
+                            }
+                              <div>
+                                {this.props.enablePagination ?
+                                  <DatatablePagination
+                                    currentPage={this.state.page}
+                                    totalItems={filteredItems.length}
+                                    onChange={this.handlePaginationChange.bind(this)}
+                                  />
+                                  : <></>}
+                              </div>
+                            </div>
+                      </div>
+
                     </div>
                     {this.state.openDialog ?
                       <DetailsDialog
@@ -378,7 +617,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         onClose={this.closeDialog.bind(this)}
                       >
                       </DetailsDialog>
-                      : <></>}
+                      : <></>
+                    }                                    
+
                   </div> : <MessageBar>
                     {strings.ListFieldValidation}
                   </MessageBar>}</>

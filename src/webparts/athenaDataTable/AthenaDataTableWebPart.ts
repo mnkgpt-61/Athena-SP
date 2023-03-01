@@ -15,7 +15,6 @@ import AthenaDataTable from './components/AthenaDataTable';
 import { IAthenaDataTableProps } from './components/IAthenaDataTableProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { SPService } from '../../services/SPService';
-import { PropertyFieldColorPicker, PropertyFieldColorPickerStyle } from '@pnp/spfx-property-controls/lib/PropertyFieldColorPicker';
 import { CustomCollectionFieldType, PropertyFieldCollectionData } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 export interface IAthenaDataTableWebPartProps {
   title: string;
@@ -33,6 +32,9 @@ export interface IAthenaDataTableWebPartProps {
   modalFields: any;
   modalFieldDetails: any;
   collectionColorData: any[];
+  enableOrganizerView:boolean;
+  enableDownloadAsCSV:boolean;
+  individualColumnFilter:boolean;
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -106,7 +108,10 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         onChangeProperty: this.onChangeProperty,
         webUrl: this.properties.webUrl,
         modalFields: this.mapModalFieldsToObjects(),
-        conditionalFormattingData: this.properties.collectionColorData
+        conditionalFormattingData: this.properties.collectionColorData,
+        enableOrganizerView:this.properties.enableOrganizerView,
+        enableDownloadAsCSV: this.properties.enableDownloadAsCSV != undefined ? this.properties.enableDownloadAsCSV : false,
+        individualColumnFilter:this.properties.individualColumnFilter
       }
     );
 
@@ -142,6 +147,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     let isSearch = !this.properties.enableSearching;
     let isSort = !this.properties.enableSorting;
+    let isExportToCSV = !this.properties.enableOrganizerView;
     this._selectedFields = this.mapFieldsToObjects();
     this._selectedChoiceFields = this.mapChoiceFieldsToObjects(this._selectedFields);
     return {
@@ -182,10 +188,41 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this.properties.fieldDetails,
                   selectedKeys: this.properties.modalFields
                 }),
+                PropertyPaneToggle('enableOrganizerView', {
+                  label: strings.organizerViewToggleLabel,
+                  checked: false
+                }),
+                PropertyPaneToggle('enableDownloadAsCSV',{
+                  label: strings.enableDownloadAsCSVLabel,
+                  checked:false,
+                  disabled:isExportToCSV
+                })
               ]
             },
             {
-              groupName: strings.SearchAndSortGroupName,
+              groupName: strings.FilterConfigurationGroupName,
+              isCollapsed: false,
+              groupFields: [
+                
+                PropertyPaneToggle('individualColumnFilter', {
+                  label: strings.ColumnFilteringToggleLabel,
+                  checked: false
+                }),                
+                PropertyPaneToggle('enableSearching', {
+                  label: strings.GeneralFilteringToggleLabel,
+                  checked: false
+                }),
+                PropertyFieldMultiSelect('searchBy', {
+                  key: 'searchBy',
+                  label: strings.GeneralFilterByLabel,
+                  disabled: isSearch,
+                  options: this._selectedFields,
+                  selectedKeys: this.properties.searchBy
+                }),
+              ]
+            },
+            {
+              groupName: strings.SortAndPaginationGroupName,
               isCollapsed: false,
               groupFields: [
                 PropertyPaneToggle('enableSorting', {
@@ -199,17 +236,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this._selectedFields,
                   selectedKeys: this.properties.sortBy
                 }),
-                PropertyPaneToggle('enableSearching', {
-                  label: strings.SearchingToggleLabel,
-                  checked: false
-                }),
-                PropertyFieldMultiSelect('searchBy', {
-                  key: 'searchBy',
-                  label: strings.SearchByLabel,
-                  disabled: isSearch,
-                  options: this._selectedFields,
-                  selectedKeys: this.properties.searchBy
-                }),
+                
                 PropertyPaneToggle('enablePagination', {
                   label: strings.PaginationLabel,
                   checked: false

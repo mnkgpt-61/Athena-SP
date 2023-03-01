@@ -14,6 +14,8 @@ declare interface IAthenaEventRegistrationWebPartStrings {
   cancelBtn:string;
   EnrolledStatus:string;
   WaitingStatus:string;
+  OnHoldStatus:string;
+  SuccessOnHold:string;
   CancelStatus:string;
   CancelRegistrationSubTitle:string;
   CancelRegistrationTitle:string;

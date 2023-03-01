@@ -24,7 +24,9 @@ define([], function () {
     "Yes":"Yes",
     "LoadingText":"In Progress....",
     "CancelTitle":"Confirmation",
-    "No":"No"
+    "No":"No",
+    "SuccessOnHold":"Your registration is going for approval. Soon you will receive a confirmation e-mail",
+    "OnHoldStatus":"On Hold"
   }
 });
 

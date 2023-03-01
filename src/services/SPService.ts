@@ -27,7 +27,7 @@ export class SPService {
         catch (err) { throw err; }
     }
 
-    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any) {
+    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any,organizerView) {
         const _web = Web(webUrl);
         try {
             let selectQuery: any[] = ['Id'];
@@ -37,9 +37,25 @@ export class SPService {
             let items: any;
             for (var i = 0; i < selectedFields.length; i++) {
                 switch (selectedFields[i].fieldType) {
+                    case 'SP.FieldDateTime':        
+                        if(selectedFields[i].key == 'AthenaEventStartTime' && organizerView ==true){
+                            selectQuery.push(selectedFields[i].key);
+                            filterQuery.push(`${selectedFields[i].key} ge datetime'`+new Date().toISOString()+`'`);
+                        }
+                        else{
+                            selectQuery.push(selectedFields[i].key);
+                        }
+                        break;
                     case 'SP.FieldUser':
-                        selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
-                        expandQuery.push(selectedFields[i].key);
+                        if(selectedFields[i].key == 'AthenaEventOrganizer' && organizerView ==true){
+                            selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
+                            filterQuery.push(`${selectedFields[i].key}/EMail eq '${this.context.pageContext.user.email}'`);
+                            expandQuery.push(`${selectedFields[i].key}/EMail`);
+                        }
+                        else{
+                            selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
+                            expandQuery.push(selectedFields[i].key);
+                        }
                         break;
                     case 'SP.FieldLookup':
                         selectQuery.push(`${selectedFields[i].key}/Title`);
@@ -69,7 +85,7 @@ export class SPService {
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
                 .expand(expandQuery.join())
-                .filter(filterQuery.join())
+                .filter(organizerView?filterQuery.join(" and "):filterQuery.join())
                 .top(4999)
                 .getPaged();
             listItems = items.results;
