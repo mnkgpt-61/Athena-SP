@@ -190,9 +190,9 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
             <section>
               <div>
                 <Stack horizontal tokens={stackTokens} >
-                  <PrimaryButton text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
-                  <PrimaryButton text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
-                  <PrimaryButton text={strings.backBtn} onClick={this._OnBack} />
+                  <PrimaryButton className={styles.RegFormButton} text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
+                  <PrimaryButton className={styles.RegFormButton} text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
+                  <PrimaryButton className={styles.RegFormButton} text={strings.backBtn} onClick={this._OnBack} />
                 </Stack>
                 <div style={{ marginTop: "2em", color: "green" }}>
                   {this.state.registerMsg}
