@@ -27,7 +27,7 @@ export class SPService {
         catch (err) { throw err; }
     }
 
-    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any,organizerView) {
+    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any,organizerView,wpFilter:string,peoplePickerField:string) {
         const _web = Web(webUrl);
         try {
             let selectQuery: any[] = ['Id'];
@@ -35,6 +35,8 @@ export class SPService {
             let filterQuery: any[] = [];
             let listItems = [];
             let items: any;
+            if(wpFilter !=null)
+            filterQuery.push(wpFilter);
             for (var i = 0; i < selectedFields.length; i++) {
                 switch (selectedFields[i].fieldType) {
                     case 'SP.FieldDateTime':        

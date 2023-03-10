@@ -22,4 +22,9 @@ export interface IAthenaDataTableProps {
   enableOrganizerView:boolean;
   enableDownloadAsCSV:boolean;
   individualColumnFilter:boolean;
+  filterByCollectionData:any;
+  filterByToggle:boolean;
+  peoplePickerField:string;
+  groupBy: string;
+  enableGrouping:boolean;
 }

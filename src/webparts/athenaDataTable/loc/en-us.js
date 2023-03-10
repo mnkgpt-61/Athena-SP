@@ -15,7 +15,7 @@ define([], function () {
     "ColumnFilteringToggleLabel":"Column search",
     "PaginationLabel": "Enable Pagination",
     "DownloadAsCSVLabel": "CSV",
-    "CSVToggleLabel": "Enable CSV",       
+    "CSVToggleLabel": "Enable CSV",
     "EvenRowColorLabel": "Set Even Row Color",
     "OddRowColorLabel": "Set Odd Row Color",
     "OrderListItemsLabel": "Ordered List Items",
@@ -56,8 +56,23 @@ define([], function () {
     "CancelUserRegBtnText": "Cancel",
     "CancelUserRegBtnTootltip": "Cancel user registration",
     "CancelStatusTitle": "Already cancelled",
-    "CancelStatusSubTitle": "User registration has already cancelled."
-
-    
+    "CancelStatusSubTitle": "User registration has already cancelled.",
+    "FilterParameterButtonLabel": "Select filter parameters",
+    "FieldColumnNameLabel": "List Column",
+    "FieldCondition": "Condition",
+    "FieldConditionEQ": "eq",
+    "FieldConditionNE": "ne",
+    "FieldConditionGT": "gt",
+    "FieldConditionGE": "ge",
+    "FieldConditionLT": "lt",
+    "FieldConditionLE": "le",
+    "FilterByFieldLabel":"Enable Filter",
+    "FieldFilterValue": "Enter filter value",
+    "FieldOpeartor": "Operator",
+    "FieldType":"Field Type",
+    "FieldFilterPeoplePerson":"Is People field",
+    "FilterAndGroupingGroupName":"Filter and Grouping",
+    "GroupByLabel":"Group By",
+    "GroupingToggleLabel":"Enable Grouping"
   }
 });

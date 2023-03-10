@@ -1,4 +1,7 @@
 declare interface IAthenaDataTableWebPartStrings {
+  GroupByLabel: string;
+  GroupingToggleLabel: string | ReactElement<any, string | JSXElementConstructor<any>>;
+  FilterAndGroupingGroupName: string;
   PropertyPaneDescription: string;
   BasicGroupName: string;
   DataTableTitleFieldLabel: string;
@@ -13,8 +16,8 @@ declare interface IAthenaDataTableWebPartStrings {
   GeneralFilterByLabel: string;
   ColumnFilteringToggleLabel:string;
   PaginationLabel: string;
-  DownloadAsCSVLabel: string;  
-  CSVToggleLabel: string;  
+  DownloadAsCSVLabel: string;
+  CSVToggleLabel: string;
   EvenRowColorLabel: string;
   OddRowColorLabel: string;
   OrderListItemsLabel: string;
@@ -56,7 +59,20 @@ declare interface IAthenaDataTableWebPartStrings {
   CancelUserRegBtnTootltip:string;
   CancelStatusTitle:string;
   CancelStatusSubTitle:string;
-
+  FilterParameterButtonLabel: string;
+  FieldColumnNameLabel: string;
+  FieldCondition: string;
+  FieldConditionEQ: string;
+  FieldConditionNE: string;
+  FieldConditionGT: string;
+  FieldConditionGE: string;
+  FieldConditionLT: string;
+  FieldConditionLE: string;
+  FieldFilterValue: string;
+  FieldOpeartor: string;
+  FilterByFieldLabel:string;
+ FieldFilterPeoplePerson:string;
+ FieldType:string;
 }
 
 declare module 'AthenaDataTableWebPartStrings' {
