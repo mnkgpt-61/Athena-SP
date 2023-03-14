@@ -9,7 +9,7 @@ export class SPService {
         });
     }
     public getSitelistNames(defaultKeyText: string, defaultKey: string, siteUrl: any): Promise<IPropertyPaneDropdownOption[]> {
-       try {
+        try {
             return this.context.spHttpClient.get(siteUrl + `/_api/Lists/?$select=Id,Title&$orderby Title`, SPHttpClient.configurations.v1)
                 .then((response: SPHttpClientResponse) => {
                     var options: Array<IPropertyPaneDropdownOption> = new Array<IPropertyPaneDropdownOption>();
@@ -27,7 +27,7 @@ export class SPService {
         catch (err) { throw err; }
     }
 
-    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any,organizerView,wpFilter:string,peoplePickerField:string) {
+    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any, organizerView, wpFilter: string, peoplePickerField: string) {
         const _web = Web(webUrl);
         try {
             let selectQuery: any[] = ['Id'];
@@ -35,26 +35,25 @@ export class SPService {
             let filterQuery: any[] = [];
             let listItems = [];
             let items: any;
-            if(wpFilter !=null)
-            filterQuery.push(wpFilter);
+            let isDoc = false;
             for (var i = 0; i < selectedFields.length; i++) {
                 switch (selectedFields[i].fieldType) {
-                    case 'SP.FieldDateTime':        
-                        if(selectedFields[i].key == 'AthenaEventStartTime' && organizerView ==true){
+                    case 'SP.FieldDateTime':
+                        if (selectedFields[i].key == 'AthenaEventStartTime' && organizerView == true) {
                             selectQuery.push(selectedFields[i].key);
-                            filterQuery.push(`${selectedFields[i].key} ge datetime'`+new Date().toISOString()+`'`);
+                            filterQuery.push(`${selectedFields[i].key} ge datetime'` + new Date().toISOString() + `'`);
                         }
-                        else{
+                        else {
                             selectQuery.push(selectedFields[i].key);
                         }
                         break;
                     case 'SP.FieldUser':
-                        if(selectedFields[i].key == 'AthenaEventOrganizer' && organizerView ==true){
+                        if (selectedFields[i].key == 'AthenaEventOrganizer' && organizerView == true) {
                             selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
                             filterQuery.push(`${selectedFields[i].key}/EMail eq '${this.context.pageContext.user.email}'`);
                             expandQuery.push(`${selectedFields[i].key}/EMail`);
                         }
-                        else{
+                        else {
                             selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
                             expandQuery.push(selectedFields[i].key);
                         }
@@ -68,9 +67,15 @@ export class SPService {
                             selectQuery.push('File/Name');
                             expandQuery.push('File/Name');
                             selectQuery.push('FileRef');
+                            if (wpFilter != null && wpFilter != "") {
+                                wpFilter=wpFilter + " and ContentType ne 'Folder'";
+                                filterQuery.push(wpFilter);
+                                isDoc = true;
+                            }
+                            else
                             filterQuery.push("ContentType ne 'Folder'");
                         }
-                        else if(selectedFields[i].key == 'ID'){
+                        else if (selectedFields[i].key == 'ID') {
                             selectQuery.push(selectedFields[i].key);
                         }
                         else {
@@ -83,11 +88,12 @@ export class SPService {
                         break;
                 }
             }
-
+            if (wpFilter != null && wpFilter != "" && !isDoc)
+                filterQuery.push(wpFilter);
             items = await _web.lists.getById(selectedList).items
                 .select(selectQuery.join())
                 .expand(expandQuery.join())
-                .filter(organizerView?filterQuery.join(" and "):filterQuery.join())
+                .filter(organizerView ? filterQuery.join(" and ") : filterQuery.join())
                 .top(4999)
                 .getPaged();
             listItems = items.results;
@@ -124,7 +130,7 @@ export class SPService {
                             expandQuery.push('File/Name');
                             selectQuery.push('FileRef');
                         }
-                        else if(selectedFields[i].key == 'ID'){
+                        else if (selectedFields[i].key == 'ID') {
                             selectQuery.push(selectedFields[i].key);
                         }
                         else {
@@ -163,9 +169,9 @@ export class SPService {
                 if (value.Title !== "Edit" && value.Title !== "Version" && value.Title !== "Item Child Count"
                     && value.Title !== "Folder Child Count" && value.Title !== "Label setting" && value.Title !== "Retention label"
                     && value.Title !== "Retention label Applied" && value.Title !== "Label applied by" && value.Title !== "Item is a Record"
-                    && value.Title !== "App Created By" && value.Title !== "App Modified By" && value.InternalName!=="LinkFilenameNoMenu" && value.InternalName !="LinkTitleNoMenu"
-                    && value.InternalName !=="ParentLeafName" && value.InternalName !=="ParentVersionString" && value.InternalName !=="_LikeCount" &&value.InternalName !=="_CommentCount"
-                    && value.InternalName !=="_DisplayName" && value.InternalName!=="LinkFilename" && value.InternalName!=="_CopySource" && value.InternalName !="_ModernAudienceAadObjectIds") {
+                    && value.Title !== "App Created By" && value.Title !== "App Modified By" && value.InternalName !== "LinkFilenameNoMenu" && value.InternalName != "LinkTitleNoMenu"
+                    && value.InternalName !== "ParentLeafName" && value.InternalName !== "ParentVersionString" && value.InternalName !== "_LikeCount" && value.InternalName !== "_CommentCount"
+                    && value.InternalName !== "_DisplayName" && value.InternalName !== "LinkFilename" && value.InternalName !== "_CopySource" && value.InternalName != "_ModernAudienceAadObjectIds") {
                     selectedFields.push(value);
                 }
             });
