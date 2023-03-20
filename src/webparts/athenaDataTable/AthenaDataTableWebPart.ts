@@ -15,13 +15,18 @@ import AthenaDataTable from './components/AthenaDataTable';
 import { IAthenaDataTableProps } from './components/IAthenaDataTableProps';
 import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { SPService } from '../../services/SPService';
+import * as ListService from '../../services/ListService';
+import styles from './components/AthenaDataTable.module.scss';
 import { CustomCollectionFieldType, PropertyFieldCollectionData } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 export interface IAthenaDataTableWebPartProps {
+  enableGrouping: boolean;
+  groupBy: string;
   title: string;
   list: string;
   fields: any;
   fieldDetails: any;
   fieldChoices: any;
+  fieldGrouping: any;
   searchBy: any[];
   sortBy: any[];
   enableSorting: boolean;
@@ -35,6 +40,10 @@ export interface IAthenaDataTableWebPartProps {
   enableOrganizerView:boolean;
   enableDownloadAsCSV:boolean;
   individualColumnFilter:boolean;
+  filterByCollectionData: any[];
+  filterByToggle: boolean;
+  fieldPeoplePicker: any;
+  peoplePickerField:string;
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -42,7 +51,10 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   private _services: SPService = null;
   private _selectedFields: Array<IPropertyPaneDropdownOption>;
   private _selectedChoiceFields: Array<IPropertyPaneDropdownOption>;
+  private _selectedGroupingFields: Array<IPropertyPaneDropdownOption>;
   private _listOptions: IPropertyPaneDropdownOption[];
+  private _columnOptionsDisabled: boolean;
+  private _columnOptions: IPropertyPaneDropdownOption[] = [];
   public onInit(): Promise<void> {
     return super.onInit().then(_ => {
       sp.setup({
@@ -65,6 +77,15 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
     });
     return fieldChoices;
   }
+  private mapGroupingFieldsToObjects = (fieldSelectedDetails) => {
+    let { fieldGrouping = [] } = this.properties;
+    fieldSelectedDetails.forEach(element => {
+      if (element.fieldType != "SP.FieldUser") {
+        fieldGrouping.push(element);
+      }
+    });
+    return fieldGrouping;
+  }
   private mapModalFieldsToObjects = () => {
     let { modalFields = [], fieldDetails = [] } = this.properties;
     return modalFields.map(f => fieldDetails.find(fDetails => fDetails.key === f));
@@ -72,7 +93,41 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   public async getSelectedListFields() {
     if (this.properties.list) {
       let allFields = await this._services.getFields(this.properties.list, this.properties.webUrl);
+      this._columnOptions = [];
       this.properties.fieldDetails = allFields.map(field => ({ key: field.InternalName, text: field.Title, fieldType: field['odata.type'] }));
+      let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+        dataService.getListColumnNames(this.properties.list, "Hidden eq false")
+          .then((columns) => {
+            columns.columnInternalNames.push(
+              { key: "ServerUrl", value: "ServerUrl", istype: "Text", lookupField: null }
+            );
+            columns.columnInternalNames.push(
+              { key: "Content Type", value: "ContentType", istype: "Text", lookupField: null }
+            );
+
+            columns.columnInternalNames = columns.columnInternalNames.sort((a, b) => (a.key > b.key) ? 1 : -1);
+            columns.columnInternalNames.map((column: any) => {
+              if (column.istype && (column.istype === "UserMulti" || column.istype === "User")) {
+               this._columnOptions.push({ key: column.value + "/EMail", text: column.key + " (EMail)" });
+                //this._columnOptions.push({ key: column.value + "/EMail", text: column.key + " (Title)" });
+              }
+             else if (column.istype && (column.istype === "LookupMulti" || column.istype === "Lookup")) {
+                if (column.LookupList !== undefined && column.LookupList !== null && column.LookupList != "") {
+                 // this._columnOptions.push({ key: column.value + "/" + column.LookupField, text: column.key + " (" + column.LookupField + ")" });
+                 this._columnOptions.push({ key: column.value + "/Title",  text: column.key });
+                }
+              }
+              else if (column.istype !== "Computed") {
+                this._columnOptions.push({ key: column.value, text: column.key });
+              }
+            });
+            this._columnOptionsDisabled = false;
+          })
+          .catch((err) => {
+            console.error("ERROR loading list columns: " + JSON.stringify(err));
+            this._columnOptionsDisabled = true;
+            this.context.propertyPane.refresh();
+          });
       this.context.propertyPane.refresh();
     }
   }
@@ -111,7 +166,12 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         conditionalFormattingData: this.properties.collectionColorData,
         enableOrganizerView:this.properties.enableOrganizerView,
         enableDownloadAsCSV: this.properties.enableDownloadAsCSV != undefined ? this.properties.enableDownloadAsCSV : false,
-        individualColumnFilter:this.properties.individualColumnFilter
+        individualColumnFilter:this.properties.individualColumnFilter,
+        filterByCollectionData:this.properties.filterByCollectionData,
+        filterByToggle:this.properties.filterByToggle,
+        peoplePickerField:this.properties.peoplePickerField,
+        groupBy:this.properties.groupBy,
+        enableGrouping:this.properties.enableGrouping
       }
     );
 
@@ -125,6 +185,11 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         this.properties.fields = [];
         this.properties.modalFields = [];
         break;
+       case "filterByToggle" :
+          this.properties.filterByCollectionData = undefined;
+          this.context.propertyPane.refresh();
+          this.render();
+          break;
       default:
         break;
     }
@@ -147,9 +212,11 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     let isSearch = !this.properties.enableSearching;
     let isSort = !this.properties.enableSorting;
+    let isGrouping = !this.properties.enableGrouping;
     let isExportToCSV = !this.properties.enableOrganizerView;
     this._selectedFields = this.mapFieldsToObjects();
     this._selectedChoiceFields = this.mapChoiceFieldsToObjects(this._selectedFields);
+    this._selectedGroupingFields = this.mapGroupingFieldsToObjects(this._selectedFields);
     return {
       pages: [
         {
@@ -236,7 +303,6 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   options: this._selectedFields,
                   selectedKeys: this.properties.sortBy
                 }),
-                
                 PropertyPaneToggle('enablePagination', {
                   label: strings.PaginationLabel,
                   checked: false
@@ -276,6 +342,150 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                   ],
                   disabled: false
                 })
+              ]
+            },
+            {
+              groupName: strings.FilterAndGroupingGroupName,
+              isCollapsed: false,
+              groupFields: [
+                PropertyPaneToggle('enableGrouping', {
+                  label: strings.GroupingToggleLabel,
+                  checked: false
+                }),
+                PropertyPaneDropdown('groupBy', {
+                  label: strings.GroupByLabel,
+                  disabled: isGrouping,
+                  options: this._selectedGroupingFields,
+                  selectedKey: this.properties.groupBy
+                }),
+                PropertyPaneToggle('filterByToggle', {
+                  label: strings.FilterByFieldLabel,
+                  disabled: this._columnOptionsDisabled
+                }),
+                PropertyFieldCollectionData("filterByCollectionData", {
+                  key: "filterByQuery",
+                  label: "",
+                  panelHeader: strings.FilterParameterButtonLabel,
+                  manageBtnLabel: strings.FilterParameterButtonLabel,
+                  value: this.properties.filterByCollectionData,
+                  disabled: this._columnOptionsDisabled || !((this.properties.filterByToggle !== undefined && this.properties.filterByToggle === true)),
+                  fields: [
+                    {
+                      id: "columnNameProperty",
+                      title: strings.FieldColumnNameLabel,
+                      type: CustomCollectionFieldType.custom,
+                      onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
+                        return (
+                          React.createElement("div", { className: styles.fieldCollectionDiv },
+                            React.createElement("input", {
+                              id: "custom", type: "text", className: styles.fieldCollectionInput, list: "optionList", name: "custom", key: itemId, value: value, onChange: (event: React.FormEvent<HTMLInputElement>) => {
+                                if (event.currentTarget.value === "error") {
+                                  onError(field.id, "Value shouldn't be equal to error");
+                                } else {
+                                  onError(field.id, "");
+                                }
+                                onUpdate(field.id, event.currentTarget.value);
+                              }
+                            }),
+                            React.createElement("datalist", { id: "optionList" },
+                            this._columnOptions.sort((a, b) => (a.key > b.key) ? 1 : -1).map((element) => {
+                                return React.createElement("option", { key: element.key, value: element.key });
+                              })
+                            )
+                          )
+                        );
+                      },
+                      required: true
+                    },
+                    {
+                      id: "condition",
+                      title: strings.FieldCondition,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: " eq ",
+                          text: strings.FieldConditionEQ
+                        },
+                        {
+                          key: " ne ",
+                          text: strings.FieldConditionNE
+                        },
+                        {
+                          key: " gt ",
+                          text: strings.FieldConditionGT
+                        },
+                        {
+                          key: " ge ",
+                          text: strings.FieldConditionGE
+                        },
+                        {
+                          key: " lt ",
+                          text: strings.FieldConditionLT
+                        },
+                        {
+                          key: " le ",
+                          text: strings.FieldConditionLE
+                        }
+                      ],
+                      required: true
+                    },
+                    {
+                      id: "valueFilterCondition",
+                      title: strings.FieldFilterValue,
+                      type: CustomCollectionFieldType.string,
+                      required: true
+                    },
+                    {
+                      id: "fieldType",
+                      title: strings.FieldType,
+                      type: CustomCollectionFieldType.dropdown,
+                      required: true,
+                      options: [
+                        {
+                          key: "",
+                          text: ""
+                        },
+                        {
+                          key: "Text",
+                          text: "Text"
+                        },
+                        {
+                          key: "Date",
+                          text: "Date"
+                        },
+                        {
+                          key: "PeoplePerson",
+                          text: "PeoplePerson"
+                        }
+                      ],
+                    },
+                    {
+                      id: "operator",
+                      title: strings.FieldOpeartor,
+                      type: CustomCollectionFieldType.dropdown,
+                      options: [
+                        {
+                          key: "",
+                          text: ""
+                        },
+                        {
+                          key: " and ",
+                          text: "AND"
+                        },
+                        {
+                          key: " or ",
+                          text: "OR"
+                        },
+                        {
+                          key: " not ",
+                          text: "NOT"
+                        }
+                      ],
+                    },
+                  ]
+                }),
+              
+               
               ]
             },
           ]

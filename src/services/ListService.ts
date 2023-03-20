@@ -6,7 +6,6 @@ import { IColumnModel } from '../models/IColumnModel';
 import { WebPartContext } from '@microsoft/sp-webpart-base';
 import { LocalStorageCache } from '../framework/cache/LocalStorageCache';
 import { Constants } from '../framework/Constants';
-import { ApplicationInsights } from '@microsoft/applicationinsights-web';
 
 export interface IListService {
   getListNames(defaultKeyText: string, defaultKey: string, listTemplate: string): Promise<IPropertyPaneDropdownOption[]>;
@@ -82,12 +81,12 @@ export class ListService implements IListService {
         filter = "&$filter=" + filterQuery;
       }
 
-      return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + `/_api/web/lists(guid'` + escape(listId) + `')/fields?$select=Title,EntityPropertyName,TypeAsString,LookupField&$filter=${filterQuery}`, SPHttpClient.configurations.v1)
+      return this.context.spHttpClient.get(this.context.pageContext.web.absoluteUrl + `/_api/web/lists(guid'` + escape(listId) + `')/fields?$select=Title,EntityPropertyName,TypeAsString,LookupField,LookupList&$filter=${filterQuery}`, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           return response.json().then((data) => {
             data.value = this._arrayHelper.sortByKey(data.value, 'Title');
             data.value.forEach(column => {
-              this.columnObject.columnInternalNames.push({ key: column.Title, value: column.EntityPropertyName, istype: column.TypeAsString, lookupField: column.LookupField });
+              this.columnObject.columnInternalNames.push({ key: column.Title, value: column.EntityPropertyName, istype: column.TypeAsString, lookupField: column.LookupField,LookupList:column.LookupList });
             });
             return this.columnObject;
           });
