@@ -77,7 +77,7 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
             this.properties.currentPageId = this.context.pageContext.listItem ? this.context.pageContext.listItem.id : 0;
             return this.context.spHttpClient.get(
                 this.context.pageContext.web.absoluteUrl +
-                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
+                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaAlertPriority,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
                 SPHttpClient.configurations.v1)
                 .then((response: SPHttpClientResponse) => {
                     return response.json();
@@ -99,17 +99,37 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
     private async renderList(items: any): Promise<void> {
         if (items && items.length > 0) {
             let html = "";
+            let alertBgColor ="";
+            let alertTextColor="";
             var count = 0;                   
             if (this.properties.reportPageAlert) {
-                while (count < items.length) {    
+                while (count < items.length) { 
+                    switch (items[count].AthenaAlertPriority) {
+                        case strings.alertPriorityLow:
+                            alertBgColor = "#EBF0FF";
+                            alertTextColor = "#002174";
+                            break;
+                        case strings.alertPriorityMedium:
+                            alertBgColor = "#FFFAF4";
+                            alertTextColor = "#895506";
+                            break;
+                        case strings.alertPriorityCritical:
+                            alertBgColor = "#FDF4F7";
+                            alertTextColor = "#DA0532";
+                            break;
+                        default:
+                            alertBgColor = "#808080";
+                            alertTextColor = "#FFFFFF";
+                            break;
+                    }
                                                           
                         html =
                             html +
                             `
                                 <div class="${styles.row}" >
-                                    <div class="${styles.column}"style="background-color:#808080;width:100%" >                                     
-                                    <span class="${styles.spanText}" >${escape(items[count].Title)}</span>                                   
-                                    <span class="${styles.domainSpanLabel}" style="display:${(items[count].AthenaReportDomain !=null)?"inline-block":"none"}">for domain ${escape(items[count].AthenaReportDomain)}</span>                                               
+                                    <div class="${styles.column}" style="background-color:${alertBgColor};width:100%" >                                     
+                                    <span class="${styles.spanText}" style="color:${alertTextColor}" >${escape(items[count].Title)}</span>                                   
+                                    
                                     </div>
                                 </div>
                                 `;                                 
