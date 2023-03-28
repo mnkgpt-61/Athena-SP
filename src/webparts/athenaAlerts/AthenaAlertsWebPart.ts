@@ -106,20 +106,16 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                 while (count < items.length) { 
                     switch (items[count].AthenaAlertPriority) {
                         case strings.alertPriorityLow:
-                            alertBgColor = "#EBF0FF";
-                            alertTextColor = "#002174";
+                            alertBgColor = "#D3DEFB";
                             break;
                         case strings.alertPriorityMedium:
-                            alertBgColor = "#FFFAF4";
-                            alertTextColor = "#895506";
+                            alertBgColor = "#FBE0AD";
                             break;
                         case strings.alertPriorityCritical:
-                            alertBgColor = "#FDF4F7";
-                            alertTextColor = "#DA0532";
+                            alertBgColor = "#EF6A6A";
                             break;
                         default:
-                            alertBgColor = "#808080";
-                            alertTextColor = "#FFFFFF";
+                            alertBgColor = "#D3DEFB";
                             break;
                     }
                                                           
@@ -128,7 +124,7 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
                             `
                                 <div class="${styles.row}" >
                                     <div class="${styles.column}" style="background-color:${alertBgColor};width:100%" >                                     
-                                    <span class="${styles.spanText}" style="color:${alertTextColor}" >${escape(items[count].Title)}</span>                                   
+                                    <span class="${styles.spanText}" style="color:#000000" >${escape(items[count].Title)}</span>                                   
                                     
                                     </div>
                                 </div>
