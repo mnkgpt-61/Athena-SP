@@ -9,6 +9,9 @@ declare interface IAthenaAlertsWebPartStrings {
   bgColorInformationLabel: string;
   incidentReportNotificationsGroupName:string;
   reportPageAlertLabel:string;
+  alertPriorityLow:string;
+  alertPriorityMedium:string;
+  alertPriorityCritical:string;
 }
 
 declare module 'AthenaAlertsWebPartStrings' {
