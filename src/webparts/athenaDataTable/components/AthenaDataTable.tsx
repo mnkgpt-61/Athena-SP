@@ -66,6 +66,8 @@ const gridStyles: Partial<IDetailsListStyles> = {
 const filterIcon: IIconProps = { iconName: 'Filter' };
 
 let refreshWPAfterCancelRegByOrg: boolean = false;
+let refreshWPAfterFilterChange: boolean = false;
+let refreshWPAfterPast: boolean = false;
 export default class AthenaDataTable extends React.Component<IAthenaDataTableProps, IAthenaDataTableState> {
   private _services: SPService = null;
   private _selection: Selection;
@@ -173,7 +175,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         }
 
       }
-      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl, this.props.enableOrganizerView, wpFilter, this.props.peoplePickerField);
+
+      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl, this.props.enableOrganizerView, wpFilter,refreshWPAfterPast);
       /** Format list items for data grid */
       listItems = listItems && listItems.map(item => ({
         id: item.Id, ...fields.reduce((ob, f) => {
@@ -202,36 +205,36 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         data: groupedArray,
         filterAriaLabel: f.fieldType
       }));
-      
+
       let dataGridGroup: IGroup[];
       if (this.props.enableGrouping && this.props.enableGrouping.toString() === "true") {
-      this.setState({ sortingGroupField: this.props.groupBy });
-      let filteredItems = this.sortGroupingItems(listItems);
-      dataGridGroup = filteredItems
-        .reduce((acc, cur) => {
-          let sortField = this.state.sortingGroupField;
-          let nameofField = cur[sortField];
-          const group = {
-            key: nameofField,
-            name: `${nameofField}`,
-            startIndex: 0,
-            count: 1,
-          };
-          if (acc.length === 0) {
-            acc.push(group);
+        this.setState({ sortingGroupField: this.props.groupBy });
+        let filteredItems = this.sortGroupingItems(listItems);
+        dataGridGroup = filteredItems
+          .reduce((acc, cur) => {
+            let sortField = this.state.sortingGroupField;
+            let nameofField = cur[sortField];
+            const group = {
+              key: nameofField,
+              name: `${nameofField}`,
+              startIndex: 0,
+              count: 1,
+            };
+            if (acc.length === 0) {
+              acc.push(group);
+              return acc;
+            }
+            else if (acc[acc.length - 1].key !== nameofField) {
+              const { count, startIndex } = acc[acc.length - 1];
+              acc.push({
+                ...group,
+                startIndex: count + startIndex,
+              });
+              return acc;
+            }
+            acc[acc.length - 1].count++;
             return acc;
-          }
-          else if (acc[acc.length - 1].key !== nameofField) {
-            const { count, startIndex } = acc[acc.length - 1];
-            acc.push({
-              ...group,
-              startIndex: count + startIndex,
-            });
-            return acc;
-          }
-          acc[acc.length - 1].count++;
-          return acc;
-        }, []);
+          }, []);
       }
 
       this.setState({ listItems: listItems, filteredItems: listItems, columns: dataGridColumns, groups: dataGridGroup });
@@ -360,7 +363,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     listItems.sort(sortFn);
     return listItems;
   }
-  
+
   private sortGroupingItems(listItems: any[]) {
     const { sortingGroupField, sortDirection } = this.state;
     const isAsc = sortDirection === 'asc' ? 1 : -1;
@@ -521,6 +524,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       refreshWPAfterCancelRegByOrg = true;
       this.getSelectedListItems();
     }
+    else if (v == "FutureEventsRegistration") {
+      refreshWPAfterPast = false;
+      this.getSelectedListItems();
+
+    }
+    else if (v == "PastEventsRegistration") {
+      refreshWPAfterPast = true;
+      this.getSelectedListItems();
+    }
   }
   private _onRenderItemColumn(item: any, index: number, column: IColumn): JSX.Element {
     if (column.fieldName === 'Title' || column.fieldName === 'LinkTitle') {
@@ -557,9 +569,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     let filteredItems = [];
     filteredItems = this.filterListItems();
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
-    let { columns,groups } = this.state;
+    let { columns, groups } = this.state;
     let filteredPageItems = enablePagination ? this.paginateFn(filteredItems) : filteredItems;
-  
+
     return (
       <div className={styles.athenaDataTable}>
         {
@@ -585,21 +597,17 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                       </div>
                     </div>
                     <div className="ms-Grid-row">
-                      <div className={`ms-Grid-col ms-sm12 ms-xl6`}>
-                        <div className={`ms-Grid-col ms-sm12 ms-xl3`} style={{ marginTop: "10px" }}>
-                          {this.props.enableOrganizerView &&
-                            <OrganizerView
-                              listName={list}
-                              webUrl={this.props.webUrl}
-                              selectedItem={this._selection.getSelection()[0]}
-                              context={this.props.context}
-                              callback={this.callBackFromOrganizerView}
-                            />
-
-                          }
-                        </div>
-
-                        <div className={`ms-Grid-col ms-sm12 ms-xl3`} style={{ marginTop: "10px" }}>
+                      <div className={`ms-Grid-col ms-sm12`}>
+                        {this.props.enableOrganizerView &&
+                          <OrganizerView
+                            listName={list}
+                            webUrl={this.props.webUrl}
+                            selectedItem={this._selection.getSelection()[0]}
+                            context={this.props.context}
+                            callback={this.callBackFromOrganizerView}
+                          />
+                        }
+                        <div className={`ms-Grid-col ms-sm12 ms-xl2`} style={{ marginTop: "10px" }}>
                           {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
                             ? <ExportListItemsToCSV
                               columnHeader={columns.map(c => c.name)}

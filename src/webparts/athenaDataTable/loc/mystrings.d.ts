@@ -1,4 +1,14 @@
 declare interface IAthenaDataTableWebPartStrings {
+  StatusOnWaitingSubTitle: string;
+  StatusOnWaitingitle: string;
+  StatusOnWaiting:string;
+  StatusChangeTitle:string;
+  StatusChangeSubTitle:string;
+  ChangeStatusUBtnTooltip: string;
+  ChangeStatus: string;
+  CancelUBtnTootltip: string;
+  LabelOptionEvent: string;
+  defaultSelectedKey: string;
   GroupByLabel: string;
   GroupingToggleLabel: string | ReactElement<any, string | JSXElementConstructor<any>>;
   FilterAndGroupingGroupName: string;
