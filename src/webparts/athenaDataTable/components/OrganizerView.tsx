@@ -8,9 +8,8 @@ import { RenderProfilePicture } from '../../../components/RenderProfilePicture/R
 import { WebPartContext } from '@microsoft/sp-webpart-base';
 import { IChoiceGroupOption } from '@fluentui/react';
 const options: IChoiceGroupOption[] = [
-  { key: 'PastEvents', text: 'Past Events' },
-  { key: 'FutureEvents', text: 'Future Events', styles: { field: { marginLeft: "15px" } } },
-
+  { key: 'FutureEvents', text: 'Future Events' },
+  { key: 'PastEvents', text: 'Past Events', styles: { field: { marginLeft: "15px" } } },
 ];
 const optionsStatus: IChoiceGroupOption[] = [
   { key: 'Completed', text: 'Completed' },
@@ -334,7 +333,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
             iconProps={{ iconName: "UserRemove" }}
             onClick={this._onCancelUserRegistrationByOrganizer}
             disabled={this.state.isCancelButtonDisabled}
-            style={{ marginLeft: '15px' }} />
+            style={{ marginLeft: '15px',marginTop:'5px' }} />
 
 
           <PrimaryButton
@@ -343,7 +342,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
             iconProps={{ iconName: "SyncStatusSolid" }}
             onClick={this._onCancelUserRegistrationByOrganizer}
             disabled={!this.state.isCancelButtonDisabled}
-            style={{ marginLeft: '15px' }}
+            style={{ marginLeft: '15px',marginTop:'5px' }} 
           />
         </div>
 
