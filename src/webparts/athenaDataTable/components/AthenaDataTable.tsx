@@ -83,7 +83,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       groups: [],
       page: 1,
       searchText: '',
-      rowsPerPage: 20,
+      rowsPerPage: 15,
       sortingFields: '',
       sortingGroupField: '',
       sortDirection: 'asc',
@@ -176,7 +176,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
       }
 
-      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl, this.props.enableOrganizerView, wpFilter,refreshWPAfterPast);
+      let listItems = await this._services.getListItems(this.props.list, fields, this.props.webUrl, this.props.enableOrganizerView, wpFilter, refreshWPAfterPast);
       /** Format list items for data grid */
       listItems = listItems && listItems.map(item => ({
         id: item.Id, ...fields.reduce((ob, f) => {
@@ -424,7 +424,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
             <>
               <span>{tooltipHostProps.children}</span>
               <SearchBox placeholder="Filter" iconProps={filterIcon} value={filter ? filter.filterToApply : ""}
-                onChange={(ev, value) => this.filterColumnListItems(column.key, value, column.filterAriaLabel)} onClear={e => this.filterColumnListItems(column.key, "", "SP.FieldText")} />
+                  onChange={(ev, value) => this.filterColumnListItems(column.key, value, column.filterAriaLabel)} onClear={e => this.filterColumnListItems(column.key, "", "SP.FieldText")} />
             </>);
         }
       };
@@ -595,6 +595,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                         </WebPartTitle>
 
                       </div>
+                      <div className={`ms-Grid-col ms-sm12 ms-xl2`} style={{ marginTop: "10px" }}>
+                        {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
+                          ? <ExportListItemsToCSV
+                            columnHeader={columns.map(c => c.name)}
+                            listName={list}
+                            description={title}
+                            dataSource={() => this.exportDataFormatter(fields, filteredItems, csvCellFormatter)}
+                          /> : <></>}
+                      </div>
                     </div>
                     <div className="ms-Grid-row">
                       <div className={`ms-Grid-col ms-sm12`}>
@@ -607,15 +616,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                             callback={this.callBackFromOrganizerView}
                           />
                         }
-                        <div className={`ms-Grid-col ms-sm12 ms-xl2`} style={{ marginTop: "10px" }}>
-                          {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
-                            ? <ExportListItemsToCSV
-                              columnHeader={columns.map(c => c.name)}
-                              listName={list}
-                              description={title}
-                              dataSource={() => this.exportDataFormatter(fields, filteredItems, csvCellFormatter)}
-                            /> : <></>}
-                        </div>
+
                       </div>
 
                       <div className={`ms-Grid-col ms-sm12 ms-xl6`} style={{ marginTop: "10px" }}>

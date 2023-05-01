@@ -16,4 +16,6 @@ export class Constants {
     public static configUrl:string="/SiteAssets/Config/Config.json";
     public static athenaInstrumentKey:string="AthenaInstrumentKey";
     public static athenaInstrumentKeyExpire:string="AthenaInstrumentKeyExpireHours";
+    public static workspaceAIErrorLogConnectionstring:string="WorkspaceAIErrorLogConnectionstring";
+    public static workspaceAIReportLogConnectionstring:string="WorkspaceAIReportLogConnectionstring";
 }

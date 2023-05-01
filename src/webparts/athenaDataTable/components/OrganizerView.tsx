@@ -64,7 +64,6 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
       selectedStatus: null
     };
     this._services = new SPService(this.props.context);
-
   }
   private _dataService: EventService.Eventservice;
   private _services: SPService = null;
@@ -249,7 +248,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
         this.setState({ isShow: true, isLoading: false });
       }
     }
- }
+  }
   private _onCancelUserRegistrationByOrganizer = async () => {
     let selectedItemID = (this.props.selectedItem).id;
     let confirmDialogFields = [
@@ -333,7 +332,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
             iconProps={{ iconName: "UserRemove" }}
             onClick={this._onCancelUserRegistrationByOrganizer}
             disabled={this.state.isCancelButtonDisabled}
-            style={{ marginLeft: '15px',marginTop:'5px' }} />
+            style={{ marginLeft: '15px', marginTop: '5px' }} />
 
 
           <PrimaryButton
@@ -342,7 +341,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
             iconProps={{ iconName: "SyncStatusSolid" }}
             onClick={this._onCancelUserRegistrationByOrganizer}
             disabled={!this.state.isCancelButtonDisabled}
-            style={{ marginLeft: '15px',marginTop:'5px' }} 
+            style={{ marginLeft: '15px', marginTop: '5px' }}
           />
         </div>
 

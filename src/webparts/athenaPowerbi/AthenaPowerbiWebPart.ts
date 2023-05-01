@@ -83,7 +83,7 @@ var enableFixedWidthField: boolean;
 var enableFixedBackgroundColor: boolean;
 var isLandscape: boolean;
 var orientation: string;
-
+let reportName:string;
 const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
@@ -96,7 +96,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private intervalTimerId: any = null;
     private lastToken: string = null;
     private currentReport: pbi.Embed = null;
-    private _appInsights: ApplicationInsights;
+    private _appInsightsErrorLog: ApplicationInsights;
+    private _appInsightsReportLog: ApplicationInsights;
     private webpartName="AthenaPowerBI";
     // private dataService: ListService.ListService;
     // @ts-ignore
@@ -108,17 +109,30 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async onInit(): Promise<void> {
         const localCache = new LocalStorageCache();
-        let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
-        if (appInstrumentkey == null) {
+        let aiErrorLogConnectionstring = localCache.get(Constants.workspaceAIErrorLogConnectionstring + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+        if (aiErrorLogConnectionstring == null) {
             let dataService = new ListService.ListService(this.context, this.context.serviceScope);
-            await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
-                .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+            await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.workspaceAIErrorLogConnectionstring)
+                .then((keyFetched: string) => {aiErrorLogConnectionstring = keyFetched;})
                 .catch((err) => {
                     console.error("ERROR Getting Config json: " + JSON.stringify(err));
                 });
         }
-        this._appInsights = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
-        this._appInsights.loadAppInsights();
+       
+        this._appInsightsErrorLog = new ApplicationInsights({config: {connectionString: aiErrorLogConnectionstring}});
+        this._appInsightsErrorLog.loadAppInsights();
+        let aiReportLogConnectionstring = localCache.get(Constants.workspaceAIReportLogConnectionstring + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+        if (aiReportLogConnectionstring == null) {
+            let dataService = new ListService.ListService(this.context, this.context.serviceScope);
+            await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.workspaceAIReportLogConnectionstring)
+                .then((keyFetched: string) => {aiReportLogConnectionstring = keyFetched;})
+                .catch((err) => {
+                    console.error("ERROR Getting Config json: " + JSON.stringify(err));
+                });
+        }
+    
+        this._appInsightsReportLog = new ApplicationInsights({config: {connectionString: aiReportLogConnectionstring}});
+        this._appInsightsReportLog.loadAppInsights();
         return super.onInit();
     }
     public async updateToken() {
@@ -133,8 +147,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-        console.log("Updated after upgrade");
-        this._appInsights.trackEvent({ name: 'Athena Power Bi Web Part', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
+      
+        this._appInsightsErrorLog.trackEvent({ name: 'Athena Power Bi Web Part through error', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method","GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -224,6 +238,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
                     report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
+                        reportName=report.name;
                         if (this.properties.reportPage != null) {
                             report.pageName = this.properties.reportPage;
                         }
@@ -312,7 +327,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         })));
                     });
                     this.context.propertyPane.refresh();
-
+                    // [pageChanged] initiator,newPage
+                    embeddedreport.off("pageChanged");
                     embeddedreport.on("pageChanged", (event: any) => {
                         this.visualsByReportPageList.length = 0;
                         let page = event.detail.newPage;
@@ -328,12 +344,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                 }));
                             });
 
-                        // [pageChanged] initiator,newPage
-                        embeddedreport.off("pageChanged");
+                       
                         // this.render(page.name);
                         console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
+                        this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName":page.displayName,"Page GUID":page.name,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId,"ReportName":reportName} });
                         this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
@@ -371,7 +387,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let lc = document.getElementById(this.loadingId + this.instanceId);
             lc.style.display = "none";
             this.createErrorVisual(error);
-            this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId }});
+            this._appInsightsErrorLog.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"REPORT RENDER", error,"GroupID":this.properties.groupId,"ReportID":this.properties.reportId,"DashBoardID":this.properties.dashboardId }});
         }
     }
 
