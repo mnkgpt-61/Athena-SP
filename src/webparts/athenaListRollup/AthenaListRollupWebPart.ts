@@ -74,22 +74,22 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private _templateFolder: string = "SiteAssets/templates/ListTemplates";
   private webpartName="AthenaListRollupWebpart";
   private favoritesList;
-  private _appInsights: ApplicationInsights;
+  private _appInsightsErrorLog: ApplicationInsights;
   protected async onInit(): Promise<void> {
     this.properties.updateViewLikes = true;
     this.properties.updateViewLinkInfo = null;
     const localCache = new LocalStorageCache();
-    let appInstrumentkey = localCache.get(Constants.athenaInstrumentKey + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
-    if (appInstrumentkey == null) {
+    let aiErrorLogConnectionstring = localCache.get(Constants.workspaceAIErrorLogConnectionstring + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
+    if (aiErrorLogConnectionstring == null) {
         let dataService = new ListService.ListService(this.context, this.context.serviceScope);
-        await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.athenaInstrumentKey)
-            .then((keyFetched: string) => {appInstrumentkey = keyFetched;})
+        await dataService.getConfigFilesFromFolder(this.context.pageContext.web.absoluteUrl, this.context.pageContext.web.serverRelativeUrl + Constants.configUrl, Constants.workspaceAIErrorLogConnectionstring)
+            .then((keyFetched: string) => {aiErrorLogConnectionstring = keyFetched;})
             .catch((err) => {
                 console.error("ERROR Getting Config json: " + JSON.stringify(err));
             });
     }
-    this._appInsights = new ApplicationInsights({config: {instrumentationKey: appInstrumentkey}});
-    this._appInsights.loadAppInsights();
+    this._appInsightsErrorLog = new ApplicationInsights({config: {connectionString: aiErrorLogConnectionstring}});
+    this._appInsightsErrorLog.loadAppInsights();
     return super.onInit();
   }
 
@@ -413,13 +413,13 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           if (response.status !== 200) {
-            this._appInsights.trackException({exception: new Error(response.status.toString()), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error while fetching data from list","ListName":this.properties.listName}});
+            this._appInsightsErrorLog.trackException({exception: new Error(response.status.toString()), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error while fetching data from list","ListName":this.properties.listName}});
             throw "Error loading list data [" + response.status + "]";
           }
           return response.json();
         })
         .catch((err) => {
-          this._appInsights.trackException({exception: new Error(err), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading list data", err,"ListName":this.properties.listName}});
+          this._appInsightsErrorLog.trackException({exception: new Error(err), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading list data", err,"ListName":this.properties.listName}});
           throw "Error loading list data [" + err + "]";
         });
     }
@@ -473,7 +473,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
           generatedResponse.push(elem);
         }
       } catch (error) {
-        this._appInsights.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading checkUserBelongGroups", error,"ListName":this.properties.listName}});
+        this._appInsightsErrorLog.trackException({exception: new Error(error), severityLevel:SeverityLevel.Error, properties:{email :this.context.pageContext.user.email,component:this.webpartName, method:"Error loading checkUserBelongGroups", error,"ListName":this.properties.listName}});
         console.log('error' + error);
       }
     }));

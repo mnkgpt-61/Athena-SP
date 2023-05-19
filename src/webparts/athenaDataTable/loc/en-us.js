@@ -38,7 +38,7 @@ define([], function () {
     "FieldTitle": "Field Title",
     "OptionsField": "Options Field",
     "NoItem": "There are no items in the list.",
-    "organizerViewToggleLabel": "Enable organizer flow",
+    "organizerViewToggleLabel": "Enable organizer View",
     "EnrolledStatus": "Enrolled",
     "WaitingStatus": "On Waiting List",
     "CancelStatus": "Cancelled",
@@ -47,6 +47,8 @@ define([], function () {
     "spinnerText": "Cancellation process is in progress...",
     "CancelRegistrationTitle": "Cancelled",
     "CancelRegistrationSubTitle": "User registration has been cancelled.",
+    "StatusOnWaitingSubTitle": "User registration has been On Waiting.",
+    "StatusOnWaitingitle": "Change Status",
     "Yes": "Yes",
     "No": "No",
     "Ok": "Ok",
@@ -73,6 +75,13 @@ define([], function () {
     "FieldFilterPeoplePerson":"Is People field",
     "FilterAndGroupingGroupName":"Filter and Grouping",
     "GroupByLabel":"Group By",
-    "GroupingToggleLabel":"Enable Grouping"
+    "GroupingToggleLabel":"Enable Grouping",
+    "LabelOptionEvent":"LabelOptionEvent",
+    "ChangeStatusUBtnTooltip": "Change Status of Attendees",
+    "ChangeStatus": "Change Status",
+    "defaultSelectedKey":"FutureEvents",
+    "StatusChangeTitle":"Status Change",
+  "StatusChangeSubTitle":"Status Changed successfully",
+  "StatusOnWaiting":"On Waiting List"
   }
 });
