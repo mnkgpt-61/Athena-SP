@@ -41,6 +41,11 @@ let dialogContentinfo = {
   title: "strings.SuccessTitle",
   subText: "strings.SuccessSubTitle"
 };
+let dialogTitleinfo = {
+  type: DialogType.largeHeader,
+  title: "strings.SuccessTitle",
+  subText: "strings.SuccessSubTitle"
+};
 
 var result;
 const dialogStyles = { main: { maxWidth: '800px !important' } };
@@ -289,6 +294,20 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
         this.setState({ isShow: true });
       }
       else {
+        if (this.state.isCancelButtonDisabled) {
+          dialogTitleinfo = {
+            type: DialogType.largeHeader,
+            title: strings.StatusChangeTitle,
+            subText: strings.ItemDetailsChangeStatusText
+          };
+        }
+        else {
+          dialogTitleinfo = {
+            type: DialogType.close,
+            title: strings.CancelConfirm,
+            subText: strings.ItemDetailsText
+          };
+        }
         this.setState({ selectedItem: data, hideConfirmDialog: false, comments: null });
       }
     }
@@ -349,11 +368,7 @@ export default class OrganizerView extends React.Component<IOrganizerViewProps, 
           hidden={this.state.hideConfirmDialog}
           onDismiss={this.handleClose}
           styles={dialogStyles}
-          dialogContentProps={{
-            type: DialogType.close,
-            title: strings.CancelConfirm,
-            subText: strings.ItemDetailsText
-          }}
+          dialogContentProps={dialogTitleinfo}
           modalProps={blockOverlayClick}
         >
           <div>

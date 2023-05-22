@@ -78,10 +78,11 @@ define([], function () {
     "GroupingToggleLabel":"Enable Grouping",
     "LabelOptionEvent":"LabelOptionEvent",
     "ChangeStatusUBtnTooltip": "Change Status of Attendees",
-    "ChangeStatus": "Change Status",
+    "ChangeStatus": "Change status",
     "defaultSelectedKey":"FutureEvents",
-    "StatusChangeTitle":"Status Change",
+    "StatusChangeTitle":"Change registration status",
   "StatusChangeSubTitle":"Status Changed successfully",
-  "StatusOnWaiting":"On Waiting List"
+  "StatusOnWaiting":"On Waiting List",
+  "ItemDetailsChangeStatusText": "Please find selected user details for changing registration status",
   }
 });
