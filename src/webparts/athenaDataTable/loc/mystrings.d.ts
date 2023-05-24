@@ -83,6 +83,7 @@ declare interface IAthenaDataTableWebPartStrings {
   FilterByFieldLabel:string;
  FieldFilterPeoplePerson:string;
  FieldType:string;
+ ItemDetailsChangeStatusText:string;
 }
 
 declare module 'AthenaDataTableWebPartStrings' {
