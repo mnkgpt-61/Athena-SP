@@ -83,7 +83,6 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
 
   public InitiateApplicationInsight = async (): Promise<void> => {
     const localCache = new LocalStorageCache();
-    debugger;
     let aiErrorLogConnectionstring = localCache.get(Constants.workspaceAIErrorLogConnectionstring + this.props.context.pageContext.web.absoluteUrl.split("sites/")[1]);
     if (aiErrorLogConnectionstring == null) {
       let dataService = new ListService.ListService(this.props.context, this.props.context.serviceScope);
