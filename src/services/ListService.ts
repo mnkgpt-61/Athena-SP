@@ -177,7 +177,8 @@ export class ListService implements IListService {
               const localCache = new LocalStorageCache();
               var expiryTime = new Date();
               expiryTime.setHours(data.parameters[Constants.athenaInstrumentKeyExpire].value, 0, 0);
-              localCache.add(Constants.athenaInstrumentKey+siteAbsoluteUrl.split("sites/")[1], data.parameters[keyvalue].value, expiryTime);
+              debugger;
+              localCache.add(keyvalue+siteAbsoluteUrl.split("sites/")[1], data.parameters[keyvalue].value, expiryTime);
                  return data.parameters[keyvalue].value;
             });
           });
