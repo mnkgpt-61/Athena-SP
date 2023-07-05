@@ -250,7 +250,6 @@ export default class HandlebarUtilities {
             {
                 const accordions = container.getElementsByClassName("athena-faq-accordion");
                 for(let accordion of accordions as any) {
-                    console.log("Accordion: ", accordion);
                     const headers = accordion.getElementsByClassName("accordion-header");
                     for(let header of headers) {
                         header.addEventListener("click", () => {

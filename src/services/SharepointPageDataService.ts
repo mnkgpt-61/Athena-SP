@@ -19,7 +19,6 @@ export class SharepointPageDataService {
     
 
     public GetAllPages(): Promise<Array<IPageData>> {
-        console.log("Getting AllPages");
         return Promise.all([
             this.GetAllPageAdapters(),
             this.GetExternalAPIData()
@@ -58,7 +57,6 @@ export class SharepointPageDataService {
     }
 
     public GetFavoriteEntries(): Promise<Array<string>> {
-        console.log("Getting Favorite Entries");
         return this.GetGrafClient()
         .then(graphClient => {
             return graphClient.api('/sites/' + this.siteId + '/lists/'+ "MyFavorites" +'/items?expand=fields')

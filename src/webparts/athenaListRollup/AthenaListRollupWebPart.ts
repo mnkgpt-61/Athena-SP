@@ -197,7 +197,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   }
 
   private onclickHeartIconBtn(e) {
-    console.log("clicked on heart");
     this.getSavedInsights()
       .then(saved => {
         let favorites = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());
@@ -272,7 +271,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
 
   private deleteSavedInsight(pageUrl = this.context.pageContext.site.serverRequestPath) {
     this.getSavedInsights().then(insights => {
-      console.log(insights);
       if (!!insights && insights.value.length > 0) {
         const filteredItem = insights.value.filter(item => item.fields.AthenaPageUrl == pageUrl);
         if (!!filteredItem) {
@@ -377,7 +375,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         );
       };
       const expandColumns1: any = await getGroupIDs(responseListData.value);
-      console.log(groupListID);
       let getDistinctElements = async () => {
         return groupListID.filter((item, index)=> {
           return groupListID.indexOf(item) == index;
@@ -434,7 +431,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
         this.query.filterQuery = "&$filter=" + wpFilter;
       }
       let url = this.context.pageContext.web.absoluteUrl + '/_api/web/lists/GetByTitle(\'' + this.properties.listName + '\')/Items/' + this.query.selectQuery + this.query.expandQuery + this.query.filterQuery + "&$top=" + this.properties.itemCount + this.query.orderQuery;
-      console.log("ROLLUP URL: " + url);
       return this.context.spHttpClient.get(url, SPHttpClient.configurations.v1)
         .then((response: SPHttpClientResponse) => {
           if (response.status !== 200) {

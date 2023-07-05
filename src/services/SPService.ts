@@ -27,7 +27,7 @@ export class SPService {
         catch (err) { throw err; }
     }
 
-    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any, organizerView, wpFilter: string, refreshWPAfterPast:boolean) {
+    public async getListItems(selectedList: string, selectedFields: any[], webUrl: any, organizerView, wpFilter: string, refreshWPAfterPast: boolean) {
         const _web = Web(webUrl);
         try {
             let selectQuery: any[] = ['Id'];
@@ -40,11 +40,11 @@ export class SPService {
                 switch (selectedFields[i].fieldType) {
                     case 'SP.FieldDateTime':
                         if (selectedFields[i].key == 'AthenaEventStartTime' && organizerView == true) {
-                            selectQuery.push(selectedFields[i].key); 
-                            if(!refreshWPAfterPast)
-                            filterQuery.push(`${selectedFields[i].key} ge datetime'` + new Date().toISOString() + `'`);
+                            selectQuery.push(selectedFields[i].key);
+                            if (!refreshWPAfterPast)
+                                filterQuery.push(`${selectedFields[i].key} ge datetime'` + new Date().toISOString() + `'`);
                             else
-                            filterQuery.push(`${selectedFields[i].key} lt datetime'` + new Date().toISOString() + `'`);
+                                filterQuery.push(`${selectedFields[i].key} lt datetime'` + new Date().toISOString() + `'`);
                         }
                         else {
                             selectQuery.push(selectedFields[i].key);
@@ -52,8 +52,29 @@ export class SPService {
                         break;
                     case 'SP.FieldUser':
                         if (selectedFields[i].key == 'AthenaEventOrganizer' && organizerView == true) {
+                            let items: any;
+                            let selectQueryforOrganizerView: any[] = ['Title'];
+                            let filterQueryforOrganizerView: any[] = [];
+                            filterQueryforOrganizerView.push("substringof('" + this.context.pageContext.user.email + "',UserEmails)");
+                            items = await _web.lists.getByTitle("AthenaTrainingUserMapping").items
+                                .filter(filterQueryforOrganizerView.join())
+                                .select(selectQueryforOrganizerView.join())
+                                .top(4999).getPaged();
                             selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
-                            filterQuery.push(`${selectedFields[i].key}/EMail eq '${this.context.pageContext.user.email}'`);
+                            if (items.results.length > 0) {
+                                let dynamicFilter;
+                                dynamicFilter = `(AthenaEventOrganizer/EMail eq '${this.context.pageContext.user.email}'`;
+                                for (let i = 0; i < items.results.length; i++) {
+                                    if (dynamicFilter != undefined)
+                                        dynamicFilter = dynamicFilter + " or AthenaEventOrganizer/EMail eq '" + items.results[i].Title + "'";
+                                    else
+                                        dynamicFilter = " or AthenaEventOrganizer/EMail eq '" + items.results[i].Title + "'";
+                                }
+                                dynamicFilter = dynamicFilter + ")";
+                                filterQuery.push(dynamicFilter);
+                            }
+                            else
+                                filterQuery.push(`${selectedFields[i].key}/EMail eq '${this.context.pageContext.user.email}'`);
                             expandQuery.push(`${selectedFields[i].key}/EMail`);
                         }
                         else {
@@ -71,12 +92,12 @@ export class SPService {
                             expandQuery.push('File/Name');
                             selectQuery.push('FileRef');
                             if (wpFilter != null && wpFilter != "") {
-                                wpFilter=wpFilter + " and ContentType ne 'Folder'";
+                                wpFilter = wpFilter + " and ContentType ne 'Folder'";
                                 filterQuery.push(wpFilter);
                                 isDoc = true;
                             }
                             else
-                            filterQuery.push("ContentType ne 'Folder'");
+                                filterQuery.push("ContentType ne 'Folder'");
                         }
                         else if (selectedFields[i].key == 'ID') {
                             selectQuery.push(selectedFields[i].key);
