@@ -52,23 +52,23 @@ export class SPService {
                         break;
                     case 'SP.FieldUser':
                         if (selectedFields[i].key == 'AthenaEventOrganizer' && organizerView == true) {
-                            let items: any;
+                            let itemsUserEmail: any;
                             let selectQueryforOrganizerView: any[] = ['Title'];
                             let filterQueryforOrganizerView: any[] = [];
                             filterQueryforOrganizerView.push("substringof('" + this.context.pageContext.user.email + "',UserEmails)");
-                            items = await _web.lists.getByTitle("AthenaTrainingUserMapping").items
+                            itemsUserEmail = await _web.lists.getByTitle("AthenaTrainingUserMapping").items
                                 .filter(filterQueryforOrganizerView.join())
                                 .select(selectQueryforOrganizerView.join())
                                 .top(4999).getPaged();
                             selectQuery.push(`${selectedFields[i].key}/Title,${selectedFields[i].key}/EMail,${selectedFields[i].key}/Name`);
-                            if (items.results.length > 0) {
+                            if (itemsUserEmail.results.length > 0) {
                                 let dynamicFilter;
                                 dynamicFilter = `(AthenaEventOrganizer/EMail eq '${this.context.pageContext.user.email}'`;
-                                for (let i = 0; i < items.results.length; i++) {
+                                for (let j = 0; j < itemsUserEmail.results.length; j++) {
                                     if (dynamicFilter != undefined)
-                                        dynamicFilter = dynamicFilter + " or AthenaEventOrganizer/EMail eq '" + items.results[i].Title + "'";
+                                        dynamicFilter = dynamicFilter + " or AthenaEventOrganizer/EMail eq '" + itemsUserEmail.results[j].Title + "'";
                                     else
-                                        dynamicFilter = " or AthenaEventOrganizer/EMail eq '" + items.results[i].Title + "'";
+                                        dynamicFilter = " or AthenaEventOrganizer/EMail eq '" + itemsUserEmail.results[j].Title + "'";
                                 }
                                 dynamicFilter = dynamicFilter + ")";
                                 filterQuery.push(dynamicFilter);
