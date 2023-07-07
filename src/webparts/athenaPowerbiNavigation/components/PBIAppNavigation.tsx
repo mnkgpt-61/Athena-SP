@@ -71,7 +71,6 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
 
   public onButtonClicked = ((e: React.FormEvent<HTMLDivElement>, item: IDropdownOption, id: string) => {
     if (item && e.type === "click") {
-      // console.log("EVENT: [" + e.type + "] -> [" + JSON.stringify(item) + "] [" + id + "]");
       var selections: IFilterSelected[] = [];
       selections.push({ id: id, items: [item] });
       this.setState({ navigationItemsSelected: selections });

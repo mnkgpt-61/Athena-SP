@@ -33,7 +33,6 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
 
       dataService.GetFavoritePages()
       .then((resultdata: any) => {
-        console.log(resultdata);
           this.transformTemplate(resultdata, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
               this.context.statusRenderer.clearLoadingIndicator(this.domElement);
@@ -117,7 +116,6 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
   }
 
   private onclickHeartIconBtn(e) {
-    console.log("clicked on heart");
     this.getSavedInsights()
     .then(saved => {
       let favorites = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());     
@@ -172,7 +170,6 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
     
       private deleteSavedInsight(pageUrl = this.context.pageContext.site.serverRequestPath){
         this.getSavedInsights().then(insights => {
-          console.log(insights);
           if(!!insights && insights.value.length > 0){       
             const filteredItem = insights.value.filter(item => item.fields.AthenaPageUrl == pageUrl);
             if(!!filteredItem){

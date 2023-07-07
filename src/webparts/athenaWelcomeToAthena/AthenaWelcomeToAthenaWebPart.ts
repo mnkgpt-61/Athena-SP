@@ -34,18 +34,14 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
 
   public render(): void {
     instanceID = this.instanceId;
-
     let expirationDate = localStorage.getItem('expires');
-    console.log("check date is not null " + (expirationDate != null));
     this.properties.visible = true;
     if(expirationDate != null){
       if(Date.now() > Date.parse(expirationDate)){
-        console.log("catch has expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
         this.properties.visible = true;
       }
       else{
-        console.log("catch has not expired: " + Date.now() + " expriation date: " + Date.parse(expirationDate) );
-        this.properties.visible = false;  //set to false
+       this.properties.visible = false;  //set to false
       }
     }
     pictureWidth = this.domElement.offsetWidth + CONTAINER_OFFSET;
@@ -95,7 +91,6 @@ export default class AthenaWelcomeToAthenaWebPart extends BaseClientSideWebPart<
   private hideWebPart(): void {
     var expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     localStorage.setItem('expires', expires.toUTCString());
-    console.log("Hiding Welcome webpart");
     (document.querySelector("[id='"+ instanceID + "']") as any).style.display = "none";
 }
 

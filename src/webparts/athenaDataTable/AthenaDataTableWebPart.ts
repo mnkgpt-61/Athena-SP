@@ -47,7 +47,6 @@ export interface IAthenaDataTableWebPartProps {
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
-
   private _services: SPService = null;
   private _selectedFields: Array<IPropertyPaneDropdownOption>;
   private _selectedChoiceFields: Array<IPropertyPaneDropdownOption>;

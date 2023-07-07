@@ -28,7 +28,6 @@ export class PowerBiService {
   }
 
   public static GetReports = (serviceScope: ServiceScope, groupId: string, accessToken: string): Promise<PowerBiReport[]> => {
-    console.log("PBISVC: GetReports()");
     let reportsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -52,17 +51,14 @@ export class PowerBiService {
   }
 
   public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string): Promise<PowerBiReport> => {
-    console.log("PBISVC: GetReport()");
     if (Utilities.IsNullOrEmpty(groupId)) {
       console.warn("PBISVC: GetSharedReport() - GroupId not provided");
       throw "PBISVC: Error: GroupId not provided";
     }
-
     if (Utilities.IsNullOrEmpty(reportId)) {
       console.warn("PBISVC: GetSharedReport() - ReportId not provided");
       throw "PBISVC: Error: ReportId not provided";
     }
-
     let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
@@ -88,8 +84,6 @@ export class PowerBiService {
   }
 
   public static GetSharedReport = (serviceScope: ServiceScope, reportId: string, accessToken: string): Promise<PowerBiReport> => {
-    console.log("PBISVC: GetSharedReport()");
-
     if (Utilities.IsNullOrEmpty(reportId)) {
       console.warn("PBISVC: GetSharedReport() - No report id");
       throw "PBISVC: Error: ReportId not provided";
@@ -248,13 +242,10 @@ export class PowerBiService {
 
 
   public static async GetAccessToken(tokenProvider: AadTokenProvider): Promise<string> {
-    console.log("PBISVC: Attempting to retrieve Access token from SPFx Token Factory");
-
     if (tokenProvider !== undefined && tokenProvider !== null) {
       try {
         let token: string = await tokenProvider.getToken(PowerBiService.powerbiApiResourceId);
         if (Utilities.IsNotNullOrEmpty(token)) {
-          console.log("PBISVC: AccessToken Retrieved");
           return token;
         }
         else {

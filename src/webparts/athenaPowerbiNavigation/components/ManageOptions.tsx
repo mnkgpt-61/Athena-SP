@@ -515,9 +515,7 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         if ((this.props.item.ReportType === Constants.reportTypeSharedReport)) {
             let pagesByReportIdList = [];
             pagesByReportIdList = await this.getPagesByReportId(e.target.value);
-           // console.log("JSON Getpages: " + JSON.stringify(pagesByReportIdList));
             pagesByReportIdList.sort(this.GetSortOrder("displayName"));
-            //console.log("JSON Getpages After : " + JSON.stringify(pagesByReportIdList));
             pagesByReportIdList.forEach(list => {
                 pagesByReportIdOptionList.push({ key: list.displayName, text: list.displayName, index: i });
             });
@@ -613,7 +611,6 @@ export default class ManageOptions extends React.Component<IManageOptionsProps, 
         this.setState({ isDDBind: true });
         this.state.dashboardByGroupIdOptionList.length = 0;
         pagesByReportIdList = await this.getDashboardsByGroupId(groupId);
-        console.log(pagesByReportIdList);
         if (pagesByReportIdList != undefined && pagesByReportIdList.length > 0) {
             pagesByReportIdList.sort(this.GetSortOrder("displayName"));
             pagesByReportIdList.forEach(list => {

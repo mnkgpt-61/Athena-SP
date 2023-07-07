@@ -23,7 +23,6 @@ if (process.argv.indexOf('--fast') > -1) {
 }
 
 if (isProduction) {
-    console.log("Webpack: Building production code");
     build.configureWebpack.mergeConfig({
         additionalConfiguration: (generatedConfiguration) => {
             const lastDirName = path.basename(__dirname);
@@ -49,7 +48,6 @@ if (isProduction) {
     });
 }
 else {
-    console.log("Webpack: Building development code");
     if (false === isFast) {
         build.configureWebpack.mergeConfig({
             additionalConfiguration: (generatedConfiguration) => {
