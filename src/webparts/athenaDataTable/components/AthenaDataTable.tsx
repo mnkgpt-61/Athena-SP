@@ -19,13 +19,6 @@ import { csvCellFormatter } from '../../../components/DatatableExportToCSV/Expor
 import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
 import OrganizerView from './OrganizerView';
 
-
-let dialogContentinfo = {
-  type: DialogType.largeHeader,
-  title: "strings.SuccessTitle",
-  subText: "strings.SuccessSubTitle"
-};
-
 const gridStyles: Partial<IDetailsListStyles> = {
   root: {
     overflowX: "auto",
@@ -545,13 +538,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         arrayChioces.forEach(element => {
           if (item[column.fieldName] === element.OptionsField) {
             colorBackground = element.Backgroundcolor;
-            console.log(element.fontcolor);
             colorFont = element.fontcolor;
           }
         });
         return <div className={styles.columnCustom} style={{ backgroundColor: colorBackground }}><span style={{ color: colorFont }}>{item[column.fieldName]}</span></div>;
       }
-
     }
     return item[column.fieldName];
   }
