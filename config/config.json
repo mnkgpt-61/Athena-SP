@@ -42,27 +42,11 @@
         }
       ]
     },
-    "athena-most-used-reports-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaMostUsedReports/AthenaMostUsedReportsWebPart.js",
-          "manifest": "./src/webparts/athenaMostUsedReports/AthenaMostUsedReportsWebPart.manifest.json"
-        }
-      ]
-    },
     "athena-hide-page-title-web-part": {
       "components": [
         {
           "entrypoint": "./lib/webparts/athenaHidePageTitle/AthenaHidePageTitleWebPart.js",
           "manifest": "./src/webparts/athenaHidePageTitle/AthenaHidePageTitleWebPart.manifest.json"
-        }
-      ]
-    },
-    "athena-welcome-to-athena-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaWelcomeToAthena/AthenaWelcomeToAthenaWebPart.js",
-          "manifest": "./src/webparts/athenaWelcomeToAthena/AthenaWelcomeToAthenaWebPart.manifest.json"
         }
       ]
     },
@@ -113,14 +97,6 @@
           "manifest": "./src/webparts/athenaDataTable/AthenaDataTableWebPart.manifest.json"
         }
       ]
-    },
-    "athena-tour-web-part": {
-      "components": [
-        {
-          "entrypoint": "./lib/webparts/athenaTour/AthenaTourWebPart.js",
-          "manifest": "./src/webparts/athenaTour/AthenaTourWebPart.manifest.json"
-        }
-      ]
     }
   },
   "externals": {},
@@ -131,16 +107,13 @@
     "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
     "AthenaListRollupFilterWebPartStrings": "lib/webparts/athenaListRollupFilter/loc/{locale}.js",
     "ControlStrings": "node_modules/@pnp/spfx-controls-react/lib/loc/{locale}.js",
-    "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",
-    "AthenaMostUsedReportsWebPartStrings": "lib/webparts/athenaMostUsedReports/loc/{locale}.js",
-    "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js",
-    "AthenaWelcomeToAthenaWebPartStrings": "lib/webparts/athenaWelcomeToAthena/loc/{locale}.js",
+    "AthenaSavedReportsWebPartStrings": "lib/webparts/athenaSavedReports/loc/{locale}.js",    
+    "AthenaHidePageTitleWebPartStrings": "lib/webparts/athenaHidePageTitle/loc/{locale}.js", 
     "AthenaTextWebPartStrings": "lib/webparts/athenaText/loc/{locale}.js",
     "AthenaPowerbiNavigationWebPartStrings": "lib/webparts/athenaPowerbiNavigation/loc/{locale}.js",
     "AthenaPopUpNotificationWebPartStrings": "lib/webparts/athenaPopUpNotification/loc/{locale}.js",
     "AthenaEventsWebPartStrings": "lib/webparts/athenaEvents/loc/{locale}.js",
     "AthenaEventRegistrationWebPartStrings": "lib/webparts/athenaEventRegistration/loc/{locale}.js",
-    "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js",
-    "AthenaTourWebPartStrings": "lib/webparts/athenaTour/loc/{locale}.js"
+    "AthenaDataTableWebPartStrings": "lib/webparts/athenaDataTable/loc/{locale}.js"
   }
 }
