@@ -1,8 +1,13 @@
 import * as React from 'react';
-import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField } from 'office-ui-fabric-react';
+//import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField } from 'office-ui-fabric-react';
 import * as styles from './ManageFilterOptions.module.scss';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import { Guid } from '@microsoft/sp-core-library';
+import { createTheme, ITheme, mergeStyleSets } from 'office-ui-fabric-react/lib/Styling';
+import { ActionButton, DefaultButton, IconButton, PrimaryButton } from 'office-ui-fabric-react/lib/Button';
+import Modal from 'office-ui-fabric-react/lib/Modal';
+import { TextField } from 'office-ui-fabric-react/lib/TextField';
+import { Callout } from 'office-ui-fabric-react/lib/Callout';
 
 const ThemeColorsFromWindow: any = (window as any).__themeState__.theme;
 const siteTheme: ITheme = createTheme({ palette: ThemeColorsFromWindow });

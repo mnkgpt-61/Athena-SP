@@ -8,13 +8,10 @@ import PnPTelemetry from "@pnp/telemetry-js";
 const telemetry = PnPTelemetry.getInstance();
 telemetry.optOut();
 import { PropertyFieldFilePicker, IPropertyFieldFilePickerProps, IFilePickerResult } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
-import { escape } from '@microsoft/sp-lodash-subset';
-import { Layer } from 'office-ui-fabric-react/lib/Layer';
-//import { LocalStorageCache } from './../../framework/cache/LocalStorageCache';
+
 
 import styles from './AthenaWelcomeToAthenaWebPart.module.scss';
 import * as strings from 'AthenaWelcomeToAthenaWebPartStrings';
-import { LocalStorageCache } from '../../framework/cache/LocalStorageCache';
 const CONTAINER_OFFSET = 20;
 
 export interface IAthenaWelcomeToAthenaWebPartProps {

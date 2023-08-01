@@ -2,10 +2,20 @@ import * as React from 'react';
 import styles from './AthenaPopUpNotification.module.scss';
 import { IAthenaPopUpNotificationProps } from './IAthenaPopUpNotificationProps';
 import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
-import { Dialog} from 'office-ui-fabric-react';
+//import { Dialog} from 'office-ui-fabric-react';
 import DOMPurify from 'dompurify';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
+//import Dialog from 'office-ui-fabric-react/lib/Dialog';
+const DialogControl = React.lazy(() => import('office-ui-fabric-react/lib/Dialog').then(({ Dialog }) => ({ default: Dialog })));
+
+/**
+ * Joins CSS classes together
+ * @param args CSS classes
+ */
+function css(...args: string[]) {
+  return args.join(' ');
+}
 export default class AthenaPopUpNotification extends React.Component<IAthenaPopUpNotificationProps, IAthenaPopUpNotificationState> {
   constructor(props: IAthenaPopUpNotificationProps,) {
     super(props);
@@ -46,6 +56,7 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
         responseListData.value.forEach(element => {
           this.setState({ title: element.Title });
         });
+        debugger;
         this.setState({ dialogItems: responseListData.value });
         this.setState({ openDialog: true });
       }
@@ -80,8 +91,9 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     const isEditMode = this.props.displayMode;
     return (
       <div>
+        <React.Suspense fallback={<div>LOADING...</div>}>
         {isEditMode ? <div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div> :
-          <Dialog
+          <DialogControl
             hidden={!this.state.openDialog}
             isBlocking={this.state.openDialog}
             onDismiss={this.handleClose()}
@@ -92,8 +104,9 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
                 <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
               </div>
             ))}
-          </Dialog>
+          </DialogControl>
         }
+        </React.Suspense>
       </div>
     );
   }
