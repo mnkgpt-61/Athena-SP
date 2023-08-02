@@ -327,6 +327,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         })));
                     });
                     this.context.propertyPane.refresh();
+
                     // [pageChanged] initiator,newPage
                     embeddedreport.off("pageChanged");
                     embeddedreport.on("pageChanged", (event: any) => {
@@ -343,22 +344,25 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     }
                                 }));
                             });
-
-
-                        // this.render(page.name);
-                        console.log("PAGE CHANGED: " + page.name + " - " + page.displayName);
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
-                        this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null) {
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                        }
+                        else
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
                     });
                     // report.off removes all event handlers for a specific event
                     embeddedreport.off("dataSelected");
-                     // report.on will add an event listener.
+                    // report.on will add an event listener.
                     embeddedreport.on("dataSelected", (event: any) => {
-                        this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName,"Visual":event.detail.visual.title } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null) {
+                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        }
+                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                     });
                 });
 
