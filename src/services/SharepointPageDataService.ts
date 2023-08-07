@@ -23,25 +23,11 @@ export class SharepointPageDataService {
             this.GetAllPageAdapters(),
             this.GetExternalAPIData()
         ]).then(([pageAdapters, externalAPIData]) => {
-            return Promise.all(pageAdapters.map(pageAdapter => 
-                fetch(externalAPIData.url +
-                    `/api/v1/document/metadata?siteId=${this.siteId}&webId=${this.webId}&listId=${this.listId}&uniqueId=${pageAdapter.uniqueId}&url=${pageAdapter.webUrl}`,
-                    {
-                        method: "GET",
-                        headers: new Headers({
-                            "Authorization": "Bearer " + externalAPIData.token,
-                            "Content-Type": "application/json"
-                        })
-                    })
-                    .then(externalResponse => externalResponse.json())
-                    .then(viewCountData => {
-
-                        let pageData = pageAdapter as IPageData;
-                        pageData.viewCount = viewCountData.ViewCount;
-                        pageData.ServerUrl = pageData.webUrl.split(".com")[1];                        
-                        return pageData;
-                    })
-            ));
+            return Promise.all(pageAdapters.map(pageAdapter => {
+                let pageData = pageAdapter as IPageData;
+                pageData.ServerUrl = pageData.webUrl.split(".com")[1];
+                return pageData;
+            }));
         });
     }
 
