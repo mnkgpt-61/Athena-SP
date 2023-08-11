@@ -1,4 +1,4 @@
-import { IColumn, IGroup } from "office-ui-fabric-react";
+import { IColumn, IGroup } from "office-ui-fabric-react/lib/DetailsList";
 
 export interface IAthenaDataTableState {
   listItems: any[];
