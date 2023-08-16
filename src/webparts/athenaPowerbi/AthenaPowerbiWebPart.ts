@@ -346,7 +346,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             });
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null) {
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
                             this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         }
                         else
@@ -359,7 +359,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("dataSelected");
                     // report.on will add an event listener.
                     embeddedreport.on("dataSelected", (event: any) => {
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null) {
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
                             this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                         }
                         else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
