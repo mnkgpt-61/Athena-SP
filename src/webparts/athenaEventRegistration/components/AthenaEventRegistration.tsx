@@ -15,12 +15,11 @@ import * as ListService from '../../../services/ListService';
 import Dialog, { DialogFooter, DialogType } from 'office-ui-fabric-react/lib/Dialog';
 import { IStackTokens, Stack } from 'office-ui-fabric-react/lib/Stack';
 import { mergeStyles } from 'office-ui-fabric-react/lib/Styling';
-import { Spinner, SpinnerSize } from 'office-ui-fabric-react/lib/Spinner';
+import { SpinnerSize } from 'office-ui-fabric-react/lib/Spinner';
 const PrimaryButtonControl = React.lazy(() => import('office-ui-fabric-react/lib/Button').then(({ PrimaryButton }) => ({ default: PrimaryButton })));
-//import { PrimaryButton } from 'office-ui-fabric-react/lib/Button';
 const IconControl = React.lazy(() => import('office-ui-fabric-react/lib/Icon').then(({ Icon }) => ({ default: Icon })));
-//const cssControl = React.lazy(() => import('office-ui-fabric-react/lib/Utilities').then(({ css }) => ({ default: css })));
-//import { Icon } from 'office-ui-fabric-react/lib/Icon';
+const SpinnerControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ Spinner }) => ({ default: Spinner })));
+//const SpinnerSizeControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ SpinnerSize }) => ({ default: SpinnerSize })));
 import { css } from 'office-ui-fabric-react/lib/Utilities';
 const blockOverlayClick = {
   isBlocking: true,
@@ -114,7 +113,7 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
       <React.Suspense fallback={<div>LOADING...</div>}>
       <div className={styles.athenaEventRegistration}>
         <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
-          <Spinner label={strings.LoadingText} size={SpinnerSize.large} />
+          <SpinnerControl label={strings.LoadingText} size={SpinnerSize.large} />
         </div>
         <div>
           <Dialog

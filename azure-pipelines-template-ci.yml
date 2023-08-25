@@ -60,6 +60,8 @@ jobs:
       arguments: '--ship'
       gulpjs: 'node_modules/gulp/bin/gulp.js'
       enableCodeCoverage: false
+    env:
+      NODE_OPTIONS: --max_old_space_size=16384
 
   - task: gulp@0
     displayName: 'Gulp package'

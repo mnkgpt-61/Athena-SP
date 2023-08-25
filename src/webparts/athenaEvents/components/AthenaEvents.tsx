@@ -3,15 +3,22 @@ import styles from './AthenaEvents.module.scss';
 import { IAthenaEventsProps } from './IAthenaEventsProps';
 import { ICalendarEvent } from '../../../models/ICalendarEvent';
 import { ICalendarService } from '../../../models/ICalendarService';
-import { EventCard } from '../../../components/EventCard';
-import { Pagination } from '../../../components/Pagination';
-import { FilmstripLayout } from '../../../components/filmstripLayout';
+//import { EventCard } from '../../../components/EventCard';
+//import { Pagination } from '../../../components/Pagination';
+//import { FilmstripLayout } from '../../../components/filmstripLayout';
 import { DisplayMode } from '@microsoft/sp-core-library';
 import * as strings from "AthenaEventsWebPartStrings";
-import { FocusZone, FocusZoneDirection, List, Spinner, css } from 'office-ui-fabric-react';
 import { WebPartTitle } from "@pnp/spfx-controls-react/lib/WebPartTitle";
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
+//import { Spinner } from 'office-ui-fabric-react/lib/Spinner';
+import { FocusZone, FocusZoneDirection } from 'office-ui-fabric-react/lib/FocusZone';
+import { List } from 'office-ui-fabric-react/lib/List';
+import { css } from 'office-ui-fabric-react/lib/Utilities';
+const SpinnerControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ Spinner }) => ({ default: Spinner })));
+const EventCardControl = React.lazy(() => import('../../../components/EventCard').then(({ EventCard }) => ({ default: EventCard })));
+const PaginationControl = React.lazy(() => import('../../../components/Pagination').then(({ Pagination }) => ({ default: Pagination })));
+const FilmstripLayoutControl = React.lazy(() => import('../../../components/filmstripLayout').then(({ FilmstripLayout }) => ({ default: FilmstripLayout })));
 
 export interface IAthenaEventsState {
   events: ICalendarEvent[];
@@ -90,7 +97,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
     const hasEvents: boolean = events.length > 0;
 
     if (isLoading) {
-      return (<div className={styles.spinner}><Spinner label={strings.Loading} /></div>);
+      return (<div className={styles.spinner}><SpinnerControl label={strings.Loading} /></div>);
     }
 
     if (hasErrors) {
@@ -150,7 +157,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
       <List
         items={pagedEvents}
         onRenderCell={(item, _index) => (
-          <EventCard
+          <EventCardControl
             isEditMode={isEditMode}
             event={item}
             isNarrow={true}
@@ -158,7 +165,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
           />
         )} />
       {usePaging &&
-        <Pagination
+        <PaginationControl
           showPageNum={false}
           currentPage={currentPage}
           itemsCountPerPage={maxEvents}
@@ -181,13 +188,13 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
     return (<div>
       <div>
         <div role="application">
-          <FilmstripLayout
+          <FilmstripLayoutControl
             ariaLabel={strings.FilmStripAriaLabel}
             clientWidth={this.props.clientWidth}
             themeVariant={this.props.themeVariant}
           >
             {events.map((event: ICalendarEvent, index: number) => {
-              return (<EventCard
+              return (<EventCardControl
                 key={`eventCard${index}`}
                 isEditMode={isEditMode}
                 event={event}
@@ -195,7 +202,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
                 themeVariant={this.props.themeVariant} />
               );
             })}
-          </FilmstripLayout>
+          </FilmstripLayoutControl>
         </div>
       </div>
     </div>);
