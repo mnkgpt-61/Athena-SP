@@ -53,16 +53,17 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
   public render(): React.ReactElement<IAthenaEventsProps> {
     const { semanticColors }: IReadonlyTheme = this.props.themeVariant;
     const isEditMode = this.props.displayMode;
+    
     if (!this.props.isConfigured && window.location.search.indexOf("Mode=Edit") >= 0) {
-      return <Placeholder
+      return <React.Suspense fallback={<div>LOADING...</div>}> <Placeholder
         iconName='Edit'
         iconText={strings.PlaceholderIconText}
         description={strings.PlaceholderDescription}
         buttonLabel={strings.PlaceholderButton}
-        onConfigure={this._onConfigure} />;
+        onConfigure={this._onConfigure} /></React.Suspense>;
     }
     else {
-      return (
+      return (<React.Suspense fallback={<div>LOADING...</div>}>
         <div className={css(styles.athenaEvents, styles.webPartChrome)} style={{ backgroundColor: semanticColors.bodyBackground }}>
           <div className={css(styles.webPartHeader, styles.headerSmMargin)}>
             <WebPartTitle displayMode={this.props.displayMode}
@@ -74,6 +75,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
             {this._renderContent()}
           </div>
         </div>
+        </React.Suspense>
       );
     }
   }
