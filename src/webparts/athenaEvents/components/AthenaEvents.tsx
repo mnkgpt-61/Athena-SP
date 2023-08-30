@@ -3,15 +3,11 @@ import styles from './AthenaEvents.module.scss';
 import { IAthenaEventsProps } from './IAthenaEventsProps';
 import { ICalendarEvent } from '../../../models/ICalendarEvent';
 import { ICalendarService } from '../../../models/ICalendarService';
-//import { EventCard } from '../../../components/EventCard';
-//import { Pagination } from '../../../components/Pagination';
-//import { FilmstripLayout } from '../../../components/filmstripLayout';
 import { DisplayMode } from '@microsoft/sp-core-library';
 import * as strings from "AthenaEventsWebPartStrings";
 import { WebPartTitle } from "@pnp/spfx-controls-react/lib/WebPartTitle";
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
-//import { Spinner } from 'office-ui-fabric-react/lib/Spinner';
 import { FocusZone, FocusZoneDirection } from 'office-ui-fabric-react/lib/FocusZone';
 import { List } from 'office-ui-fabric-react/lib/List';
 import { css } from 'office-ui-fabric-react/lib/Utilities';
@@ -41,7 +37,6 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
 
   public componentDidMount(): void {
     this._loadEvents();
-
   }
 
   public componentDidUpdate(prevProps: IAthenaEventsProps, prevState: IAthenaEventsState): void {

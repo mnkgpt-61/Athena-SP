@@ -2,12 +2,10 @@ import * as React from 'react';
 import styles from './AthenaEventRegistration.module.scss';
 import { IAthenaEventRegistrationProps } from './IAthenaEventRegistrationProps';
 import { IAthenaEventRegistrationState } from "./IAthenaEventRegistrationState";
-//import { Spinner, SpinnerSize, PrimaryButton, Stack, IStackTokens, Icon, css,mergeStyles,DialogFooter, DialogType } from 'office-ui-fabric-react';
 import DOMPurify from "dompurify";
 import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient } from '@microsoft/sp-http';
 import * as strings from 'AthenaEventRegistrationWebPartStrings';
 import * as moment from "moment-timezone";
-//import { Dialog } from 'office-ui-fabric-react';
 import { ApplicationInsights, SeverityLevel } from '@microsoft/applicationinsights-web';
 import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
 import { Constants } from '../../../framework/Constants';
@@ -19,7 +17,7 @@ import { SpinnerSize } from 'office-ui-fabric-react/lib/Spinner';
 const PrimaryButtonControl = React.lazy(() => import('office-ui-fabric-react/lib/Button').then(({ PrimaryButton }) => ({ default: PrimaryButton })));
 const IconControl = React.lazy(() => import('office-ui-fabric-react/lib/Icon').then(({ Icon }) => ({ default: Icon })));
 const SpinnerControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ Spinner }) => ({ default: Spinner })));
-//const SpinnerSizeControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ SpinnerSize }) => ({ default: SpinnerSize })));
+
 import { css } from 'office-ui-fabric-react/lib/Utilities';
 const blockOverlayClick = {
   isBlocking: true,
@@ -108,113 +106,113 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     const startstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : startDate.format(strings.LocalizedTimeFormat);
     const endDate: moment.Moment = moment.utc(end).utcOffset(offset);
     const endstring: string = this.state.Event.allDay ? startDate.format(strings.AllDayDateFormat) : endDate.format(strings.LocalizedTimeFormat);
-    
+
     return (
       <React.Suspense fallback={<div>LOADING...</div>}>
-      <div className={styles.athenaEventRegistration}>
-        <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
-          <SpinnerControl label={strings.LoadingText} size={SpinnerSize.large} />
-        </div>
-        <div>
-          <Dialog
-            hidden={!this.state.isShow}
-            isBlocking={this.state.isShow}
-            dialogContentProps={dialogContentinfo}
-            styles={this.dialogStyles}
-            modalProps={blockOverlayClick}>
-            <DialogFooter>
-              <PrimaryButtonControl onClick={this._navigatePage} text={strings.OK} />
-            </DialogFooter>
-          </Dialog>
-          <Dialog
-            hidden={this.state.hideConfirmDialog}
-            onDismiss={this.handleClose}
-            dialogContentProps={{
-              type: DialogType.close,
-              subText: strings.CancelConfirm,
-              title: strings.CancelTitle,
+        <div className={styles.athenaEventRegistration}>
+          <div style={{ display: (this.state.isLoading ? 'block' : 'none') }}>
+            <SpinnerControl label={strings.LoadingText} size={SpinnerSize.large} />
+          </div>
+          <div>
+            <Dialog
+              hidden={!this.state.isShow}
+              isBlocking={this.state.isShow}
+              dialogContentProps={dialogContentinfo}
+              styles={this.dialogStyles}
+              modalProps={blockOverlayClick}>
+              <DialogFooter>
+                <PrimaryButtonControl onClick={this._navigatePage} text={strings.OK} />
+              </DialogFooter>
+            </Dialog>
+            <Dialog
+              hidden={this.state.hideConfirmDialog}
+              onDismiss={this.handleClose}
+              dialogContentProps={{
+                type: DialogType.close,
+                subText: strings.CancelConfirm,
+                title: strings.CancelTitle,
 
-            }}
-            modalProps={{
-              isBlocking: false,
-              styles: { main: { maxWidth: 300 } },
-            }}
-          >
-            <DialogFooter>
-              <PrimaryButtonControl onClick={this._closeDialog} text={strings.Yes} />
-              <PrimaryButtonControl onClick={this.handleClose} text={strings.No} />
-            </DialogFooter>
-          </Dialog>
-        </div>
-        <div style={{ display: ((this.state.isShow || this.state.isLoading) ? 'none' : 'block') }} >
-          <div className={styles.TitleMaindiv}>
-            <div className={styles.TitleContainer}>
-              <div className={styles.Titlediv}>
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                  <div className={styles.Title}>{this.state.Event.title}</div>
+              }}
+              modalProps={{
+                isBlocking: false,
+                styles: { main: { maxWidth: 300 } },
+              }}
+            >
+              <DialogFooter>
+                <PrimaryButtonControl onClick={this._closeDialog} text={strings.Yes} />
+                <PrimaryButtonControl onClick={this.handleClose} text={strings.No} />
+              </DialogFooter>
+            </Dialog>
+          </div>
+          <div style={{ display: ((this.state.isShow || this.state.isLoading) ? 'none' : 'block') }} >
+            <div className={styles.TitleMaindiv}>
+              <div className={styles.TitleContainer}>
+                <div className={styles.Titlediv}>
+                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                    <div className={styles.Title}>{this.state.Event.title}</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div className={styles.DetailsContainer}>
-            <div className={styles.Details}>
-              <div>
-                <section className={styles.DetailsSection}>
-                  <IconControl iconName='Calendar' className={DetailsIconClass} />
-                  <div >
-                    <p style={{ margin: 0 }}> {startstring} ( {userTZName} )</p>
-                    <p style={{ margin: 0 }} > - {endstring} ( {userTZName} )</p>
-                  </div>
-                </section>
-                <section className={styles.DetailsSection}>
-                  <IconControl iconName='POI' className={DetailsIconClass} />
-                  <div >
-                    <p style={{ margin: 0 }}> {this.state.Event.location}</p>
-                  </div>
-                </section>
-                <section className={styles.DetailsSection}>
-                  <IconControl iconName='WebComponents' className={DetailsIconClass} />
-                  <div >
-                    <p style={{ margin: 0 }}> {this.state.Event.category}</p>
-                  </div>
-                </section>
-                <section className={styles.DetailsSection}>
-                  <IconControl iconName='PeopleAdd' className={DetailsIconClass} />
-                  <div >
-                    <p style={{ margin: 0 }}> {this.state.noofPersonsEnrolled}- Persons Enrolled</p>
-                  </div>
-                </section>
-                <section className={styles.DetailsSection}>
-                  <IconControl iconName='People' className={DetailsIconClass} />
-                  <div >
-                    <p style={{ margin: 0 }}> {this.state.Event.maximunCapacity}- Maximum Capacity of Event</p>
-                  </div>
-                </section>
-              </div>
-            </div>
-            <section className={css(styles.Details, styles.DetailsSection)} >
-              <IconControl iconName='BulletedList' className={DetailsIconClass} />
-              <div>
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(this.state.Event.description) }} />
-              </div>
-            </section>
-            <section>
-              <div>
-                <Stack horizontal tokens={stackTokens} >
-                  <PrimaryButtonControl className={styles.RegFormButton} text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
-                  <PrimaryButtonControl className={styles.RegFormButton} text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
-                  <PrimaryButtonControl className={styles.RegFormButton} text={strings.backBtn} onClick={this._OnBack} />
-                </Stack>
-                <div style={{ marginTop: "2em", color: "green" }}>
-                  {this.state.registerMsg}
+            <div className={styles.DetailsContainer}>
+              <div className={styles.Details}>
+                <div>
+                  <section className={styles.DetailsSection}>
+                    <IconControl iconName='Calendar' className={DetailsIconClass} />
+                    <div >
+                      <p style={{ margin: 0 }}> {startstring} ( {userTZName} )</p>
+                      <p style={{ margin: 0 }} > - {endstring} ( {userTZName} )</p>
+                    </div>
+                  </section>
+                  <section className={styles.DetailsSection}>
+                    <IconControl iconName='POI' className={DetailsIconClass} />
+                    <div >
+                      <p style={{ margin: 0 }}> {this.state.Event.location}</p>
+                    </div>
+                  </section>
+                  <section className={styles.DetailsSection}>
+                    <IconControl iconName='WebComponents' className={DetailsIconClass} />
+                    <div >
+                      <p style={{ margin: 0 }}> {this.state.Event.category}</p>
+                    </div>
+                  </section>
+                  <section className={styles.DetailsSection}>
+                    <IconControl iconName='PeopleAdd' className={DetailsIconClass} />
+                    <div >
+                      <p style={{ margin: 0 }}> {this.state.noofPersonsEnrolled}- Persons Enrolled</p>
+                    </div>
+                  </section>
+                  <section className={styles.DetailsSection}>
+                    <IconControl iconName='People' className={DetailsIconClass} />
+                    <div >
+                      <p style={{ margin: 0 }}> {this.state.Event.maximunCapacity}- Maximum Capacity of Event</p>
+                    </div>
+                  </section>
                 </div>
               </div>
-            </section>
+              <section className={css(styles.Details, styles.DetailsSection)} >
+                <IconControl iconName='BulletedList' className={DetailsIconClass} />
+                <div>
+                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(this.state.Event.description) }} />
+                </div>
+              </section>
+              <section>
+                <div>
+                  <Stack horizontal tokens={stackTokens} >
+                    <PrimaryButtonControl className={styles.RegFormButton} text={strings.registerBtn} onClick={this._OnRegister} disabled={this.state.disabled} />
+                    <PrimaryButtonControl className={styles.RegFormButton} text={strings.cancelBtn} onClick={this._OnCancel} disabled={this.state.disabledRegistration} />
+                    <PrimaryButtonControl className={styles.RegFormButton} text={strings.backBtn} onClick={this._OnBack} />
+                  </Stack>
+                  <div style={{ marginTop: "2em", color: "green" }}>
+                    {this.state.registerMsg}
+                  </div>
+                </div>
+              </section>
 
+            </div>
           </div>
-        </div>
 
-      </div>
+        </div>
       </React.Suspense>
     );
   }
