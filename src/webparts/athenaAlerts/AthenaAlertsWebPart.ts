@@ -74,10 +74,12 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
 
     private async getListData(): Promise<any> {
         if (this.properties.reportPageAlert) {
+            let today: string = (new Date()).toISOString();
+            today = `${today.substring(0, today.indexOf('T'))}T00:00:00Z`;
             this.properties.currentPageId = this.context.pageContext.listItem ? this.context.pageContext.listItem.id : 0;
             return this.context.spHttpClient.get(
                 this.context.pageContext.web.absoluteUrl +
-                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaAlertPriority,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and AthenaReportPage/ID eq "+this.properties.currentPageId,
+                "/_api/web/lists/GetByTitle('"+this.properties.alertListName+"')/Items?$expand=AthenaReportPage&$select=AthenaReportDomain,ID,EncodedAbsUrl,FileRef,Title,AthenaAlertEnabled,AthenaAlertPriority,AthenaReportPage/Title,AthenaReportPage/ID&$top=10&$orderBy=Id desc&$filter=AthenaAlertEnabled eq 1 and (AthenaAlertExpiryDate gt datetime'" + today + "')  and AthenaReportPage/ID eq "+this.properties.currentPageId,
                 SPHttpClient.configurations.v1)
                 .then((response: SPHttpClientResponse) => {
                     return response.json();
