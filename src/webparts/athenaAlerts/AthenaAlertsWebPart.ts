@@ -102,7 +102,6 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
         if (items && items.length > 0) {
             let html = "";
             let alertBgColor = "";
-            let alertTextColor = "";
             var count = 0;
             if (this.properties.reportPageAlert) {
                 while (count < items.length) {
