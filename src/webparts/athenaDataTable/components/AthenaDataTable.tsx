@@ -534,15 +534,26 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     if (column.data != null) {
       let arrayChioces = column.data[column.fieldName];
       let colorBackground, colorFont;
+      let colValues=[];
       if (arrayChioces != null) {
-        arrayChioces.forEach(element => {
-          if (item[column.fieldName] === element.OptionsField) {
-            colorBackground = element.Backgroundcolor;
-            colorFont = element.fontcolor;
-          }
-        });
-        return <div className={styles.columnCustom} style={{ backgroundColor: colorBackground }}><span style={{ color: colorFont }}>{item[column.fieldName]}</span></div>;
-      }
+          let colValueFormat=[];
+          colValues= item[column.fieldName].split(/[,]+/);
+          colValues.forEach(value=>{
+            arrayChioces.forEach(element => {
+              if (value === element.OptionsField) {
+                colorBackground = element.Backgroundcolor;
+                colorFont = element.fontcolor;
+              }                 
+            });
+            colValueFormat.push( <div className={styles.columnCustom} style={{ backgroundColor: colorBackground }}><span style={{ color: colorFont }}>{value}</span></div>);
+            colorBackground ='#';
+            colorFont='#';
+
+          });
+          
+          return  (<div>{colValueFormat}</div>);
+        }
+    
     }
     return item[column.fieldName];
   }
