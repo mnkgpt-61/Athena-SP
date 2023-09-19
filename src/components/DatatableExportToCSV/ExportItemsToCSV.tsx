@@ -1,8 +1,9 @@
 import * as React from "react";
 import * as strings from "AthenaDataTableWebPartStrings";
 import { CSVLink } from "react-csv";
-import { IIconProps, PrimaryButton } from "office-ui-fabric-react";
 import styles from "./ExportItemsToCSV.module.scss";
+import { IIconProps } from "office-ui-fabric-react/lib/Icon";
+import { PrimaryButton } from "office-ui-fabric-react/lib/Button";
 interface IExportToCSV {
   columnHeader: Array<string>;
   listName: string;

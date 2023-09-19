@@ -22,7 +22,6 @@ export interface IAthenaEventsWebPartProps {
   WebPartTitle: string;
   dateRange: DateRange;
   category:string;
-
 }
 
 export default class AthenaEventsWebPart extends BaseClientSideWebPart<IAthenaEventsWebPartProps> {

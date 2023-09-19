@@ -32,6 +32,7 @@ declare interface IAthenaEventsWebPartStrings {
   PrevButtonAriaLabel: string;
   NextButtonLabel: string;
   CategoryLabel:string;
+  LoadingText:string;
 }
 
 declare module 'AthenaEventsWebPartStrings' {
