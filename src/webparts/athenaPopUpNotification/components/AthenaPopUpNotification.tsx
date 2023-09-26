@@ -2,10 +2,11 @@ import * as React from 'react';
 import styles from './AthenaPopUpNotification.module.scss';
 import { IAthenaPopUpNotificationProps } from './IAthenaPopUpNotificationProps';
 import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
-import { Dialog} from 'office-ui-fabric-react';
 import DOMPurify from 'dompurify';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
+const DialogControl = React.lazy(() => import('office-ui-fabric-react/lib/Dialog').then(({ Dialog }) => ({ default: Dialog })));
+
 export default class AthenaPopUpNotification extends React.Component<IAthenaPopUpNotificationProps, IAthenaPopUpNotificationState> {
   constructor(props: IAthenaPopUpNotificationProps,) {
     super(props);
@@ -19,12 +20,12 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
   public componentDidMount() {
     if (this.props.catcheDuration != "0") {
       const localCache = new LocalStorageCache();
-      let expirySurveyPopup="expirySurveyPopup_"+this.props.selectedID;
+      let expirySurveyPopup = "expirySurveyPopup_" + this.props.selectedID;
       let expiryDate = localCache.get(expirySurveyPopup);
       if (expiryDate == null) {
         var expiryTime = new Date();
         expiryTime.setHours(24 * this.props.catcheDuration, 0, 0);
-        let hideMessage="Hide Message_"+this.props.selectedID;
+        let hideMessage = "Hide Message_" + this.props.selectedID;
         localCache.add(expirySurveyPopup, hideMessage, expiryTime);
         this.getDialogItems();
       }
@@ -80,20 +81,22 @@ export default class AthenaPopUpNotification extends React.Component<IAthenaPopU
     const isEditMode = this.props.displayMode;
     return (
       <div>
-        {isEditMode ? <div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div> :
-          <Dialog
-            hidden={!this.state.openDialog}
-            isBlocking={this.state.openDialog}
-            onDismiss={this.handleClose()}
-            title={DOMPurify.sanitize(this.state.title)}
-            styles={this.dialogStyles}>
-            {this.state.dialogItems.map(item => (
-              <div>
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
-              </div>
-            ))}
-          </Dialog>
-        }
+        <React.Suspense fallback={<div>LOADING...</div>}>
+          {isEditMode ? <div className={styles.athenaPopUpTitle}>Web part for the Popup Notification. Open Configuration panel.</div> :
+            <DialogControl
+              hidden={!this.state.openDialog}
+              isBlocking={this.state.openDialog}
+              onDismiss={this.handleClose()}
+              title={DOMPurify.sanitize(this.state.title)}
+              styles={this.dialogStyles}>
+              {this.state.dialogItems.map(item => (
+                <div>
+                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.AthenaMessage) }} />
+                </div>
+              ))}
+            </DialogControl>
+          }
+        </React.Suspense>
       </div>
     );
   }

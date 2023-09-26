@@ -1,14 +1,11 @@
 import * as React from 'react';
-import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField, DropdownBase, IDropdownOption, Dropdown, DropdownMenuItemType, Label } from 'office-ui-fabric-react';
+import { DefaultButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField,IDropdownOption, Dropdown} from 'office-ui-fabric-react';
 import * as styles from './ManageOptions.module.scss';
 import * as strings from 'AthenaPowerbiNavigationWebPartStrings';
 import { Guid } from '@microsoft/sp-core-library';
 import { Constants } from '../../../framework/Constants';
 import { PowerBiService } from "./../../../services/PowerBiService";
-import { AadTokenProvider, AadHttpClient } from "@microsoft/sp-http";
 import { Utilities } from '../../../framework/Utilities';
-import * as models from "powerbi-models";
-import { WebPartContext } from "@microsoft/sp-webpart-base";
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiPage, PowerBiReport } from '../../../models/PowerBiModels';
 
 const ThemeColorsFromWindow: any = (window as any).__themeState__.theme;

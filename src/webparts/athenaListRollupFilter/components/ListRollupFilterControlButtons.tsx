@@ -1,13 +1,16 @@
 // PnP, React and Fluent UI
 import * as React from 'react';
-import { IDropdownOption, PrimaryButton, Label } from 'office-ui-fabric-react';
-import { Stack, IStackStyles, IStackTokens, IStackItemStyles } from 'office-ui-fabric-react';
+
 
 // Athena imports
 import { IListRollupFilterControlProps } from './IListRollupFilterControlProps';
 import { Constants } from '../../../framework/Constants';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import styles from './ListRollupFilter.module.scss';
+import { IStackItemStyles, IStackStyles, IStackTokens, Stack } from 'office-ui-fabric-react/lib/Stack';
+import { PrimaryButton } from 'office-ui-fabric-react/lib/Button';
+import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
+import { Label } from 'office-ui-fabric-react/lib/Label';
 
 export interface ListRollupFilterControlButtonsState {
   ActiveButtons: string[];
