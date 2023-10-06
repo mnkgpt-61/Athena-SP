@@ -3,7 +3,7 @@ import styles from './AthenaDataTable.module.scss';
 import { IAthenaDataTableProps } from './IAthenaDataTableProps';
 import { IAthenaDataTableState, IColumnFilter } from './IAthenaDataTableState';
 import { DetailsDialog } from '../../../components/Dialog/DetailsDialog';
-import { DetailsHeader, DetailsList, DetailsListLayoutMode, DialogType, IColumn, IDetailsListStyles, IGroup, IIconProps, MessageBar, SearchBox, SelectionMode, Stack } from 'office-ui-fabric-react';
+import { Checkbox, ColumnActionsMode, ContextualMenu, DetailsHeader, DetailsList, DetailsListLayoutMode, DialogType, DirectionalHint, Dropdown, IColumn, IContextualMenuItem, IContextualMenuProps, IDetailsListStyles, IGroup, IIconProps, MessageBar, Panel, PrimaryButton, SearchBox, SelectionMode, Stack } from 'office-ui-fabric-react';
 import * as strings from 'AthenaDataTableWebPartStrings';
 import { DatatablePagination } from '../../../components/DatatablePagination/DatatablePagination';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
@@ -18,6 +18,7 @@ import { ExportListItemsToCSV } from '../../../components/DatatableExportToCSV/E
 import { csvCellFormatter } from '../../../components/DatatableExportToCSV/ExportItemsToCSVFormatter';
 import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
 import OrganizerView from './OrganizerView';
+import { Utils } from './utilities';
 
 const gridStyles: Partial<IDetailsListStyles> = {
   root: {
@@ -86,7 +87,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       openDialog: false,
       selectedItem: {},
       columnFilters: [],
-      filteredItems: []
+      filteredItems: [],
+      contextualMenuProps: null,
+      subMenuItems:[]
     };
     this._services = new SPService(this.props.context);
     this._onConfigure = this._onConfigure.bind(this);
@@ -190,13 +193,17 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         name: f.text,
         fieldName: f.key as string,
         isResizable: true,
-        onColumnClick: this.props.sortBy && this.props.sortBy.filter(field => field === f.key).length ? this.handleSorting(f.key as string) : undefined,
+        //onColumnClick: this.props.sortBy && this.props.sortBy.filter(field => field === f.key).length ? this.handleSorting(f.key as string) : undefined,
         minWidth: 70,
         maxWidth: 200,
         headerClassName: styles.colHeader,
         isMultiline: true,
         data: groupedArray,
-        filterAriaLabel: f.fieldType
+        filterAriaLabel: f.fieldType,
+        columnActionsMode: ColumnActionsMode.hasDropdown,
+        onColumnClick: this._onColumnClick,
+        onColumnContextMenu: this._onColumnContextMenu,
+
       }));
 
       let dataGridGroup: IGroup[];
@@ -234,6 +241,107 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
   }
 
+
+  private _onColumnClick=(ev: React.MouseEvent<HTMLElement>, column: IColumn)=> {
+    debugger;
+    if (column.columnActionsMode !== ColumnActionsMode.disabled) {
+      this.setState({
+        contextualMenuProps: this._getContextualMenuProps(ev, column)
+      });
+    }
+  }
+
+  private _onColumnContextMenu(column: IColumn, ev: React.MouseEvent<HTMLElement>) {
+    debugger;
+    if (column.columnActionsMode !== ColumnActionsMode.disabled) {
+      this.setState({
+        contextualMenuProps: this._getContextualMenuProps(ev, column)
+      });
+    }
+  }
+  private _getContextualMenuProps=(ev: React.MouseEvent<HTMLElement>, column: IColumn): IContextualMenuProps=> {
+    debugger;
+    let utility = new Utils();
+    let items: IContextualMenuItem[] =[]; //= utility.GetSortingMenuItems(column, this._onSortColumn);
+    if (this.isFilterable(column.key)) {
+      items.push({
+        key: 'filterBy',
+        name: 'Filter by ',// + column.name,
+        canCheck: true,
+        checked: column.isFiltered,
+        //onClick:()=>{this._GetFilterValues(ev,column)}
+       /* subMenuProps: {
+
+          items:this._GetFilterValues(column)
+        }*/
+      });
+    }
+
+    return {
+      items: items,
+      target: ev.currentTarget as HTMLElement,
+      directionalHint: DirectionalHint.bottomLeftEdge,
+      gapSpace: 10,
+      isBeakVisible: true,
+
+     // onDismiss: this._onContextualMenuDismissed,
+      onDismiss:()=>{this._GetFilterValues(ev,column)}
+
+
+    };
+  }
+
+
+  private _onContextualMenuDismissed=(ev)=> {
+
+    this.setState({
+      contextualMenuProps: null,isPanelOpen:true
+    });
+  }
+
+  private _GetFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{//=(column: IColumn): IContextualMenuItem[]=> {
+
+    debugger;
+    let utility = new Utils();
+    console.log(column);
+    let filters = utility.GetFilterValues(column, this.state.listItems, this.ClickFilter);
+    this.setState({subMenuItems:filters,contextualMenuProps: null,isPanelOpen:true})
+    //return filters;
+  }
+
+  public ClickFilter=(ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem): void=> {
+    debugger;
+    //ev && ev.preventDefault();
+    if (item) {
+      let columns = this.state.columns;
+
+      columns.filter(matchColumn => matchColumn.key === item.data)
+        .forEach((filteredColumn: IColumn) => {
+          filteredColumn.isFiltered = true;
+        });
+
+      let documents = this.state.filteredItems;
+      let newDocs = [];
+      if (item.data != "Tags") {
+        newDocs = documents.filter(matchDoc => matchDoc[item.data] === item.key);
+      }
+      else {
+        for (let i = 0; i < documents.length; i++) {
+          let itemValue: string = documents[i][item.data];
+          if (itemValue.indexOf(item.key) > -1) {
+            newDocs.push(documents[i]);
+          }
+        }
+      item.isChecked=!item.isChecked;
+            }
+      this.setState({ filteredItems: newDocs });
+    }
+  }
+
+  // one approach of how to control where to have filter menu
+  private isFilterable(columnKey: string): boolean {
+    return columnKey != "Name";
+  }
   public groupByKey(array, key) {
     return array
       .reduce((hash, obj) => {
@@ -543,17 +651,17 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
               if (value === element.OptionsField) {
                 colorBackground = element.Backgroundcolor;
                 colorFont = element.fontcolor;
-              }                 
+              }
             });
             colValueFormat.push( <div className={styles.columnCustom} style={{ backgroundColor: colorBackground }}><span style={{ color: colorFont }}>{value}</span></div>);
             colorBackground ='#';
             colorFont='#';
 
           });
-          
+
           return  (<div>{colValueFormat}</div>);
         }
-    
+
     }
     return item[column.fieldName];
   }
@@ -567,6 +675,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
 
+
   public render(): React.ReactElement<IAthenaDataTableProps> {
     let filteredItems = [];
     filteredItems = this.filterListItems();
@@ -574,9 +683,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     let { columns, groups } = this.state;
     let filteredPageItems = enablePagination ? this.paginateFn(filteredItems) : filteredItems;
 
+
+
     return (
       <div className={styles.athenaDataTable}>
         {
+
           this.props.list == "" || this.props.list == undefined ?
             <Placeholder
               iconName='Edit'
@@ -654,6 +766,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                                     styles={this.props.individualColumnFilter ? gridStyles : {}}
                                     groups={groups}
                                   />
+                                   <ContextualMenu {...this.state.contextualMenuProps} />
                                   {!filteredPageItems.length &&
                                     <Stack horizontalAlign='center'>
                                       <label>{strings.NoItem}</label>
@@ -677,6 +790,26 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                                     onRenderItemColumn={this._onRenderItemColumn}
                                     styles={this.props.individualColumnFilter ? gridStyles : {}}
                                   />
+                                   <ContextualMenu {...this.state.contextualMenuProps} />
+                                <Panel
+                                  isOpen={this.state.isPanelOpen}
+                                  onDismiss={() => this.setState({isPanelOpen:false})} // Close the panel when it's dismissed
+                                  headerText="Submenu Panel"
+                                  closeButtonAriaLabel="Close"
+                                  isLightDismiss
+                                >
+
+                                  <Stack tokens={{ childrenGap: 10 }}>
+                                    {this.state.subMenuItems.map((item) => (
+
+                                   <Checkbox label={item.key} />
+
+
+                                   ))}
+
+                                    <PrimaryButton text="Standard" onClick={this.ClickFilter}/>
+                                  </Stack>
+                                </Panel>
                                   {!filteredPageItems.length &&
                                     <Stack horizontalAlign='center'>
                                       <label>{strings.NoItem}</label>
