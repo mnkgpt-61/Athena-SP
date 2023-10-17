@@ -3,7 +3,7 @@ import styles from './AthenaDataTable.module.scss';
 import { IAthenaDataTableProps } from './IAthenaDataTableProps';
 import { IAthenaDataTableState, IColumnFilter } from './IAthenaDataTableState';
 import { DetailsDialog } from '../../../components/Dialog/DetailsDialog';
-import { Checkbox, ColumnActionsMode, ContextualMenu, DetailsHeader, DetailsList, DetailsListLayoutMode, DialogType, DirectionalHint, Dropdown, IColumn, IContextualMenuItem, IContextualMenuProps, IDetailsListStyles, IGroup, IIconProps, MessageBar, Panel, PrimaryButton, SearchBox, SelectionMode, Stack } from 'office-ui-fabric-react';
+import { Checkbox, ColumnActionsMode, ComboBox, ContextualMenu, DetailsHeader, DetailsList, DetailsListLayoutMode, DialogType, DirectionalHint, Dropdown, IColumn, IContextualMenuItem, IContextualMenuProps, IDetailsListStyles, IGroup, IIconProps, MessageBar, Panel, PrimaryButton, SearchBox, SelectionMode, Stack } from 'office-ui-fabric-react';
 import * as strings from 'AthenaDataTableWebPartStrings';
 import { DatatablePagination } from '../../../components/DatatablePagination/DatatablePagination';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
@@ -20,6 +20,8 @@ import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
 import OrganizerView from './OrganizerView';
 import { Utils } from './utilities';
 
+
+let tempArray=[];
 const gridStyles: Partial<IDetailsListStyles> = {
   root: {
     overflowX: "auto",
@@ -89,7 +91,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       columnFilters: [],
       filteredItems: [],
       contextualMenuProps: null,
-      subMenuItems:[]
+      subMenuItems:[],
+      subMenuItemsForChoiceColumns:[]
     };
     this._services = new SPService(this.props.context);
     this._onConfigure = this._onConfigure.bind(this);
@@ -305,13 +308,14 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     let utility = new Utils();
     console.log(column);
     let filters = utility.GetFilterValues(column, this.state.listItems, this.ClickFilter);
-    this.setState({subMenuItems:filters,contextualMenuProps: null,isPanelOpen:true})
+    this.setState({subMenuItems:filters,contextualMenuProps: null,isPanelOpen:true});
     //return filters;
   }
 
   public ClickFilter=(ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem): void=> {
     debugger;
     //ev && ev.preventDefault();
+
     if (item) {
       let columns = this.state.columns;
 
@@ -674,9 +678,16 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }));
   }
 
+  public ClickMultiFilter=()=>{
+    console.log( tempArray);
+    this.setState({isPanelOpen:false})
+
+  }
+
 
 
   public render(): React.ReactElement<IAthenaDataTableProps> {
+
     let filteredItems = [];
     filteredItems = this.filterListItems();
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
@@ -802,12 +813,19 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                                   <Stack tokens={{ childrenGap: 10 }}>
                                     {this.state.subMenuItems.map((item) => (
 
-                                   <Checkbox label={item.key} />
+                                   <Checkbox label={item.key}
+                                   onChange={(ev,checked)=>{
+                                    if(checked){
+                                    tempArray.push(item)}}}
+                                     />
 
 
                                    ))}
 
-                                    <PrimaryButton text="Standard" onClick={this.ClickFilter}/>
+
+
+
+                                    <PrimaryButton text="Apply" onClick={this.ClickMultiFilter}/>
                                   </Stack>
                                 </Panel>
                                   {!filteredPageItems.length &&
