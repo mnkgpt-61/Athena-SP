@@ -30,6 +30,7 @@
     "office-ui-fabric-react": "7.174.1",
     "powerbi-client": "^2.18.6",
     "react": "16.13.1",
+    "react-big-calendar": "^1.8.2",
     "react-csv": "^2.2.2",
     "react-dom": "16.13.1",
     "react-slick": "^0.23.2",

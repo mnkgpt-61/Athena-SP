@@ -10,4 +10,8 @@ export interface ICalendarEvent {
     athenaEventOrganizerId:number;
     maximunCapacity:number;
     isApprovalRequired:boolean;
+    color?: string;
+    fAllDayEvent?: boolean;
+    attendes?: number[];
+    Category?: string;
    }

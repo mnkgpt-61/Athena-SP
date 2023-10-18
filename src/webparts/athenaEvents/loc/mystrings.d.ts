@@ -33,6 +33,9 @@ declare interface IAthenaEventsWebPartStrings {
   NextButtonLabel: string;
   CategoryLabel:string;
   LoadingText:string;
+  BtnTodayInCalendar:string;
+  UITemplateLabel:string;
+
 }
 
 declare module 'AthenaEventsWebPartStrings' {
