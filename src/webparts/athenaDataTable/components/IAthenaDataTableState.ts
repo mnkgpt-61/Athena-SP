@@ -22,7 +22,7 @@ export interface IAthenaDataTableState {
   contextualMenuProps?: IContextualMenuProps;
   isPanelOpen?:boolean;
   subMenuItems?:any[];
-  subMenuItemsForChoiceColumns:any[];
+  subMenuItemsForChoiceColumns:{};
 
 
 }

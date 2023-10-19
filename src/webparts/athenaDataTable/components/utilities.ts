@@ -10,7 +10,7 @@ export class Utils {
         }
         return false;
     }
-    public GetFilterValues(column: IColumn, arrayObjects: any[], onFilterClickCallback: (ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem) => void): IContextualMenuItem[] {
+    public GetFilterValues(column: IColumn, arrayObjects: any[], onFilterClickCallback?: (ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem) => void): IContextualMenuItem[] {
 
         let filters: IContextualMenuItem[] = [];
         for (let i = 0; i < arrayObjects.length; i++) {
@@ -29,7 +29,7 @@ export class Utils {
                                     key: termValue,
                                     name: termValue,
                                     data: column.key,
-                                    onClick: onFilterClickCallback,
+                                   // onClick: onFilterClickCallback,
                                     isChecked: i == 0 ? true : false,
                                     canCheck:true
                                 });
@@ -43,7 +43,7 @@ export class Utils {
                                 key: value,
                                 name: value,
                                 data: column.key,
-                                onClick: onFilterClickCallback,
+                               // onClick: onFilterClickCallback,
                                 isChecked: i == 0 ? true : false,
                                 canCheck:true
                             });
