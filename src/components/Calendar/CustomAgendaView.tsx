@@ -93,23 +93,25 @@ export const AgendaView = ({ accessors, localizer, length, date, events, onDoubl
       TimeComponent = components.time,
       label = localizer.messages.allDay;
 
-    let enddateTime = accessors.end(event);
-    let startdateTime = accessors.start(event);
+      let end = accessors.end(event);
+      let start = accessors.start(event);
 
-    if (!accessors.allDay(event)) {
-      if (localizer.eq(startdateTime, enddateTime)) {
-        label = localizer.format(startdateTime, 'agendaTimeFormat');
-      } else if (localizer.isSameDate(startdateTime, enddateTime)) {
-        label = localizer.format({ startdateTime, enddateTime }, 'agendaTimeRangeFormat');
-      } else if (localizer.isSameDate(day, startdateTime)) {
-        label = localizer.format(startdateTime, 'agendaTimeFormat');
-      } else if (localizer.isSameDate(day, enddateTime)) {
-        label = localizer.format(enddateTime, 'agendaTimeFormat');
+      if (!accessors.allDay(event)) {
+        if (localizer.eq(start, end)) {
+          label = localizer.format(start, 'agendaTimeFormat');
+        } else if (localizer.isSameDate(start, end)) {
+          label = localizer.format({ start, end }, 'agendaTimeRangeFormat');
+        } else if (localizer.isSameDate(day, start)) {
+          label = localizer.format(start, 'agendaTimeFormat');
+        } else if (localizer.isSameDate(day, end)) {
+          label = localizer.format(end, 'agendaTimeFormat');
+        }
       }
-    }
+
 
     // if (localizer.gt(day, start, 'day')) labelClass = 'rbc-continues-prior'
     // if (localizer.lt(day, end, 'day')) labelClass += ' rbc-continues-after'
+
 
     return (
       <span className={labelClass.trim()}>

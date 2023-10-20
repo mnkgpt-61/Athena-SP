@@ -179,7 +179,7 @@ export default class EventCalendar extends React.Component<IEventCalendarProps, 
           onCardHide={(): void => {}}
           instantOpenOnClick
         >
-          <label>{event.title}</label>
+          <label className={styles.eventTitleLabel} >{event.title}</label>
         </HoverCard>
       </div>
     );
