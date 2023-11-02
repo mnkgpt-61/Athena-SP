@@ -15,6 +15,9 @@ const SpinnerControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinn
 const EventCardControl = React.lazy(() => import('../../../components/EventCard').then(({ EventCard }) => ({ default: EventCard })));
 const PaginationControl = React.lazy(() => import('../../../components/Pagination').then(({ Pagination }) => ({ default: Pagination })));
 const FilmstripLayoutControl = React.lazy(() => import('../../../components/filmstripLayout').then(({ FilmstripLayout }) => ({ default: FilmstripLayout })));
+import EventCalendar from '../../../components/Calendar/EventCalendar';
+import { BrowserUtilities } from '../../../framework/BrowserUtilities';
+
 
 export interface IAthenaEventsState {
   events: ICalendarEvent[];
@@ -53,7 +56,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
   public render(): React.ReactElement<IAthenaEventsProps> {
     const { semanticColors }: IReadonlyTheme = this.props.themeVariant;
     const isEditMode = this.props.displayMode;
-    
+
     if (!this.props.isConfigured && window.location.search.indexOf("Mode=Edit") >= 0) {
       return <React.Suspense fallback={<div>{strings.LoadingText}</div>}> <Placeholder
         iconName='Edit'
@@ -75,7 +78,7 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
             {this._renderContent()}
           </div>
         </div>
-        </React.Suspense>
+      </React.Suspense>
       );
     }
   }
@@ -109,11 +112,25 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
       return (<div className={styles.emptyMessage}>{strings.NoEventsMessage}</div>);
     }
 
-    if (isNarrow) {
-      return this._renderNarrowList();
+    if (this.props.template == 'calendar') {
+
+      if (isNarrow && !(BrowserUtilities.IsTablet())) {
+        return this._renderNarrowList();
+      } else {
+        return this._renderCalendar();
+      }
+
     } else {
-      return this._renderNormalList();
+      if (isNarrow) {
+        return this._renderNarrowList();
+      }
+      else {
+        return this._renderNormalList();
+      }
     }
+
+
+
   }
   private _renderError(): JSX.Element {
     let errorMsg: string = strings.ErrorMessage;
@@ -233,4 +250,15 @@ export default class AthenaEvents extends React.Component<IAthenaEventsProps, IA
       }
     }
   }
+  private _renderCalendar(): JSX.Element {
+    console.log(this.props.listfielddata);
+    return (
+      <EventCalendar
+      event={this.state.events}
+      category={this.props.listfielddata}>
+      </EventCalendar>
+    );
+  }
+
+
 }

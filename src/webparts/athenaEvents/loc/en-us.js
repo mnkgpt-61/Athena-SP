@@ -31,6 +31,8 @@ define([], function() {
     "NextButtonAriaLabel": "Go to the Next page",
     "PrevButtonAriaLabel": "Go to the Previous page",
     "CategoryLabel":"Select Category",
-    "LoadingText":"Loading..."
+    "LoadingText":"Loading...",
+    "BtnTodayInCalendar":"Today",
+    "UITemplateLabel":"Select the UI template"
   }
 });

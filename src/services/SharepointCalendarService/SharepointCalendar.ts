@@ -20,7 +20,7 @@ export class SharePointCalendarService extends BaseCalendarService
         }
         try {
          return this.Context.spHttpClient.get(this.Context.pageContext.web.absoluteUrl +
-                "/_api/web/lists/GetByTitle('" + this.listTitle + "')/Items? $select=ID,Title,Description,EventDate,EndDate,fAllDayEvent,Category,Location&$filter=(" + filterQuery + ") and AthenaEventEnabled eq 1&$orderBy=EventDate asc",
+                "/_api/web/lists/GetByTitle('" + this.listTitle + "')/Items? $select=AthenaEventColor,ID,Title,Description,EventDate,EndDate,fAllDayEvent,Category,Location&$filter=(" + filterQuery + ") and AthenaEventEnabled eq 1&$orderBy=EventDate asc",
                 SPHttpClient.configurations.v1)
                 .then((response: SPHttpClientResponse) => {
                     return response.json();
@@ -39,7 +39,8 @@ export class SharePointCalendarService extends BaseCalendarService
                             url: eventurl,
                             athenaEventOrganizerId: item.AthenaEventOrganizerId,
                             maximunCapacity:item.AthenaMaximumCapacity,
-                            isApprovalRequired:item.AthenaIsApprovalrequired
+                            isApprovalRequired:item.AthenaIsApprovalrequired,
+                            color:item.AthenaEventColor
                         };
                         return eventItem;
                     });

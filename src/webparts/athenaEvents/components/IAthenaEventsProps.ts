@@ -4,7 +4,7 @@ import { DisplayMode } from "@microsoft/sp-core-library";
 import { ICalendarService } from "../../../models/ICalendarService";
 
 export interface IAthenaEventsProps {
-  
+
   context : WebPartContext;
   listName : string;
   WPTitle: string;
@@ -15,4 +15,6 @@ export interface IAthenaEventsProps {
   clientWidth: number;
   isConfigured: boolean;
   category:string;
+  template:string;
+  listfielddata:any;
 }

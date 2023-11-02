@@ -79,7 +79,9 @@ export class BrowserUtilities {
     public static IsMobile(): boolean {
         return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     }
-
+    public static IsTablet():boolean{
+        return(/(iPad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(navigator.userAgent));
+    }
     public static GetIOSVersion(): any {
         if (this.IsApple() === true) {
             var v = (navigator.userAgent).match(/OS (\d+)_(\d+)_?(\d+)?/);
