@@ -19,6 +19,8 @@ import { csvCellFormatter } from '../../../components/DatatableExportToCSV/Expor
 import { IPropertyPaneDropdownOption } from '@microsoft/sp-property-pane';
 import OrganizerView from './OrganizerView';
 import { Utils } from './utilities';
+import { useRef } from 'react';
+import { filter } from 'lodash';
 
 
 let tempArray={};
@@ -69,6 +71,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   private _services: SPService = null;
   private _selection: Selection;
   private sortByField: string[];
+  private checkboxref=React.createRef<HTMLInputElement>();
+  private submenuRef=React.createRef<HTMLInputElement>();
   constructor(props: IAthenaDataTableProps) {
     super(props);
     this._selection = new Selection({
@@ -93,7 +97,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       filteredItems: [],
       contextualMenuProps: null,
       subMenuItems:[],
-      subMenuItemsForChoiceColumns:{}
+      subMenuItemsForChoiceColumns:{},
+      columnMultiSelectFilters:{}
     };
     this._services = new SPService(this.props.context);
     this._onConfigure = this._onConfigure.bind(this);
@@ -541,11 +546,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
           );
         }
         else {
-          let filter: IColumnFilter = this.state.columnFilters.find(colFilter => colFilter.columnName == column.key);
+          let filterCol: IColumnFilter = this.state.columnFilters.find(colFilter => colFilter.columnName == column.key);
           return (
             <>
               <span>{tooltipHostProps.children}</span>
-              <SearchBox placeholder="Filter" iconProps={filterIcon} value={filter ? filter.filterToApply : ""}
+              <SearchBox placeholder="Filter" iconProps={filterIcon} value={filterCol ? filterCol.filterToApply : ""}
                   onChange={(ev, value) => this.filterColumnListItems(column.key, value, column.filterAriaLabel)} onClear={e => this.filterColumnListItems(column.key, "", "SP.FieldText")} />
             </>);
         }
@@ -570,15 +575,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       let isNewFilter: boolean = true;
       let clearFilter: boolean = false;
       let isMoreRestricted: boolean = false;
-      let newFitlers: IColumnFilter[] = this.state.columnFilters.filter(filter => {
-        if (filter.columnName === propertyName) {
-          isMoreRestricted = filter.filterToApply.length < propertyValue.length;
-          filter.filterToApply = propertyValue;
+      let newFitlers: IColumnFilter[] = this.state.columnFilters.filter(filterValue => {
+        if (filterValue.columnName === propertyName) {
+          isMoreRestricted = filterValue.filterToApply.length < propertyValue.length;
+          filterValue.filterToApply = propertyValue;
           isNewFilter = false;
 
         }
-        if (filter.filterToApply && filter.filterToApply.length > 0) { //Remove empty filters
-          return filter;
+        if (filterValue.filterToApply && filterValue.filterToApply.length > 0) { //Remove empty filters
+          return filterValue;
         }
         else {
           clearFilter = true;
@@ -601,15 +606,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       let newItems: Array<any> = [];
       itemsToRefine.map(item => {
         let itemFounded: boolean = true;
-        newFilters.map(filter => {
+        newFilters.map(filternew => {
           let value: any;
-          if (item[filter.columnName].props != null) {
-            value = this.formatColumnValue(item[filter.columnName], filter.columnType, true);
+          if (item[filternew.columnName].props != null) {
+            value = this.formatColumnValue(item[filternew.columnName], filternew.columnType, true);
           }
           else {
-            value = this.formatColumnValue(item[filter.columnName], filter.columnType);
+            value = this.formatColumnValue(item[filternew.columnName], filternew.columnType);
           }
-          if (value == undefined || value == "" || value.toString().toLowerCase().indexOf(filter.filterToApply.toLowerCase()) < 0) {
+          if (value == undefined || value == "" || value.toString().toLowerCase().indexOf(filternew.filterToApply.toLowerCase()) < 0) {
             itemFounded = false;
           }
         });
@@ -697,12 +702,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
   public ClickMultiFilter=()=>{
     console.log( tempArray);
-    let newColumnMultiFilters=[];
+    let newColumnMultiFilters={};
+    let collectedKeys={};
+    let tempstate      =this.state.columnMultiSelectFilters;
+    let eleExistsForFilter:boolean=false;
     for (let key in tempArray) {
       if (tempArray.hasOwnProperty(key)) {
         console.log(`Key: ${key}`);
 
-        // Get the array associated with the key
+        /** Get the array associated with the key */
         const array = tempArray[key];
 
 
@@ -720,23 +728,96 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
           debugger;
         }*/
         array.forEach(eachobj=>{
-          newColumnMultiFilters.push(eachobj);
+
           this.state.subMenuItemsForChoiceColumns[key].forEach((obj,index)=>{
                     if(obj.key===eachobj.key)
                     {
-                     obj.isChecked=true;
+
+                     obj.isChecked=eachobj.isChecked;
+                     if(newColumnMultiFilters[key]){
+                      newColumnMultiFilters[key].push(eachobj.name);
+                     }
+                     else{
+                      newColumnMultiFilters[key]=[];
+                      newColumnMultiFilters[key].push(eachobj.name);
+                     }
                     }
 
-                  })
+                  });
         debugger;
-        })
+        });
+
+       this.state.subMenuItemsForChoiceColumns[key].forEach(element => {
+          if(element.isChecked==true){
+            if(collectedKeys[key]){
+              collectedKeys[key].push(element.key);
+
+            }
+            else{
+              collectedKeys[key]=[];
+              collectedKeys[key].push(element.key);
+            }
+            eleExistsForFilter=true;
+          }
+
+        });
+        collectedKeys[key]=eleExistsForFilter?collectedKeys[key]:[];
       }
+
+      if(tempstate[key])
+        {
+          tempstate={...tempstate,[key]:collectedKeys[key]};
+        }
+        else{
+          tempstate[key]=[];
+          tempstate={...tempstate,[key]:collectedKeys[key]};
+        }
     }
-    this.setState({isPanelOpen:false});
+    tempArray={};
+debugger;
+    this.multiSelectFilterApply(this.state.listItems,tempstate);
 
   }
+  public multiSelectFilterApply=(products, filters)=>{
+    /*let newdrilledItems=[];
+    let itemFound:boolean=true;
+    itemstodril.map(item=>{
+      multiselectfilters.map(multiFilter=>{
+        if(item[multiFilter.data]==multiFilter.name){
+          newdrilledItems.push(item);
+        }
+      });
+    });*/
+    let newdrilledItems=[];
+    const filterKeys = Object.keys(filters);
+    newdrilledItems=products.filter(product => {
+      return filterKeys.every(key => {
+        if (!filters[key].length) return true;
 
+        if (Array.isArray(product[key])) {
+         return product[key].some(keyEle => filters[key].includes(keyEle));
+        }
+        return filters[key].includes(product[key]);
+      });
+    });
 
+     let applyFilterIconToColumns=this.state.columns.map(c=>{
+    let exists = filterKeys.some(key=>key.includes(c.key));
+
+     return exists?{ ...c,isFiltered:true}:{...c,isFiltered:false};
+
+     });
+console.log(newdrilledItems);
+
+  this.setState({isPanelOpen:false,filteredItems:newdrilledItems,columnMultiSelectFilters:filters,columns:applyFilterIconToColumns});
+  }
+
+public clearColumnMultiSelectFilters=(ColumnKeyToClear)=>{
+  tempArray[ColumnKeyToClear]=this.state.subMenuItems.map(i=>{
+    return {...i,isChecked:false};
+  });
+  this.setState({subMenuItems:tempArray[ColumnKeyToClear],isPanelOpen:true});
+}
 
   public render(): React.ReactElement<IAthenaDataTableProps> {
 
@@ -745,7 +826,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     let { list, fields, enablePagination, displayMode, enableSearching, title } = this.props;
     let { columns, groups } = this.state;
     let filteredPageItems = enablePagination ? this.paginateFn(filteredItems) : filteredItems;
-    const checkboxref=useRef();
+
 
 
     return (
@@ -863,14 +944,14 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                                 >
 
                                   <Stack tokens={{ childrenGap: 10 }}>
+
                                     {this.state.subMenuItems.map((item) => (
 
-                                   <Check  label={item.key}
-                                   checked={item.isChecked}
-                                   componentRef={checkboxRef}
+                                   <Checkbox  label={item.key}
+                                   defaultChecked={item.isChecked==undefined?false:item.isChecked}
+                                   componentRef={this.checkboxref}
                                    onChange={(ev,checked)=>{
-                                    checkboxref.current.checked=true;
-                                    let keyexists=tempArray[item.data]?true:false;
+                                      let keyexists=tempArray[item.data]?true:false;
 
 
                                      if(keyexists){
@@ -878,13 +959,15 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
                                         tempArray[item.data].push({ ...item, isChecked: checked });}
                                         else{
-                                          tempArray[item.data]=tempArray[item.data].filter(eachitem => eachitem.key !== item.key);
+                                          tempArray[item.data].push({ ...item, isChecked: checked });
                                         }
                                      }
                                      else{
                                       tempArray[item.data]=[];
-                                      tempArray[item.data].push(item);
+                                      tempArray[item.data].push({...item,isChecked: checked});
                                      }
+                                     checked=!this.checkboxref.current.checked;
+
                                   }}
                                      />
 
@@ -895,6 +978,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
 
                                     <PrimaryButton text="Apply" onClick={this.ClickMultiFilter}/>
+                                  {/*  <PrimaryButton text="Clear filters" onClick={(e)=>{this.clearColumnMultiSelectFilters(this.state.subMenuItems[0].data)}}/> */}
                                   </Stack>
                                 </Panel>
                                   {!filteredPageItems.length &&

@@ -23,6 +23,7 @@ export interface IAthenaDataTableState {
   isPanelOpen?:boolean;
   subMenuItems?:any[];
   subMenuItemsForChoiceColumns:{};
+  columnMultiSelectFilters?:{};
 
 
 }

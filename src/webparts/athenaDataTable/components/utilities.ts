@@ -44,7 +44,7 @@ export class Utils {
                                 name: value,
                                 data: column.key,
                                // onClick: onFilterClickCallback,
-                                isChecked: i == 0 ? true : false,
+                                isChecked: undefined,
                                 canCheck:true
                             });
                     }
