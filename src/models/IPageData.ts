@@ -7,6 +7,7 @@ export interface ISitePageRecord {
     Title: string;
     AthenaReportType: string;
     IsMobileFriendly: boolean;
+    IsRetailDocument: boolean;
 }
 
 export interface IWebPageRecord {
