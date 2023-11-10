@@ -28,7 +28,7 @@ export const EventCard = (props: IEventCardProps) => {
   let dateString: string = allDay ? eventDate.format(strings.AllDayDateFormat) : eventDate.format(strings.LocalizedTimeFormat);
   var UserTimeZone = moment.tz.guess();
   var userTZName = moment.tz(UserTimeZone).zoneAbbr();
-  let eventDuration=null; 
+  let eventDuration=null;
   if(moment.utc(end).diff(moment.utc(start), 'hours')<24){
     if(moment.utc(end).diff(moment.utc(start), 'hours')<=1)
     eventDuration=moment.utc(end).diff(moment.utc(start), 'hours') +' hour';
@@ -42,7 +42,7 @@ export const EventCard = (props: IEventCardProps) => {
     else
     eventDuration= moment.utc(end).diff(moment.utc(start), 'days') +' days';
   }
-  
+
   /**
    * Handle Register to event
    */
@@ -58,9 +58,9 @@ export const EventCard = (props: IEventCardProps) => {
     iconName: 'AddEvent',
     styles: {
       root: {
-        color: '#FBB0B8',
+        color: '#BE8484',
         fontSize: '14px',
-        fontWeight: 800
+        fontWeight: 600
       }
     }
   };
@@ -69,8 +69,8 @@ export const EventCard = (props: IEventCardProps) => {
     height: '16px',
     marginRight: '10px',
     fontSize: 'Medium',
-    fontWeight: 500,
-    verticalAlign: 'top'
+    fontWeight: 400,
+    verticalAlign: 'sub'
   };
   if (isNarrow) {
 
@@ -139,39 +139,32 @@ export const EventCard = (props: IEventCardProps) => {
           >
             <FocusZone>
               <div >
+              <p className={styles.eventDatetimeDetails}></p>
+              <h4 className={styles.titleDate}>{dateString}  ({userTZName})</h4>
+              <p className={styles.eventTypeNarrow}>{category}</p>
                 <DocumentCardTitle
                   title={title}
                   className={styles.cardheading}
                 />
 
-                <p className={styles.eventDatetimeDetails}>
-                  <i className="ms-Icon ms-Icon--Clock" aria-hidden="true" style={iconStyles}></i>
-                </p>
-                <h4 className={styles.titleDate}>{dateString}  ({userTZName})</h4>
               </div>
 
               <div className={styles.detailsContainer}>
+                <p className={styles.eventType}>
+                  <i className="ms-Icon ms-Icon--Clock" aria-hidden="true" style={iconStyles}></i>
+                  {eventDuration}
+                </p>
                 <p className={styles.eventLocation} title={location}>
                   <i className="ms-Icon ms-Icon--POI" aria-hidden="true" style={iconStyles}></i>
                   {location}
                 </p>
-                <p className={styles.eventType}>
-                  <i className="ms-Icon ms-Icon--Backlog" aria-hidden="true" style={iconStyles}></i>
-                  {category}
-                </p>
-                <p className={styles.eventType}>
-                  <i className="ms-Icon ms-Icon--Timeline" aria-hidden="true" style={iconStyles}></i>
-                  {eventDuration}
-                </p>
-               
-                <div className={styles.overlaytext} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} />
+
               </div>
               <div className={styles.cardfooter}>
                 <div className={styles.cardfooteritem}></div>
                 <div className={styles.cardfooteritem}>
                   <ActionButton
                     className={styles.regbtnNormalCard}
-                    iconProps={addEventIcon}
                     ariaLabel={strings.RegisterAriaLabel}
                     onClick={selectedEvent}
                   >

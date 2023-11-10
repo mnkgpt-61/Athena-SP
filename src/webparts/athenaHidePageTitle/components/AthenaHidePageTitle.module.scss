@@ -1,7 +1,7 @@
 @import '~office-ui-fabric-react/dist/sass/References.scss';
 
 .athenaHidePageTitle {
- 
+
   div[role="navigation"] {
     margin-top: 0;
   }
@@ -9,17 +9,13 @@
     ol {
       li {
         a {
-         color: "[theme:black, default:#000000]" !important;
+          color: #999 !important;
           font-size: 14px;
           padding: 4px 8px 8px 8px;
-          &:hover {
-            background-color: "[theme:linkHovered]";
-            color: #ffffff !important;
-          }
         }
         i {
-          color: "[theme:black, default:#000000]";
-          font-size: 10px;
+          color:  #A1A1A1;;
+          font-size: 14px;
           margin: 10px 0;
         }
       }
@@ -85,7 +81,7 @@
     display: inline-block;
     padding: 0 16px;
   }
-  
+
 }
 .label {
   font-weight: 500;

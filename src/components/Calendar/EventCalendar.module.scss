@@ -11,17 +11,34 @@
 }
 .eventType {
   width: 90%;
+  //height: 23px;
+  font-family: Segoe UI, SegoeUI;
+  font-size: 11px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-style: normal;
+  color: #000000;
+  display: inline-block;
+  width: fit-content;
+  height: fit-content;
+  background-color: #ffcad4;
+  text-transform: uppercase;
+  margin: 0 0 5px 15px;
+
+}
+.eventDuration{
+ width: 90%;
   height: 29px;
   font-family: Segoe UI, SegoeUI;
-  margin: 0 0 10px 15px;
+  margin: 0 0 5px 15px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   font-stretch: normal;
   font-style: normal;
   line-height: 1.36;
   letter-spacing: normal;
   text-align: left;
-  color: #000000;
+  color: #282520;
   -webkit-text-stroke-width: thin;
 }
 .eventLocation {
@@ -30,9 +47,9 @@
   margin: 0 0 10px 15px;
   font-family: Segoe UI, SegoeUI;
   font-size: 14px;
-  font-weight: 600 !important;
+  font-weight: 400 !important;
   text-align: left;
-  color: #000000;
+  color: #282520;
   -webkit-text-stroke-width: thin;
   overflow: hidden;
   overflow-wrap: break-word;
@@ -46,21 +63,21 @@
   margin: 0px 15px 15px 5px;//-40px 0 15px 25px;
   font-family: Segoe UI, SegoeUI;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   font-stretch: normal;
   font-style: normal;
   line-height: 1.36;
   letter-spacing: normal;
   text-align: left;
-  color: #000000;
+  color: #6F6F6F;
   -webkit-text-stroke-width: thin;
 }
 
 .cardheading {
   font-family: Segoe UI, SegoeUI;
   font-size: 17px;
-  color: #FBB0B8;
-  padding: 10px 5px 0 10px;
+  color: #282520;
+  padding: 3px 5px 0 13px;
   max-height: 3.6em;
   line-height: 1.1em;
   display: inline-block;
@@ -79,7 +96,7 @@
   padding-left: 1.5rem;
   padding-right: .75rem;
   margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .cardfooteritem {
@@ -87,7 +104,7 @@
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .overlaytext {
@@ -104,11 +121,19 @@
 }
 
 
-.regbtnNormalCard {
-  font-size: 12px;
-
+.regbtnNormalCard,
+.title {
+  font-weight: 600;
+  color: #282520;
 }
 
+.regbtnNormalCard {
+  font-size: 14px;
+  margin-top: 10px;
+  border-radius: 30px;
+  background: #FFCAD4;
+  padding:15px;
+}
 .detailsContainer {
   padding: 0 16px 16px;
   height: 172px;
@@ -116,7 +141,7 @@
   min-width: 206px;
 }
 .eventDatetimeDetails {
-  padding: 15px 0 5px 15px;
+  padding: 5px 0 5px 10px;
 }
 
 .box {

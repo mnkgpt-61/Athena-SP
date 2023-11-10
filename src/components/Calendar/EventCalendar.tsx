@@ -114,8 +114,8 @@ export default class EventCalendar extends React.Component<IEventCalendarProps, 
         height: '16px',
         marginRight: '10px',
         fontSize: 'Medium',
-        fontWeight: 500,
-        verticalAlign: 'top',
+        fontWeight: 400,
+        verticalAlign: 'sub',
         marginReft: '10px'
       };
       return (
@@ -123,32 +123,25 @@ export default class EventCalendar extends React.Component<IEventCalendarProps, 
           <DocumentCard>
             <FocusZone>
               <div >
+                <p className={styles.eventDatetimeDetails}>
+                  <span className={styles.titleDate}>{dateString}  ({userTZName})</span>
+                </p>
+                <p className={styles.eventType}>
+                  {event.category}
+                </p>
                 <DocumentCardTitle
                   title={event.title}
                   className={styles.cardheading}
                 />
-
-                <p className={styles.eventDatetimeDetails}>
+                <p className={styles.eventDuration}>
                   <Icon iconName="Clock" style={iconStyles} />
-                  <span className={styles.titleDate}>{dateString}  ({userTZName})</span>
+                  {eventDuration}
                 </p>
-
                 <p className={styles.eventLocation} title={event.location}>
                   <Icon iconName="POI" style={iconStyles} />
-
                   {event.location}
                 </p>
 
-                <p className={styles.eventType}>
-                  <Icon iconName="Backlog" style={iconStyles} />
-                  {event.category}
-                </p>
-
-                <p className={styles.eventType}>
-                  <Icon iconName="Timeline" style={iconStyles} />{eventDuration}
-                </p>
-
-                <div className={styles.overlaytext} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(event.description) }} />
               </div>
 
               <div className={styles.cardfooter}>
@@ -156,7 +149,6 @@ export default class EventCalendar extends React.Component<IEventCalendarProps, 
                 <div className={styles.cardfooteritem}>
                   <ActionButton
                     className={styles.regbtnNormalCard}
-                    iconProps={addEventIcon}
                      ariaLabel={strings.RegisterAriaLabel}
                     onClick={selectedEvent}
                   >
