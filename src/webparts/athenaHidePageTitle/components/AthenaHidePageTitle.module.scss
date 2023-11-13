@@ -12,6 +12,11 @@
           color: #999 !important;
           font-size: 14px;
           padding: 4px 8px 8px 8px;
+          background-color: #ffffff;
+          &:hover{
+            color:#000000 !important;
+            background-color: #ffffff;
+          }
         }
         i {
           color:  #A1A1A1;;
