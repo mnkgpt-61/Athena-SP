@@ -1,6 +1,14 @@
-import { IColumn, IContextualMenuItem } from "office-ui-fabric-react";
 
+import { IColumn, IContextualMenuItem } from "office-ui-fabric-react";
+import { WebPartContext } from "@microsoft/sp-webpart-base";
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 export class Utils {
+    constructor(
+        protected context: WebPartContext,
+
+    ) { }
+
+
     private _IsValuePresented(currentValues: IContextualMenuItem[], newValue: string): boolean {
 
         for (let i = 0; i < currentValues.length; i++) {
@@ -53,4 +61,56 @@ export class Utils {
         }
         return filters;
     }
+
+    public getChoiceFieldPredefinedValues=(siteUrl:string,listName:string,choiceColumn:string)=>{
+
+
+        let values: IContextualMenuItem[] = [];
+       return this.getListFields(siteUrl,listName,choiceColumn)
+             .then((listDataJson) => {
+            //  resolve(listDataJson);
+            listDataJson.value[0].Choices.forEach(e=>{
+                values.push({
+                    key: e,
+                    name: e,
+                    data: choiceColumn,
+                   // onClick: onFilterClickCallback,
+                    isChecked: undefined,
+                    canCheck:true
+                });
+            });
+            return values;
+            });
+
+
+
+    }
+
+    // public getListFields(siteUrl:string,listName:string,choiceColumn:string): Promise<any> {
+    //     let filter="?$filter=(EntityPropertyName eq '"+choiceColumn+"')";
+    //     return new Promise<any>((resolve, reject) => {
+    //         this.context.spHttpClient.get(siteUrl + "/_api/web/lists/GetByID('" + listName + "')/fields" + filter, SPHttpClient.configurations.v1)
+    //         .then(listData => {
+    //         return listData.json().then((listDataJson) => {
+    //           resolve(listDataJson);
+    //         });
+    //       }).catch(err => {
+    //         reject(err);
+    //         // AppInsightsService.trackException(this.serviceScope, err);
+    //       });
+    //     });
+    //   }
+
+    public getListFields(siteUrl:string,listName:string,choiceColumn:string) {
+            let filter="?$filter=(EntityPropertyName eq '"+choiceColumn+"')";
+
+             return  this.context.spHttpClient.get(siteUrl + "/_api/web/lists/GetByID('" + listName + "')/fields" + filter, SPHttpClient.configurations.v1)
+                .then(listData => {
+                return listData.json();
+
+              });
+
+          }
+
 }
+

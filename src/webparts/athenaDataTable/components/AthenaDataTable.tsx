@@ -218,8 +218,14 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       dataGridColumns.forEach(field=>{
         if(field.filterAriaLabel == "SP.FieldMultiChoice" || field.filterAriaLabel == "SP.FieldChoice"){
 
-          let utility = new Utils();
-          subMenuItemsForChoiceColumnsObject[field.key]= utility.GetFilterValues(field,listItems);
+          let utility = new Utils(this.props.context);
+
+          utility.getChoiceFieldPredefinedValues(this.props.webUrl,this.props.list,field.key)
+          .then(predefinedValues=>{
+            subMenuItemsForChoiceColumnsObject[field.key]=predefinedValues;
+          })
+
+
         }
       });
 
@@ -280,7 +286,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
   private _getContextualMenuProps=(ev: React.MouseEvent<HTMLElement>, column: IColumn): IContextualMenuProps=> {
     debugger;
-    let utility = new Utils();
+   // let utility = new Utils();
     let items: IContextualMenuItem[] =[]; //= utility.GetSortingMenuItems(column, this._onSortColumn);
     if (this.isFilterable(column.key)) {
       items.push({
@@ -327,7 +333,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   private _GetFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{//=(column: IColumn): IContextualMenuItem[]=> {
 
     debugger;
-    let utility = new Utils();
+    let utility = new Utils(this.props.context);
     console.log(column);
     let filters = utility.GetFilterValues(column, this.state.listItems, this.ClickFilter);
     this.setState({subMenuItems:filters,contextualMenuProps: null,isPanelOpen:true});
@@ -793,9 +799,10 @@ debugger;
     newdrilledItems=products.filter(product => {
       return filterKeys.every(key => {
         if (!filters[key].length) return true;
-
-        if (Array.isArray(product[key])) {
-         return product[key].some(keyEle => filters[key].includes(keyEle));
+        let splitValues=product[key].split(/[,]+/);
+        if (Array.isArray(splitValues) && splitValues.length>1) {
+         //return product[key].some(keyEle => filters[key].includes(keyEle));
+         return splitValues.some(keyEle => filters[key].includes(keyEle));
         }
         return filters[key].includes(product[key]);
       });
