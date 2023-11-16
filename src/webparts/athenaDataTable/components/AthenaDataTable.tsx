@@ -809,7 +809,9 @@ debugger;
     });
 
      let applyFilterIconToColumns=this.state.columns.map(c=>{
-    let exists = filterKeys.some(key=>key.includes(c.key));
+    let exists = filterKeys.some(key=>{
+      return (key.includes(c.key) && filters[key].length>0)
+    }) ;
 
      return exists?{ ...c,isFiltered:true}:{...c,isFiltered:false};
 
