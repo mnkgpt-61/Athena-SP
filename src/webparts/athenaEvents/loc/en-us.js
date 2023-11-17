@@ -23,7 +23,7 @@ define([], function() {
     "EventCardWrapperArialLabel": "Event {0}. Start on {1}.",
     "FilmStripAriaLabel": "Events list. Use left and right arrow keys to move between events. Press enter to go to the selected event.",
     "RegisterAriaLabel": "Press click here to register for Event.",
-    "RegisterButtonLabel": "Sign up",
+    "RegisterButtonLabel": "Read more",
     "AllDayDateFormat": "dddd, MMMM Do YYYY",
     "LocalizedTimeFormat": "llll",
     "NextButtonLabel": "Next",
