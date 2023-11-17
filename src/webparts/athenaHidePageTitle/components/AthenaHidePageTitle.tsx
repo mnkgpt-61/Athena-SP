@@ -3,6 +3,7 @@ import styles from './AthenaHidePageTitle.module.scss';
 import { IAthenaHidePageTitleProps } from './IAthenaHidePageTitleProps';
 import { Breadcrumb, IBreadcrumbItem } from 'office-ui-fabric-react/lib/Breadcrumb';
 import { SPHttpClient,SPHttpClientResponse } from "@microsoft/sp-http";
+import { Icon } from 'office-ui-fabric-react/lib/Icon';
 export interface IPage {
   ID: number;
   Title: string;
@@ -80,6 +81,7 @@ export default class AthenaHidePageTitle extends React.Component<IAthenaHidePage
             items={this.state.breadcrumbItems}
             ariaLabel={'Page breadcrumb'}
             className={styles.breadcrumbLinks}
+            dividerAs={()=><Icon iconName={'ChevronLeft'} />}
           />
         </div>
       );

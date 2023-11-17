@@ -24,7 +24,7 @@ export const DateBox = (props: IDateBoxProps) => {
           props.themeVariant &&
           {
             backgroundColor: backgroundColor,
-            borderColor: borderColor,
+           // borderColor: borderColor,
             color: textColor
           }}>
         <div className={styles.month}
@@ -48,7 +48,7 @@ export const DateBox = (props: IDateBoxProps) => {
           props.themeVariant &&
           {
             backgroundColor: backgroundColor,
-            borderColor: borderColor,
+           // borderColor: borderColor,
             color: textColor
           }}>
 
