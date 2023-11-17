@@ -98,7 +98,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       contextualMenuProps: null,
       subMenuItems:[],
       subMenuItemsForChoiceColumns:{},
-      columnMultiSelectFilters:{}
+      columnMultiSelectFilters:{},
+      filterPredefinedChoiceclmnValues:{}
     };
     this._services = new SPService(this.props.context);
     this._onConfigure = this._onConfigure.bind(this);
@@ -223,7 +224,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
           utility.getChoiceFieldPredefinedValues(this.props.webUrl,this.props.list,field.key)
           .then(predefinedValues=>{
             subMenuItemsForChoiceColumnsObject[field.key]=predefinedValues;
-          })
+          });
 
 
         }
@@ -262,13 +263,13 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
           }, []);
       }
 
-      this.setState({ listItems: listItems, filteredItems: listItems, columns: dataGridColumns, groups: dataGridGroup,subMenuItemsForChoiceColumns:subMenuItemsForChoiceColumnsObject });
+      this.setState({ listItems: listItems, filteredItems: listItems, columns: dataGridColumns, groups: dataGridGroup,subMenuItemsForChoiceColumns:subMenuItemsForChoiceColumnsObject,filterPredefinedChoiceclmnValues:subMenuItemsForChoiceColumnsObject });
     }
   }
 
 
   private _onColumnClick=(ev: React.MouseEvent<HTMLElement>, column: IColumn)=> {
-    debugger;
+
     if (column.columnActionsMode !== ColumnActionsMode.disabled) {
       this.setState({
         contextualMenuProps: this._getContextualMenuProps(ev, column)
@@ -277,7 +278,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   private _onColumnContextMenu(column: IColumn, ev: React.MouseEvent<HTMLElement>) {
-    debugger;
+
     if (column.columnActionsMode !== ColumnActionsMode.disabled) {
       this.setState({
         contextualMenuProps: this._getContextualMenuProps(ev, column)
@@ -285,7 +286,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
   }
   private _getContextualMenuProps=(ev: React.MouseEvent<HTMLElement>, column: IColumn): IContextualMenuProps=> {
-    debugger;
+
    // let utility = new Utils();
     let items: IContextualMenuItem[] =[]; //= utility.GetSortingMenuItems(column, this._onSortColumn);
     if (this.isFilterable(column.key)) {
@@ -325,23 +326,25 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   private _GetColumnFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{
+
+    console.log(this.state.filterPredefinedChoiceclmnValues);
     if(column.filterAriaLabel == "SP.FieldMultiChoice" || column.filterAriaLabel == "SP.FieldChoice"){
-      this.setState({subMenuItems:this.state.subMenuItemsForChoiceColumns[column.key],contextualMenuProps: null,isPanelOpen:true});
+      this.setState({subMenuItems:this.state.subMenuItemsForChoiceColumns[column.key],contextualMenuProps: null,isPanelOpen:true,filterPredefinedChoiceclmnValues:this.state.filterPredefinedChoiceclmnValues});
     }
 
   }
-  private _GetFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{//=(column: IColumn): IContextualMenuItem[]=> {
+ /* private _GetFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{//=(column: IColumn): IContextualMenuItem[]=> {
 
-    debugger;
+
     let utility = new Utils(this.props.context);
     console.log(column);
     let filters = utility.GetFilterValues(column, this.state.listItems, this.ClickFilter);
     this.setState({subMenuItems:filters,contextualMenuProps: null,isPanelOpen:true});
     //return filters;
-  }
+  }*/
 
-  public ClickFilter=(ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem): void=> {
-    debugger;
+ /* public ClickFilter=(ev?: React.MouseEvent<HTMLElement>, item?: IContextualMenuItem): void=> {
+
     //ev && ev.preventDefault();
 
     if (item) {
@@ -368,7 +371,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
             }
       this.setState({ filteredItems: newDocs });
     }
-  }
+  }*/
 
   // one approach of how to control where to have filter menu
   private isFilterable(columnKey: string): boolean {
@@ -707,11 +710,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   public ClickMultiFilter=()=>{
-    console.log( tempArray);
+
     let newColumnMultiFilters={};
     let collectedKeys={};
     let tempstate      =this.state.columnMultiSelectFilters;
     let eleExistsForFilter:boolean=false;
+    let updatedChoiceColumnKeyValues=[];
     for (let key in tempArray) {
       if (tempArray.hasOwnProperty(key)) {
         console.log(`Key: ${key}`);
@@ -719,23 +723,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         /** Get the array associated with the key */
         const array = tempArray[key];
 
-
-        // Iterate through the objects in the array
-       /* for (let i = 0; i < array.length; i++) {
-          const obj1 = array[i];
-          newColumnMultiFilters.push(array[i]);
-          this.state.subMenuItemsForChoiceColumns[key].forEach((obj,index)=>{
-            if(obj.key===array[i].key)
-            {
-             array[i][index].isChecked=true;
-            }
-
-          })
-          debugger;
-        }*/
         array.forEach(eachobj=>{
 
-          this.state.subMenuItemsForChoiceColumns[key].forEach((obj,index)=>{
+          /*this.state.subMenuItemsForChoiceColumns[key].forEach((obj,index)=>{
                     if(obj.key===eachobj.key)
                     {
 
@@ -750,23 +740,57 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
                     }
 
                   });
+                  */
+                   updatedChoiceColumnKeyValues=
+                    this.state.subMenuItemsForChoiceColumns[key].map(obj=>{
+                      if(obj.key===eachobj.key){
+
+                        if(newColumnMultiFilters[key]){
+                          newColumnMultiFilters[key].push(eachobj.name);
+                        }
+                        else{
+                          newColumnMultiFilters[key]=[];
+                          newColumnMultiFilters[key].push(eachobj.name);
+                        }
+
+                        return {...obj,isChecked:eachobj.isChecked};
+                      }
+                      else {
+                        return obj;
+                      }
+                    });
+                    this.setState({subMenuItemsForChoiceColumns:{...this.state.subMenuItemsForChoiceColumns,[key]:updatedChoiceColumnKeyValues}});
+
+
+                  if(eachobj.isChecked==true){
+                    if(collectedKeys[key]){
+                      collectedKeys[key].push(eachobj.key);
+
+                    }
+                    else{
+                      collectedKeys[key]=[];
+                      collectedKeys[key].push(eachobj.key);
+                    }
+                    eleExistsForFilter=true;
+                  }
+
+        });
+        console.log( this.state.filterPredefinedChoiceclmnValues );
         debugger;
-        });
+          /* this.state.subMenuItemsForChoiceColumns[key].forEach(element => {
+              if(element.isChecked==true){
+                if(collectedKeys[key]){
+                  collectedKeys[key].push(element.key);
 
-       this.state.subMenuItemsForChoiceColumns[key].forEach(element => {
-          if(element.isChecked==true){
-            if(collectedKeys[key]){
-              collectedKeys[key].push(element.key);
+                }
+                else{
+                  collectedKeys[key]=[];
+                  collectedKeys[key].push(element.key);
+                }
+                eleExistsForFilter=true;
+              }
 
-            }
-            else{
-              collectedKeys[key]=[];
-              collectedKeys[key].push(element.key);
-            }
-            eleExistsForFilter=true;
-          }
-
-        });
+            });*/
         collectedKeys[key]=eleExistsForFilter?collectedKeys[key]:[];
       }
 
@@ -780,6 +804,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         }
     }
     tempArray={};
+    console.log( this.state.filterPredefinedChoiceclmnValues);
 debugger;
     this.multiSelectFilterApply(this.state.listItems,tempstate);
 
@@ -794,6 +819,7 @@ debugger;
         }
       });
     });*/
+
     let newdrilledItems=[];
     const filterKeys = Object.keys(filters);
     newdrilledItems=products.filter(product => {
@@ -810,7 +836,7 @@ debugger;
 
      let applyFilterIconToColumns=this.state.columns.map(c=>{
     let exists = filterKeys.some(key=>{
-      return (key.includes(c.key) && filters[key].length>0)
+      return (key.includes(c.key) && filters[key].length>0);
     }) ;
 
      return exists?{ ...c,isFiltered:true}:{...c,isFiltered:false};
@@ -821,11 +847,21 @@ console.log(newdrilledItems);
   this.setState({isPanelOpen:false,filteredItems:newdrilledItems,columnMultiSelectFilters:filters,columns:applyFilterIconToColumns});
   }
 
-public clearColumnMultiSelectFilters=(ColumnKeyToClear)=>{
+/*public clearColumnMultiSelectFilters=(ColumnKeyToClear)=>{
   tempArray[ColumnKeyToClear]=this.state.subMenuItems.map(i=>{
     return {...i,isChecked:false};
   });
   this.setState({subMenuItems:tempArray[ColumnKeyToClear],isPanelOpen:true});
+}*/
+public _onResetFiltersClicked=()=>{
+  let columnsReset=this.state.columns.map(c=>{
+   return {...c,isFiltered:false};
+  });
+  console.log(this.state.filterPredefinedChoiceclmnValues);
+  this.setState({columns:columnsReset,filteredItems:this.state.listItems,subMenuItemsForChoiceColumns:this.state.filterPredefinedChoiceclmnValues});
+
+
+
 }
 
   public render(): React.ReactElement<IAthenaDataTableProps> {
@@ -884,6 +920,16 @@ public clearColumnMultiSelectFilters=(ColumnKeyToClear)=>{
                           />
                         }
 
+                      </div>
+                      <div className="ms-Grid-row">
+                      <div className={`ms-Grid-col ms-sm12`}>
+                          <i className="ms-Icon ms-Icon--ClearFilter"
+                          aria-hidden="false"
+                          role="button"
+                          onClick={this._onResetFiltersClicked}
+                          style={{ minWidth: '250px',float: 'right'}} >
+                           </i>
+                        </div>
                       </div>
 
                       <div className={`ms-Grid-col ms-sm12 ms-xl6`} style={{ marginTop: "10px" }}>
@@ -987,7 +1033,7 @@ public clearColumnMultiSelectFilters=(ColumnKeyToClear)=>{
 
 
                                     <PrimaryButton text="Apply" onClick={this.ClickMultiFilter}/>
-                                  {/*  <PrimaryButton text="Clear filters" onClick={(e)=>{this.clearColumnMultiSelectFilters(this.state.subMenuItems[0].data)}}/> */}
+
                                   </Stack>
                                 </Panel>
                                   {!filteredPageItems.length &&

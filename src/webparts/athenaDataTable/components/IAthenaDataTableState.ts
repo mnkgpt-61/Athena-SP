@@ -24,6 +24,7 @@ export interface IAthenaDataTableState {
   subMenuItems?:any[];
   subMenuItemsForChoiceColumns:{};
   columnMultiSelectFilters?:{};
+  filterPredefinedChoiceclmnValues:{};
 
 
 }
