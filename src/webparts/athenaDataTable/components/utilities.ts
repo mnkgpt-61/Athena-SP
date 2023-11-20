@@ -114,42 +114,42 @@ export class Utils {
 
           public GetSortingMenuItems(column: IColumn, onSortColumn: (column: IColumn, isSortedDescending: string) => void): IContextualMenuItem[] {
             let menuItems = [];
-            if (column.data == Number) {
+            if (column.filterAriaLabel == 'SP.Field') {
                 menuItems.push(
                     {
                         key: 'smallToLarger',
                         name: 'Smaller to larger',
                         canCheck: true,
                         checked: column.isSorted && !column.isSortedDescending,
-                        onClick: () => onSortColumn(column, "Desc")
+                        onClick: () => onSortColumn(column,'Asc' )
                     },
                     {
                         key: 'largerToSmall',
                         name: 'Larger to smaller',
                         canCheck: true,
                         checked: column.isSorted && column.isSortedDescending,
-                        onClick: () => onSortColumn(column, "Asc")
+                        onClick: () => onSortColumn(column, 'Desc')
                     }
                 );
             }
-           /* else if (column.data == Date) {
+            else if (column.filterAriaLabel == 'SP.FieldDateTime') {
                 menuItems.push(
                     {
                         key: 'oldToNew',
                         name: 'Older to newer',
                         canCheck: true,
                         checked: column.isSorted && !column.isSortedDescending,
-                        onClick: () => onSortColumn(column, false)
+                        onClick: () => onSortColumn(column, 'Asc')
                     },
                     {
                         key: 'newToOld',
                         name: 'Newer to Older',
                         canCheck: true,
                         checked: column.isSorted && column.isSortedDescending,
-                        onClick: () => onSortColumn(column, true)
+                        onClick: () => onSortColumn(column, 'Desc')
                     }
                 );
-            }*/
+            }
             else
             //(column.data == String)
             // NOTE: in case of 'complex columns like Taxonomy, you need to add more logic'
@@ -160,14 +160,14 @@ export class Utils {
                         name: 'A to Z',
                         canCheck: true,
                         checked: column.isSorted && !column.isSortedDescending,
-                        onClick: () => onSortColumn(column, "Desc")
+                        onClick: () => onSortColumn(column, 'Asc')
                     },
                     {
                         key: 'zToA',
                         name: 'Z to A',
                         canCheck: true,
                         checked: column.isSorted && column.isSortedDescending,
-                        onClick: () => onSortColumn(column, "Asc")
+                        onClick: () => onSortColumn(column, 'Desc')
                     }
                 );
             }

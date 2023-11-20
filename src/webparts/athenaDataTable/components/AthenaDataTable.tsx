@@ -582,11 +582,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     property = column.key;
    // let { sortingFields, sortDirection } = this.state;
    let { sortingFields } = this.state;
-    const isAsc = sortingFields && sortingFields === property && sorDirection === 'asc';
+    const isAsc =/* sortingFields && sortingFields === property && */sorDirection == 'Asc';
     let updateColumns = this.state.columns.map(c => {
       return c.key === property ? { ...c, isSorted: true, isSortedDescending: (isAsc ? false : true) } : { ...c, isSorted: false, isSortedDescending: true };
     });
-    this.setState({ sortDirection: (isAsc ? 'desc' : 'asc'), sortingFields: property, columns: updateColumns });
+    this.setState({ sortDirection: (isAsc ? 'asc' : 'desc'), sortingFields: property, columns: updateColumns });
   }
 
   private _onRenderDetailsHeader: IRenderFunction<IDetailsHeaderProps> = (detailsHeaderProps: IDetailsHeaderProps, defaultRender) => {
