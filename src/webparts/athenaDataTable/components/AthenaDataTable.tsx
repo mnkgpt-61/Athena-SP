@@ -287,15 +287,16 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
   private _getContextualMenuProps=(ev: React.MouseEvent<HTMLElement>, column: IColumn): IContextualMenuProps=> {
 
-   // let utility = new Utils();
-    let items: IContextualMenuItem[] =[]; //= utility.GetSortingMenuItems(column, this._onSortColumn);
+    let utility = new Utils(this.props.context);
+    let items: IContextualMenuItem[] = utility.GetSortingMenuItems(column, this.handleSorting);
+
     if (this.isFilterable(column.key)) {
       items.push({
         key: 'filterBy',
         name: 'Filter by ',// + column.name,
         canCheck: true,
         checked: column.isFiltered,
-        //onClick:()=>{this._GetFilterValues(ev,column)}
+        onClick:()=>{this._GetColumnFilterValues(ev,column);}
        /* subMenuProps: {
 
           items:this._GetFilterValues(column)
@@ -310,8 +311,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       gapSpace: 10,
       isBeakVisible: true,
 
-     // onDismiss: this._onContextualMenuDismissed,
-      onDismiss:()=>{this._GetColumnFilterValues(ev,column);}
+      onDismiss: this._onContextualMenuDismissed,
+     // onDismiss:()=>{}
 
 
     };
@@ -321,10 +322,55 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   private _onContextualMenuDismissed=(ev)=> {
 
     this.setState({
-      contextualMenuProps: null,isPanelOpen:true
+      contextualMenuProps: null//,isPanelOpen:true
     });
   }
+  /**private _onSortColumn(column: IColumn, isSortedDescending: boolean) {
+  column = _.find(this.state.columns, c => c.fieldName === column.fieldName);
+    column.isSortedDescending = isSortedDescending;
+    column.isSorted = true;
 
+    //reset the other columns
+    let modifeidColumns: IColumn[] = this.state.columns;
+    _.map(modifeidColumns, (c: IColumn) => {
+      if (c.fieldName != column.fieldName) {
+        c.isSorted = false;
+        c.isSortedDescending = false;
+      }
+    });
+
+    let modifiedDocs: any = this.state.displayedDocuments;
+
+    modifiedDocs = _.orderBy(
+      modifiedDocs,
+      [(document) => {
+        console.log(document[column.fieldName]);
+        console.log(typeof (document[column.fieldName]));
+
+        if (column.data == Number) {
+          if (document[column.fieldName]) {
+            return parseInt(document[column.fieldName]);
+          }
+          return 0;
+        }
+        if (column.data == Date) {
+          if (document[column.fieldName]) {
+
+            return new Date(document[column.fieldName]);
+          }
+          return new Date(0);
+        }
+
+        return document[column.fieldName];
+      }],
+      [column.isSortedDescending ? "desc" : "asc"]);
+
+    this.setState({
+      displayedDocuments: modifiedDocs,
+      showResetFilters: true,
+      columns: modifeidColumns
+    });
+  }*/
   private _GetColumnFilterValues =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{
 
     console.log(this.state.filterPredefinedChoiceclmnValues);
@@ -532,10 +578,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     );
   }
 
-  private handleSorting = (property: string) => (event: React.MouseEvent<unknown>, column: IColumn) => {
+  private handleSorting = (column:IColumn, sorDirection:string, property?: string) =>/* (event: React.MouseEvent<unknown>, column: IColumn) =>*/ {
     property = column.key;
-    let { sortingFields, sortDirection } = this.state;
-    const isAsc = sortingFields && sortingFields === property && sortDirection === 'asc';
+   // let { sortingFields, sortDirection } = this.state;
+   let { sortingFields } = this.state;
+    const isAsc = sortingFields && sortingFields === property && sorDirection === 'asc';
     let updateColumns = this.state.columns.map(c => {
       return c.key === property ? { ...c, isSorted: true, isSortedDescending: (isAsc ? false : true) } : { ...c, isSorted: false, isSortedDescending: true };
     });
@@ -710,6 +757,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   }
 
   public ClickMultiFilter=()=>{
+
 
     let newColumnMultiFilters={};
     let collectedKeys={};
