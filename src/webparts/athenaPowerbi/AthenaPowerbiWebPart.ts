@@ -25,7 +25,7 @@ import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
 import { LocalStorageCache } from "../../framework/cache/LocalStorageCache";
 import * as ListService from '../../services/ListService';
 import { Constants } from "../../framework/Constants";
-
+import { MSGraphClient } from '@microsoft/sp-http';
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
     pbiVisual: string;
@@ -88,6 +88,8 @@ const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
 const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
+let userID:string;
+
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
@@ -99,6 +101,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private _appInsightsErrorLog: ApplicationInsights;
     private _appInsightsReportLog: ApplicationInsights;
     private webpartName = "AthenaPowerBI";
+    private _graphClient: MSGraphClient;
+    protected GetGraphClient(): Promise<MSGraphClient> {
+      return this._graphClient ? Promise.resolve(this._graphClient) :
+        this.context.msGraphClientFactory.getClient()
+          .then(graphClient => {
+            this._graphClient = graphClient;
+            return graphClient;
+          });
+    }
     // private dataService: ListService.ListService;
     // @ts-ignore
     protected get propertiesMetadata(): IWebPartPropertiesMetadata {
@@ -147,8 +158,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-
-        this._appInsightsErrorLog.trackEvent({ name: 'Athena Power Bi Web Part through error', properties: { email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
+        userID= await this.getUserDetails();
+        this._appInsightsReportLog.trackEvent({ name: 'Repoprt Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -347,10 +358,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
                         if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         }
                         else
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
@@ -360,9 +371,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     // report.on will add an event listener.
                     embeddedreport.on("dataSelected", (event: any) => {
                         if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                         }
-                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                     });
                 });
 
@@ -400,7 +411,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             this._appInsightsErrorLog.trackException({ exception: new Error(error), severityLevel: SeverityLevel.Error, properties: { email: this.context.pageContext.user.email, component: this.webpartName, method: "REPORT RENDER", error, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         }
     }
-
+    private async getUserDetails(): Promise<any> {
+        return this.GetGraphClient()
+        .then(graphClient => {
+            return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
+                .then(response => {
+                    return response.id;
+            });
+    });
+    
+      
+      }
     private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
         let buttonContainer = document.createElement("div");
         buttonContainer.setAttribute("class", "ButtonContainer");
