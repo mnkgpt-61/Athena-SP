@@ -27,4 +27,5 @@ export interface IAthenaDataTableProps {
   peoplePickerField:string;
   groupBy: string;
   enableGrouping:boolean;
+  enableColumnFilter:boolean;
 }
