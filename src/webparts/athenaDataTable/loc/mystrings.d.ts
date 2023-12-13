@@ -22,9 +22,9 @@ declare interface IAthenaDataTableWebPartStrings {
   MultiSelectFieldLabel: string;
   SortingToggleLabel: string;
   SortByLabel: string;
-  GeneralFilteringToggleLabel: string;
-  GeneralFilterByLabel: string;
-  ColumnFilteringToggleLabel:string;
+  GeneralSearchingToggleLabel: string;
+  GeneralSearchByLabel: string;
+  ColumnSearchingToggleLabel:string;
   PaginationLabel: string;
   DownloadAsCSVLabel: string;
   CSVToggleLabel: string;
@@ -84,6 +84,8 @@ declare interface IAthenaDataTableWebPartStrings {
  FieldFilterPeoplePerson:string;
  FieldType:string;
  ItemDetailsChangeStatusText:string;
+ FilterByQuery:string;
+ ColumnFilterToggleLabel:string;
 }
 
 declare module 'AthenaDataTableWebPartStrings' {

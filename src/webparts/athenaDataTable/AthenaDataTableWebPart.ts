@@ -44,6 +44,7 @@ export interface IAthenaDataTableWebPartProps {
   filterByToggle: boolean;
   fieldPeoplePicker: any;
   peoplePickerField:string;
+  enableColumnFilter:boolean;
 }
 
 export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthenaDataTableWebPartProps> {
@@ -170,7 +171,8 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
         filterByToggle:this.properties.filterByToggle,
         peoplePickerField:this.properties.peoplePickerField,
         groupBy:this.properties.groupBy,
-        enableGrouping:this.properties.enableGrouping
+        enableGrouping:this.properties.enableGrouping,
+        enableColumnFilter:this.properties.enableColumnFilter
       }
     );
 
@@ -269,18 +271,18 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
               groupName: strings.FilterConfigurationGroupName,
               isCollapsed: false,
               groupFields: [
-                
+
                 PropertyPaneToggle('individualColumnFilter', {
-                  label: strings.ColumnFilteringToggleLabel,
+                  label: strings.ColumnSearchingToggleLabel,
                   checked: false
-                }),                
+                }),
                 PropertyPaneToggle('enableSearching', {
-                  label: strings.GeneralFilteringToggleLabel,
+                  label: strings.GeneralSearchingToggleLabel,
                   checked: false
                 }),
                 PropertyFieldMultiSelect('searchBy', {
                   key: 'searchBy',
-                  label: strings.GeneralFilterByLabel,
+                  label: strings.GeneralSearchByLabel,
                   disabled: isSearch,
                   options: this._selectedFields,
                   selectedKeys: this.properties.searchBy
@@ -363,7 +365,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                 }),
                 PropertyFieldCollectionData("filterByCollectionData", {
                   key: "filterByQuery",
-                  label: "",
+                  label: strings.FilterByQuery,
                   panelHeader: strings.FilterParameterButtonLabel,
                   manageBtnLabel: strings.FilterParameterButtonLabel,
                   value: this.properties.filterByCollectionData,
@@ -483,8 +485,12 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
                     },
                   ]
                 }),
-              
-               
+                PropertyPaneToggle('enableColumnFilter', {
+                  label: strings.ColumnFilterToggleLabel,
+                  checked: false
+                }),
+
+
               ]
             },
           ]
