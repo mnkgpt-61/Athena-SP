@@ -69,7 +69,6 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
   private _services: SPService = null;
   private _dataTableUtilitiesServices: DataTableUtilities = null;
   private _selection: Selection;
-  private sortByField: string[];
   private checkboxref=React.createRef<HTMLInputElement>();
 
   constructor(props: IAthenaDataTableProps) {
@@ -210,6 +209,9 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         isMultiline: true,
         data: groupedArray,
         filterAriaLabel: f.fieldType,
+        /**If columnfilter enabled, column header has dropdown
+         * otherwise column header is clickable
+          */
         columnActionsMode:this.props.enableColumnFilter?ColumnActionsMode.hasDropdown:ColumnActionsMode.clickable
       }));
 
@@ -301,7 +303,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       onDismiss: this._onContextualMenuDismissed,
     };
   }
-
+/**
+ * @param columnKey
+ * @returns true for multichoice and choice columns other false
+ */
   private isFilterable(columnKey: string): boolean {
     return (columnKey == "SP.FieldMultiChoice" || columnKey == "SP.FieldChoice");
   }
@@ -311,6 +316,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       columnMultiSelectFilterMenu: null
     });
   }
+  /**
+   * @param ev
+   * @param column column data for fetching choice column predefinedvalues
+   */
   private _GetColumnFilterValuesForPanel =(ev: React.MouseEvent<HTMLElement>, column: IColumn)=>{
     if(column.filterAriaLabel == "SP.FieldMultiChoice" || column.filterAriaLabel == "SP.FieldChoice"){
       this.setState({
@@ -394,7 +403,10 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     this.setState({ searchText: event.target.value });
   }
 
-
+  /**
+   * column level multi select filter
+   * collect all filters
+   */
   public onApplyColumnMultiSelectFilter = () => {
 
     let collectedData = {};
@@ -452,6 +464,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     this.executeMultiSelectFilter(this.state.listItems, tempColumnCollectedFilters);
 
   }
+  /**
+   *
+   * @param products Items to filter
+   * @param msFilters multiselect filter values  to apply
+   */
   public executeMultiSelectFilter = (products, msFilters) => {
     let newdrilledItems = [];
     const filterKeys = Object.keys(msFilters);
@@ -638,7 +655,11 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       />;
     }
   }
-
+ /** column search: Collect search values from columns to apply
+  * @param propertyName  column name or key
+  * @param propertyValue search value
+  * @param columnType column filed type either text, choice etc.,.
+  */
   public filterColumnListItems = (propertyName: string, propertyValue: string, columnType) => {
     try {
       let isNewFilter: boolean = true;
@@ -669,6 +690,12 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
     }
   }
 
+  /**
+   *
+   * @param itemsToRefine  items to search
+   * @param newFilters collection search texts to apply
+   * @param isFromClearFilter boolean to clear column search
+   */
   public filterListItemsByColumnsFilter = (itemsToRefine: any[], newFilters: IColumnFilter[], isFromClearFilter?: boolean) => {
 
     if (this.props.individualColumnFilter) {
