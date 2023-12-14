@@ -276,7 +276,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       });
     }
     if (column.columnActionsMode == ColumnActionsMode.clickable) {
-      return this.props.sortBy && this.props.sortBy.filter(field => field === column.key).length ? this.handleSorting(column/*column.key as string*/) : undefined;
+      return this.props.sortBy && this.props.sortBy.filter(field => field === column.key).length ? this.handleSorting(column) : undefined;
     }
   }
 
@@ -544,8 +544,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
         sortFn = (a, b) => ((a[sortingFields].localeCompare(b[sortingFields], undefined, { sensitivity: 'base' }))) * isAsc;
         break;
     }
-    listItems.sort(sortFn);
-    return listItems;
+    let sortedItems=[...listItems].sort(sortFn);
+    return sortedItems;
   }
 
   private sortGroupingItems(listItems: any[]) {
@@ -616,7 +616,8 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
       columns: columnsReset,
       filteredItems: this.state.listItems,
       columnMultiSelectFilterValues: this.state.columnMultiSelectFilterPredefinedValues,
-      columnMultiSelectFilters: {}
+      columnMultiSelectFilters: {},
+      sortingFields:''
      });
   }
   private _onRenderDetailsHeader: IRenderFunction<IDetailsHeaderProps> = (detailsHeaderProps: IDetailsHeaderProps, defaultRender) => {
