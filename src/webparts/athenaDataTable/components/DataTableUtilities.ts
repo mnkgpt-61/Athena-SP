@@ -75,6 +75,9 @@ export class DataTableUtilities {
                 }
             );
         }
+        else if(column.filterAriaLabel ==  'SP.FieldMultiLineText'){
+            menuItems = [];
+        }
         else
         {
             menuItems.push(
