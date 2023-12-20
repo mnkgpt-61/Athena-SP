@@ -1,3 +1,5 @@
+
+import { IContextualMenuProps } from "office-ui-fabric-react/lib/ContextualMenu";
 import { IColumn, IGroup } from "office-ui-fabric-react/lib/DetailsList";
 
 export interface IAthenaDataTableState {
@@ -13,11 +15,16 @@ export interface IAthenaDataTableState {
   pageOfItems: any[];
   sortDirection: 'asc' | 'desc';
   selectionDetails:any;
-  selectedItem: any;  
-  openDialog: boolean;  
+  selectedItem: any;
+  openDialog: boolean;
   columnFilters:IColumnFilter[];
   filteredItems:any[];
-  
+  columnMultiSelectFilterMenu?:IContextualMenuProps;
+  isPanelOpen?:boolean;
+  columnMultiSelectFilterValues?:{};
+  columnMultiSelectFilterPanelItems?:any[];
+  columnMultiSelectFilters?:{};
+  columnMultiSelectFilterPredefinedValues?:{};
 }
 export interface IColumnFilter {
   columnName: string;

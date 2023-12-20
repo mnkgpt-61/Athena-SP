@@ -10,9 +10,9 @@ define([], function () {
     "MultiSelectFieldLabel": "Select list fields",
     "SortingToggleLabel": "Enable Sort",
     "SortByLabel": "Default Sort By",
-    "GeneralFilteringToggleLabel": "General search",
-    "GeneralFilterByLabel": "Default search By",
-    "ColumnFilteringToggleLabel":"Column search",
+    "GeneralSearchingToggleLabel": "General search",
+    "GeneralSearchByLabel": "Default search By",
+    "ColumnSearchingToggleLabel":"Column search",
     "PaginationLabel": "Enable Pagination",
     "DownloadAsCSVLabel": "CSV",
     "CSVToggleLabel": "Enable CSV",
@@ -68,7 +68,7 @@ define([], function () {
     "FieldConditionGE": "ge",
     "FieldConditionLT": "lt",
     "FieldConditionLE": "le",
-    "FilterByFieldLabel":"Enable Filter",
+    "FilterByFieldLabel":"General Filter",
     "FieldFilterValue": "Enter filter value",
     "FieldOpeartor": "Operator",
     "FieldType":"Field Type",
@@ -84,5 +84,7 @@ define([], function () {
   "StatusChangeSubTitle":"Status Changed successfully",
   "StatusOnWaiting":"On Waiting List",
   "ItemDetailsChangeStatusText": "Please find selected user details for changing registration status",
+  "FilterByQuery":"Filter By (Query)",
+  "ColumnFilterToggleLabel":"Column Filter(Multi Select)"
   }
 });
