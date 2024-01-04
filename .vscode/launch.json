@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "configurations": [{
       "name": "Local workbench",
-      "type": "pwa-chrome",
+      "type": "msedge",
       "request": "launch",
       "webRoot": "${workspaceRoot}",
       "sourceMaps": true,
