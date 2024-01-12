@@ -8,7 +8,6 @@ require('./Calendar.module.scss');
 import styles from './EventCalendar.module.scss';
 import { ActionButton, DatePicker, DocumentCard, DocumentCardTitle, Dropdown, FocusZone, HoverCard, HoverCardType, IDatePickerStyles, IDropdownOption,  IIconProps, Icon, Stack } from "office-ui-fabric-react";
 import { ICalendarEvent } from "../../models/ICalendarEvent";
-import DOMPurify from 'dompurify';
 import { AgendaView } from "./CustomAgendaView";
 import * as strings from "AthenaEventsWebPartStrings";
 

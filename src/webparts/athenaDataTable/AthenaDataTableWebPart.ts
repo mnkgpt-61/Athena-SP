@@ -58,7 +58,7 @@ export default class AthenaDataTableWebPart extends BaseClientSideWebPart<IAthen
   public onInit(): Promise<void> {
     return super.onInit().then(_ => {
       sp.setup({
-        spfxContext: this.context
+        spfxContext: this.context as any
       });
       this._services = new SPService(this.context);
     });

@@ -6,7 +6,6 @@ import { IEventCardProps } from ".";
 import { DateBox, DateBoxSize } from "../DateBox";
 import styles from "./EventCard.module.scss";
 import { Text } from "@microsoft/sp-core-library";
-import DOMPurify from 'dompurify';
 
 
 /**

@@ -1,11 +1,11 @@
 import { IPropertyPaneDropdownOption } from "@microsoft/sp-property-pane";
 import { WebPartContext } from "@microsoft/sp-webpart-base";
-import { sp, Web } from '@pnp/sp/presets/all';
+import {  sp,Web } from '@pnp/sp/presets/all';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 export class SPService {
     constructor(private context: WebPartContext) {
         sp.setup({
-            spfxContext: this.context
+            spfxContext: this.context as any
         });
     }
     public getSitelistNames(defaultKeyText: string, defaultKey: string, siteUrl: any): Promise<IPropertyPaneDropdownOption[]> {

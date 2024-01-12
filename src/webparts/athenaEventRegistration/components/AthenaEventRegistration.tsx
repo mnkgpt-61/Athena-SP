@@ -2,8 +2,7 @@ import * as React from 'react';
 import styles from './AthenaEventRegistration.module.scss';
 import { IAthenaEventRegistrationProps } from './IAthenaEventRegistrationProps';
 import { IAthenaEventRegistrationState } from "./IAthenaEventRegistrationState";
-import DOMPurify from "dompurify";
-import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClient } from '@microsoft/sp-http';
+import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions, MSGraphClientV3 } from '@microsoft/sp-http';
 import * as strings from 'AthenaEventRegistrationWebPartStrings';
 import * as moment from "moment-timezone";
 import { ApplicationInsights, SeverityLevel } from '@microsoft/applicationinsights-web';
@@ -19,6 +18,7 @@ const IconControl = React.lazy(() => import('office-ui-fabric-react/lib/Icon').t
 const SpinnerControl = React.lazy(() => import('office-ui-fabric-react/lib/Spinner').then(({ Spinner }) => ({ default: Spinner })));
 
 import { css } from 'office-ui-fabric-react/lib/Utilities';
+import * as DOMPurify from 'dompurify';
 const blockOverlayClick = {
   isBlocking: true,
 };
@@ -303,10 +303,10 @@ export default class AthenaEventRegistration extends React.Component<IAthenaEven
     }
   }
 
-  private _graphClient: MSGraphClient;
-  protected GetGraphClient(): Promise<MSGraphClient> {
+  private _graphClient: MSGraphClientV3;
+  protected GetGraphClient(): Promise<MSGraphClientV3> {
     return this._graphClient ? Promise.resolve(this._graphClient) :
-      this.props.context.msGraphClientFactory.getClient()
+      this.props.context.msGraphClientFactory.getClient("3")
         .then(graphClient => {
           this._graphClient = graphClient;
           return graphClient;

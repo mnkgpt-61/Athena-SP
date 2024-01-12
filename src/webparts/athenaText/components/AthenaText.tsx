@@ -2,7 +2,7 @@ import * as React from 'react';
 import styles from './AthenaText.module.scss';
 import { IAthenaTextProps } from './IAthenaTextProps';
 import { escape } from '@microsoft/sp-lodash-subset';
-import DOMPurify from 'dompurify';
+import * as DOMPurify from 'dompurify';
 
 export default class AthenaText extends React.Component<IAthenaTextProps, {}> {
   public render(): React.ReactElement<IAthenaTextProps> {
