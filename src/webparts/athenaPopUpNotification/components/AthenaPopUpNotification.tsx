@@ -5,7 +5,7 @@ import { IAthenaPopUpNotificationState } from './IAthenaPopUpNotificationState';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { LocalStorageCache } from '../../../framework/cache/LocalStorageCache';
 import * as DOMPurify from 'dompurify';
-const DialogControl = React.lazy(() => import('office-ui-fabric-react/lib/Dialog').then(({ Dialog }) => ({ default: Dialog })));
+const DialogControl = React.lazy(() => import('@fluentui/react').then(({ Dialog }) => ({ default: Dialog })));
 
 export default class AthenaPopUpNotification extends React.Component<IAthenaPopUpNotificationProps, IAthenaPopUpNotificationState> {
   constructor(props: IAthenaPopUpNotificationProps,) {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { PrimaryButton, DefaultButton } from 'office-ui-fabric-react/lib/Button';
+import { PrimaryButton, DefaultButton } from '@fluentui/react/lib/Button';
 import styles from "./DatatablePagination.module.scss";
 import { isEqual } from "lodash";
 

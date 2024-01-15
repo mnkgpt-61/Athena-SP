@@ -1,6 +1,6 @@
 
-import { IContextualMenuProps } from "office-ui-fabric-react/lib/ContextualMenu";
-import { IColumn, IGroup } from "office-ui-fabric-react/lib/DetailsList";
+import { IContextualMenuProps } from "@fluentui/react/lib/ContextualMenu";
+import { IColumn, IGroup } from "@fluentui/react/lib/DetailsList";
 
 export interface IAthenaDataTableState {
   listItems: any[];

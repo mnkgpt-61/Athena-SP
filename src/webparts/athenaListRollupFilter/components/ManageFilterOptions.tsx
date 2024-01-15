@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField } from 'office-ui-fabric-react';
+import { Callout, DefaultButton, ActionButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField } from '@fluentui/react';
 import * as styles from './ManageFilterOptions.module.scss';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import { Guid } from '@microsoft/sp-core-library';
