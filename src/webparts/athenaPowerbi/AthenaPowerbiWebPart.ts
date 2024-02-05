@@ -1,5 +1,5 @@
 //
-// Overall documentation for embedding PowerBI using JavaScript SDK 
+// Overall documentation for embedding PowerBI using JavaScript SDK
 //
 // https://docs.microsoft.com/en-us/javascript/api/overview/powerbi/
 //
@@ -313,7 +313,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     this.domElement.insertBefore(this.setBtnContainer(embeddedreport), this.domElement.children[0]);
                 }
                 else {
-                    if (document.querySelector("button[id='fullScreenPowerBiBtn']") !== null) {
+                    if (document.querySelector("button[sid='fullScreenPowerBiBtn']") !== null) {
                         document.querySelector("button[id='fullScreenPowerBiBtn']").remove();
                     }
                 }
@@ -322,10 +322,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     // [loaded] initiator
                     let lc = document.getElementById(this.loadingId + this.instanceId);
                     lc.style.display = "none";
+
                     embeddedreport.off("loaded");
                 });
 
                 embeddedreport.on("rendered", async (revent: any) => {
+                    console.log(embeddedreport.arePersistentFiltersApplied());
                     this.visualsByReportPageList.length = 0;
                     await embeddedreport.getPages().then((pages) => {
                         return pages[0].getVisuals().then((visuals) => (visuals.forEach(d => {
@@ -419,8 +421,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     return response.id;
             });
     });
-    
-      
+
+
       }
     private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
         let buttonContainer = document.createElement("div");
@@ -814,6 +816,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             layoutType: models.LayoutType.Master,   //Set layout type not to mobile
             pageName: Utilities.IsNullOrEmpty(report.pageName) ? undefined : report.pageName,
             settings: {
+                persistentFiltersEnabled: true,
                 personalBookmarksEnabled: true,
                 panes: {
                     pageNavigation: {
