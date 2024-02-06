@@ -37,7 +37,6 @@ export default class AthenaAlertsWebPart extends AthenaBaseWebPart<IAthenaAlerts
     }
 
     public async render(): Promise<void> {
-        console.log("After 1.18.2 Upgrade");
         if (this.displayMode == DisplayMode.Edit) {
             if (this.properties.listName) {
                 // If listname is configured, WebPart is ready - show a placeholder for content editor to be able to see it

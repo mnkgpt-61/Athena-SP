@@ -76,7 +76,6 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   private favoritesList;
   private _appInsightsErrorLog: ApplicationInsights;
   protected async onInit(): Promise<void> {
-    console.log("After 1.18.2 Upgrade");
     this.properties.updateViewLikes = true;
     this.properties.updateViewLinkInfo = null;
     const localCache = new LocalStorageCache();
