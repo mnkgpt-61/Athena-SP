@@ -1,6 +1,6 @@
 // PnP, React and Fluent UI
 import * as React from 'react';
-import { Dropdown } from 'office-ui-fabric-react/lib/Dropdown';
+import { Dropdown } from '@fluentui/react/lib/Dropdown';
 
 // Athena imports
 import { IListRollupFilterControlProps } from './IListRollupFilterControlProps';

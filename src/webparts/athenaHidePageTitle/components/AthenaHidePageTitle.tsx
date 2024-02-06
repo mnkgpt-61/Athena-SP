@@ -1,9 +1,9 @@
 import * as React from 'react';
 import styles from './AthenaHidePageTitle.module.scss';
 import { IAthenaHidePageTitleProps } from './IAthenaHidePageTitleProps';
-import { Breadcrumb, IBreadcrumbItem } from 'office-ui-fabric-react/lib/Breadcrumb';
+import { Breadcrumb, IBreadcrumbItem } from '@fluentui/react/lib/Breadcrumb';
 import { SPHttpClient,SPHttpClientResponse } from "@microsoft/sp-http";
-import { Icon } from 'office-ui-fabric-react/lib/Icon';
+import { Icon } from '@fluentui/react/lib/Icon';
 export interface IPage {
   ID: number;
   Title: string;

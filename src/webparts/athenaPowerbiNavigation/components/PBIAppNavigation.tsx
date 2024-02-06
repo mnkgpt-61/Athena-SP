@@ -1,5 +1,4 @@
 // PnP and React
-import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
 import * as React from 'react';
 
@@ -11,6 +10,7 @@ import { INavigationDataReturn } from '../../../models/INavigationDataReturn';
 import { Constants } from '../../../framework/Constants';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import styles from './PBIAppNav.module.scss';
+import { IDropdownOption } from "@fluentui/react/lib/components/Dropdown";
 
 export interface IPBIAppNavProps {
   navigationItems: any[];

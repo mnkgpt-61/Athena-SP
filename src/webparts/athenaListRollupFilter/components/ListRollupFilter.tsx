@@ -1,5 +1,5 @@
 // PnP and React
-import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
+import { IDropdownOption } from '@fluentui/react/lib/Dropdown';
 import { Placeholder } from "@pnp/spfx-controls-react/lib/Placeholder";
 import * as React from 'react';
 

@@ -15,7 +15,7 @@ import { PropertyFieldNumber } from "@pnp/spfx-property-controls/lib/PropertyFie
 import { ThemeProvider, ThemeChangedEventArgs, IReadonlyTheme } from '@microsoft/sp-component-base';
 import { ICalendarService } from '../../models/ICalendarService';
 import { SharePointCalendarService } from '../../services/SharepointCalendarService/SharepointCalendar';
-import { IDropdown, IDropdownOption } from 'office-ui-fabric-react';
+import { IDropdown, IDropdownOption } from '@fluentui/react';
 export interface IAthenaEventsWebPartProps {
   ListName: string;
   listId: string;
