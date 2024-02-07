@@ -119,7 +119,6 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async onInit(): Promise<void> {
-        console.log("After 1.18.2 Upgrade");
         const localCache = new LocalStorageCache();
         let aiErrorLogConnectionstring = localCache.get(Constants.workspaceAIErrorLogConnectionstring + this.context.pageContext.web.absoluteUrl.split("sites/")[1]);
         if (aiErrorLogConnectionstring == null) {
