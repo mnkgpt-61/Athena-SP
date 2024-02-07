@@ -197,6 +197,7 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
   }
 
   private onclickHeartIconBtn(e) {
+    debugger;
     this.getSavedInsights()
       .then(saved => {
         let favorites = saved.value.filter(p => p.fields.AthenaUser == this.context.pageContext.user.loginName.toLowerCase());
@@ -239,13 +240,14 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
           graphClient.api('/sites/' + this.context.pageContext.site.id + '/lists/' + "MyFavorites" + '/items?expand=fields')
             .header('Content-Type', 'application/json')
             .version("v1.0")
-            .get((error, result, success) => {
+            .get((error, result ) => {
+              if (result) {
+                resolve(result);
+              }
               if (error) {
                 reject(console.log("Failed to get the item"));
               }
-              if (success) {
-                resolve(result);
-              }
+             
             });
         });
     });
