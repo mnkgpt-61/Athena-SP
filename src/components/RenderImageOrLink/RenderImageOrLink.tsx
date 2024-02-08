@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Utilities } from '../../framework/Utilities';
-import { Link } from 'office-ui-fabric-react/lib/Link';
-import { Image,ImageFit } from 'office-ui-fabric-react/lib/Image';
+import { Link } from '@fluentui/react/lib/Link';
+import { Image,ImageFit } from '@fluentui/react/lib/Image';
 
 interface IImageOrLinkProps {
     url: string;

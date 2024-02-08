@@ -16,6 +16,7 @@ solution
 temp
 *.sppkg
 release
+.heft
 
 # Coverage directory used by tools like istanbul
 coverage

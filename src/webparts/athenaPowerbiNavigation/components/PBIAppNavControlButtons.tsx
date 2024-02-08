@@ -1,12 +1,9 @@
 // PnP, React and Fluent UI
-import { PrimaryButton } from 'office-ui-fabric-react/lib/Button';
-import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
-import { IStackItemStyles, IStackStyles, IStackTokens, Stack } from 'office-ui-fabric-react/lib/Stack';
 import * as React from 'react';
-
 // Athena imports
 import { IPBIAppNavControlProps } from './IPBIAppNavControlProps';
 import styles from './PBIAppNav.module.scss';
+import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption } from '@fluentui/react';
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];

@@ -1,6 +1,6 @@
 import * as React from 'react';  
-import { Dialog, DialogFooter, DialogType } from 'office-ui-fabric-react/lib/Dialog';  
-import { DefaultButton} from 'office-ui-fabric-react/lib/Button';  
+import { Dialog, DialogFooter, DialogType } from '@fluentui/react/lib/Dialog';  
+import { DefaultButton} from '@fluentui/react/lib/Button';  
 import styles from './DetailsDialog.module.scss';  
   
 export interface DetailsDialogProps {  

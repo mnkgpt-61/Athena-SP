@@ -9,7 +9,7 @@ import removeClass from 'dom-helpers/removeClass';
 import scrollbarSize from 'dom-helpers/scrollbarSize';
 
 
-function rangeFunc(start, end, unit = 'day') {
+function rangeFunc(start, end, unit) {
   let current = start;
   const days = [];
   while (dates.lte(current, end, unit)) {

@@ -2,12 +2,17 @@
   "@microsoft/generator-sharepoint": {
     "isCreatingSolution": false,
     "environment": "spo",
-    "version": "1.14.0",
+    "version": "1.18.2",
     "libraryName": "athena-customizations",
     "libraryId": "fc9a1beb-702a-46a3-9d45-72d26dcae6c7",
     "packageManager": "npm",
     "isDomainIsolated": false,
     "plusBeta": false,
-    "componentType": "webpart"
+    "componentType": "webpart",
+    "nodeVersion": "18.19.0",
+    "sdkVersions": {
+      "@microsoft/teams-js": "2.12.0",
+      "@microsoft/microsoft-graph-client": "3.0.2"
+    }
   }
 }

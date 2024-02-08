@@ -1,5 +1,5 @@
 
-import { MSGraphClient } from '@microsoft/sp-http';
+import { MSGraphClientV3 } from '@microsoft/sp-http';
 import { WebPartContext } from '@microsoft/sp-webpart-base';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { IPageData, IExternalAPIData, ILikeCountRecord, ISitePageRecord, IFileInfoRecord, IWebPageRecord, IPageAdapter } from '../models/IPageData';
@@ -78,10 +78,10 @@ export class SharepointPageDataService {
     }
 
     // Singleton
-    private _graphClient: MSGraphClient;
-    protected GetGrafClient(): Promise<MSGraphClient> {
+    private _graphClient: MSGraphClientV3;
+    protected GetGrafClient(): Promise<MSGraphClientV3> {
         return this._graphClient? Promise.resolve(this._graphClient) :
-            this.webPartContext.msGraphClientFactory.getClient()
+            this.webPartContext.msGraphClientFactory.getClient("3")
             .then(graphClient => {
                 this._graphClient = graphClient;
                 return graphClient;

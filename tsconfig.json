@@ -1,7 +1,8 @@
 {
-  "extends": "./node_modules/@microsoft/rush-stack-compiler-3.9/includes/tsconfig-web.json",
+  "extends": "./node_modules/@microsoft/rush-stack-compiler-4.7/includes/tsconfig-web.json",
   "compilerOptions": {
-    "target": "es5",
+    "target": "ES6",
+    "noImplicitAny": false,
     "forceConsistentCasingInFileNames": true,
     "module": "esnext",
     "moduleResolution": "node",
@@ -19,11 +20,10 @@
       "./node_modules/@microsoft"
     ],
     "types": [
-      "webpack-env",
-      "@types/jest"
+      "webpack-env"
     ],
     "lib": [
-      "es5",
+      "ES6",
       "dom",
       "es2015.collection",
       "es2015.promise"
@@ -33,5 +33,5 @@
     "src/**/*.ts",
     "src/**/*.tsx"
   ],
-  "exclude": []
+  "exclude": ["src/framework/tests"]
 }

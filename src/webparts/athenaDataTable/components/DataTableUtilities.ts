@@ -1,4 +1,4 @@
-import { IColumn, IContextualMenuItem } from "office-ui-fabric-react";
+import { IColumn, IContextualMenuItem } from "@fluentui/react";
 import { WebPartContext } from "@microsoft/sp-webpart-base";
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 
