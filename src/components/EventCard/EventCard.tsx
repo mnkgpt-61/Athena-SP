@@ -1,12 +1,12 @@
 import * as strings from "AthenaEventsWebPartStrings";
 import * as moment from "moment-timezone";
-import { ActionButton, DocumentCard, DocumentCardType, FocusZone, css, DocumentCardTitle, IIconProps } from "office-ui-fabric-react";
+
 import * as React from "react";
 import { IEventCardProps } from ".";
 import { DateBox, DateBoxSize } from "../DateBox";
 import styles from "./EventCard.module.scss";
 import { Text } from "@microsoft/sp-core-library";
-import DOMPurify from 'dompurify';
+import { IIconProps, css, DocumentCard, DocumentCardType, ActionButton, FocusZone, DocumentCardTitle } from "@fluentui/react";
 
 
 /**

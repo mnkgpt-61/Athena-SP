@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Persona, PersonaSize } from 'office-ui-fabric-react/lib/Persona';
+import { Persona, PersonaSize } from '@fluentui/react/lib/Persona';
 import { Utilities } from '../../framework/Utilities';
 interface IProfilePicProps {
     loginName: string;

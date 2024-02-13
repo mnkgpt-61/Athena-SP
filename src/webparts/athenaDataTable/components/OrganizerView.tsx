@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as strings from 'AthenaDataTableWebPartStrings';
-import { ChoiceGroup, Dialog, DialogFooter, DialogType, PrimaryButton, Spinner, SpinnerSize, TextField } from 'office-ui-fabric-react';
+import { ChoiceGroup, Dialog, DialogFooter, DialogType, PrimaryButton, Spinner, SpinnerSize, TextField } from '@fluentui/react';
 import * as EventService from '../../../services/Eventservice';
 import { SPService } from '../../../services/SPService';
 import { RenderImageOrLink } from '../../../components/RenderImageOrLink/RenderImageOrLink';

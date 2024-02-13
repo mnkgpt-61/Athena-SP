@@ -2,7 +2,7 @@
 import { Version } from '@microsoft/sp-core-library';
 import { SPHttpClient, SPHttpClientResponse, ODataVersion } from '@microsoft/sp-http';
 import { IPropertyPaneConfiguration, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
-import { MSGraphClient } from '@microsoft/sp-http';
+import { MSGraphClientV3 } from '@microsoft/sp-http';
 
 // Dynamic WebPart Connections
 import { DynamicProperty } from '@microsoft/sp-component-base';
@@ -186,10 +186,10 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
     }
   }
 
-  private _graphClient: MSGraphClient;
-  protected GetGraphClient(): Promise<MSGraphClient> {
+  private _graphClient: MSGraphClientV3;
+  protected GetGraphClient(): Promise<MSGraphClientV3> {
     return this._graphClient ? Promise.resolve(this._graphClient) :
-      this.context.msGraphClientFactory.getClient()
+      this.context.msGraphClientFactory.getClient("3")
         .then(graphClient => {
           this._graphClient = graphClient;
           return graphClient;
@@ -240,12 +240,13 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
             .header('Content-Type', 'application/json')
             .version("v1.0")
             .get((error, result, success) => {
+               if (result) {
+                resolve(result);
+              }
               if (error) {
                 reject(console.log("Failed to get the item"));
               }
-              if (success) {
-                resolve(result);
-              }
+             
             });
         });
     });
@@ -258,11 +259,11 @@ export default class AthenaListRollupWebPart extends AthenaBaseHandlebarWebPart<
             .header('Content-Type', 'application/json')
             .version("v1.0")
             .get((error, result, success) => {
+              if (result) {
+                resolve(result);
+              }
               if (error) {
                 reject(console.log("Failed to get the page item"));
-              }
-              if (success) {
-                resolve(result);
               }
             });
         });

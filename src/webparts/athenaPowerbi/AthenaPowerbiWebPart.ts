@@ -25,7 +25,7 @@ import { IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
 import { LocalStorageCache } from "../../framework/cache/LocalStorageCache";
 import * as ListService from '../../services/ListService';
 import { Constants } from "../../framework/Constants";
-import { MSGraphClient } from '@microsoft/sp-http';
+import { MSGraphClientV3 } from '@microsoft/sp-http';
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
     pbiVisual: string;
@@ -101,10 +101,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private _appInsightsErrorLog: ApplicationInsights;
     private _appInsightsReportLog: ApplicationInsights;
     private webpartName = "AthenaPowerBI";
-    private _graphClient: MSGraphClient;
-    protected GetGraphClient(): Promise<MSGraphClient> {
+    private _graphClient: MSGraphClientV3;
+    protected GetGraphClient(): Promise<MSGraphClientV3> {
       return this._graphClient ? Promise.resolve(this._graphClient) :
-        this.context.msGraphClientFactory.getClient()
+        this.context.msGraphClientFactory.getClient("3")
           .then(graphClient => {
             this._graphClient = graphClient;
             return graphClient;
@@ -159,6 +159,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
         userID= await this.getUserDetails();
+        console.log("Upgrade to 1.18.2");
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {

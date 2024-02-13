@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { DefaultButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField,IDropdownOption, Dropdown} from 'office-ui-fabric-react';
+import { DefaultButton, mergeStyleSets, PrimaryButton, Modal, IconButton, createTheme, ITheme, TextField,IDropdownOption, Dropdown} from '@fluentui/react';
 import * as styles from './ManageOptions.module.scss';
 import * as strings from 'AthenaPowerbiNavigationWebPartStrings';
 import { Guid } from '@microsoft/sp-core-library';

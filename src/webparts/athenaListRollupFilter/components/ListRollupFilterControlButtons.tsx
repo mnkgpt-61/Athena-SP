@@ -7,10 +7,10 @@ import { IListRollupFilterControlProps } from './IListRollupFilterControlProps';
 import { Constants } from '../../../framework/Constants';
 import * as strings from 'AthenaListRollupFilterWebPartStrings';
 import styles from './ListRollupFilter.module.scss';
-import { IStackItemStyles, IStackStyles, IStackTokens, Stack } from 'office-ui-fabric-react/lib/Stack';
-import { PrimaryButton } from 'office-ui-fabric-react/lib/Button';
-import { IDropdownOption } from 'office-ui-fabric-react/lib/Dropdown';
-import { Label } from 'office-ui-fabric-react/lib/Label';
+import { IStackItemStyles, IStackStyles, IStackTokens, Stack } from '@fluentui/react/lib/Stack';
+import { PrimaryButton } from '@fluentui/react/lib/Button';
+import { IDropdownOption } from '@fluentui/react/lib/Dropdown';
+import { Label } from '@fluentui/react/lib/Label';
 
 export interface ListRollupFilterControlButtonsState {
   ActiveButtons: string[];

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Version } from '@microsoft/sp-core-library';
-import { MSGraphClient } from '@microsoft/sp-http';
+import { MSGraphClientV3 } from '@microsoft/sp-http';
 import * as MicrosoftGraph from '@microsoft/microsoft-graph-types';
 import { IPropertyPaneConfiguration, PropertyPaneTextField, PropertyPaneDropdown, IPropertyPaneDropdownOption, PropertyPaneSlider, PropertyPaneToggle } from '@microsoft/sp-property-pane';
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
@@ -183,10 +183,10 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
         }});
       }
 
-  private _graphClient: MSGraphClient;
-  protected GetGraphClient(): Promise<MSGraphClient> {
+  private _graphClient: MSGraphClientV3;
+  protected GetGraphClient(): Promise<MSGraphClientV3> {
       return this._graphClient? Promise.resolve(this._graphClient) :
-          this.context.msGraphClientFactory.getClient()
+          this.context.msGraphClientFactory.getClient("3")
           .then(graphClient => {
               this._graphClient = graphClient;
               return graphClient;

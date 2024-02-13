@@ -3,14 +3,13 @@ import { IEventCalendarProps } from "./IEventCalendarProps";
 import * as moment from "moment-timezone";
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { Calendar as MyCalendar, momentLocalizer } from 'react-big-calendar';
-import { Customizer} from "office-ui-fabric-react/lib/Utilities";
 require('./Calendar.module.scss');
 import styles from './EventCalendar.module.scss';
-import { ActionButton, DatePicker, DocumentCard, DocumentCardTitle, Dropdown, FocusZone, HoverCard, HoverCardType, IDatePickerStyles, IDropdownOption,  IIconProps, Icon, Stack } from "office-ui-fabric-react";
+import { ActionButton, DatePicker, DocumentCard, DocumentCardTitle, Dropdown, FocusZone, HoverCard, HoverCardType, IDatePickerStyles, IDropdownOption,  IIconProps, Icon, Stack } from "@fluentui/react";
 import { ICalendarEvent } from "../../models/ICalendarEvent";
-import DOMPurify from 'dompurify';
 import { AgendaView } from "./CustomAgendaView";
 import * as strings from "AthenaEventsWebPartStrings";
+import { Customizer } from "@fluentui/react";
 
 export interface IEventCalendarState {
   eventData: ICalendarEvent[];
