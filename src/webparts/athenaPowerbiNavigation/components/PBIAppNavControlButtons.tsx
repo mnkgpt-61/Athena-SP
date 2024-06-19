@@ -79,6 +79,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
                 <PrimaryButton
                   id={element.key}
                   disabled={false}
+                  title={element.controlTooltip}
                   checked={this.state.ActiveButtons.indexOf(element.key) >= 0}
                   onClick={(e) => { this.onClick(e, element, element.key); }}
                   className={this.state.ActiveButtons.indexOf(element.key) >= 0 ? styles.buttonSelected : styles.button}>

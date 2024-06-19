@@ -3,7 +3,7 @@ import { Version } from '@microsoft/sp-core-library';
 import { IPropertyPaneConfiguration, PropertyPaneDropdown } from '@microsoft/sp-property-pane';
 
 // https://docs.microsoft.com/en-us/sharepoint/dev/spfx/dynamic-data
-//Imports For Dynamic Data 
+//Imports For Dynamic Data
 import { IDynamicDataPropertyDefinition, IDynamicDataCallables } from '@microsoft/sp-dynamic-data';
 import { DynamicProperty } from '@microsoft/sp-component-base';
 
@@ -95,14 +95,14 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
         context:this.context
       }
     );
-   
+
     ReactDom.render(element, this.domElement);
     let appNavigationElement = document.querySelector("[class^='ListRollupFilter']");
     if (appNavigationElement) {
         const allButtons = appNavigationElement.getElementsByTagName("button");
         if (allButtons && allButtons[0]) {
             allButtons[0].click();
-            console.log("Button clicked2: "); 
+            console.log("Button clicked2: ");
         }
     }
   }
@@ -183,7 +183,13 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                           })
                         );
                       }
-                    }
+                    },
+                    {
+                      id: "ButtonDescription",
+                      title: strings.PanelElementDescription,
+                      type: CustomCollectionFieldType.string,
+                      required: false,
+                    },
                   ],
                   disabled: false
                 })

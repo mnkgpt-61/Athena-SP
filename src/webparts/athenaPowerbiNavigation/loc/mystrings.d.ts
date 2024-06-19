@@ -38,6 +38,7 @@ declare interface IPBIAppNavWebPartStrings {
   PanelIsDefault: string;
   PanelConfigurationValues: string;
   PanelElementTitle: string;
+  PanelElementDescription:string;
 
   AppNavigationGroupName: string;
   NavigationButton: string;
