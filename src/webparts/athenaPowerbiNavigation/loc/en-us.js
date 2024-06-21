@@ -10,7 +10,7 @@ define([], function () {
 
     "PanelElementTitle": "Button Text",
     "PanelReportType": "Report Type",
-
+    "PanelElementDescription":"Report Description - Tooltip",
     "PanelFilterTitle": "Filter Header",
     "PanelFilterValues": "Filter Options",
     "FilterRequiredMessage": "Field is required",

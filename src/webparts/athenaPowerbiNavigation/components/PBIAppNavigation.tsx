@@ -37,7 +37,7 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
       let navigationItemControls: IPBIAppNavControlOptions[] = [];
       if (this.props.navigationItems && this.props.navigationItems.length > 0) {
         this.props.navigationItems.forEach((button) => {
-          navigationItemControls.push({ key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0] });
+          navigationItemControls.push({ key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0] ,controlTooltip:button.ButtonDescription});
         });
       }
       this.setState({ navigationItemsSelected: [], navigationItemControls: navigationItemControls });
