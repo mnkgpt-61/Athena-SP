@@ -22,6 +22,8 @@ export interface IAthenaHidePageTitleWebPartProps {
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
   private _hideinMobileOptionsDisabled: boolean = true;
   public render(): void {
+    debugger;
+   
     this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
       AthenaHidePageTitle,
@@ -59,6 +61,8 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   }
 
   protected processTitleBar(): void {
+    debugger;
+    (document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") as any).style.display = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "none" : "block";
     (document.querySelector("[data-automation-id=pageHeader]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
   }
 
