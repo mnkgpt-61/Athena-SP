@@ -64,6 +64,7 @@
   .button {
     background-color: white;
     color:black;
+    border-color: #dfc3c3;
     text-transform: uppercase;
     width: 100%;
     padding-left: 16px;
@@ -75,10 +76,11 @@
     margin-top: 8px;
   }
 
-  
+
   .buttonSelected {
-    background-color: black;
-    color:white;
+    background-color: #ffeaee;
+    color: #000;
+    border: 1px solid #ececec;
     text-transform: uppercase;
     width: 100%;
     padding-left: 16px;
