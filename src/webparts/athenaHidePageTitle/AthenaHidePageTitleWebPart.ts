@@ -22,8 +22,13 @@ export interface IAthenaHidePageTitleWebPartProps {
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
   private _hideinMobileOptionsDisabled: boolean = true;
   public async render(): Promise<void> {
+
     if(document.querySelector("[data-automation-id=TitleTextId]") !=null)
-      (document.querySelector("[data-automation-id=TitleTextId]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
+      {
+        document.querySelector('div[id*="vpc_WebPart.PageTitle.internal"]' as any).style.display = "none";
+     (document.querySelector("[data-automation-id=TitleTextId]") as any).style.display = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "none" : "block";
+
+      }
     await this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
       AthenaHidePageTitle,
