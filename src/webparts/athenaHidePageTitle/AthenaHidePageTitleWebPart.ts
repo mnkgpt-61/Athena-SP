@@ -22,14 +22,7 @@ export interface IAthenaHidePageTitleWebPartProps {
 export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IAthenaHidePageTitleWebPartProps> {
   private _hideinMobileOptionsDisabled: boolean = true;
   public async render(): Promise<void> {
-
-    if(document.querySelector("[data-automation-id=TitleTextId]") !=null)
-      {
-        document.querySelector('div[id*="vpc_WebPart.PageTitle.internal"]' as any).style.display = "none";
-     (document.querySelector("[data-automation-id=TitleTextId]") as any).style.display = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "none" : "block";
-
-      }
-    await this.processTitleBar();
+    this.processTitleBar();
     const element: React.ReactElement<IAthenaHidePageTitleWebPartProps> = React.createElement(
       AthenaHidePageTitle,
       {
@@ -66,11 +59,8 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   }
 
   protected async processTitleBar(): Promise<void> {
-    if(document.querySelector("[data-automation-id=TitleTextId]") !=null)
-      (document.querySelector("[data-automation-id=TitleTextId]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
-    if(document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") !=null)
+     if(document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") !=null)
     (document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") as any).style.display = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "none" : "block";
-  
   }
 
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
