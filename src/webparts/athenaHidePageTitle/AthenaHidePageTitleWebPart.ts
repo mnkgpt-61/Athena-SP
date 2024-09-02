@@ -61,7 +61,8 @@ export default class AthenaHidePageTitleWebPart extends BaseClientSideWebPart<IA
   protected processTitleBar(): void {
     if(document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") !=null)
     (document.querySelector("[data-automation-id=CollapsibleLayer-Icon-right]") as any).style.display = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "none" : "block";
-    (document.querySelector("[data-automation-id=pageHeader]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
+    if(document.querySelector("[data-automation-id=TitleTextId]") !=null)
+    (document.querySelector("[data-automation-id=TitleTextId]") as any).style.height = (this.properties.hidePageTitle && this.displayMode == DisplayMode.Read) ? "0px" : "auto";
   }
 
   protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
