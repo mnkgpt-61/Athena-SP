@@ -819,7 +819,7 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
                 {list && fields && fields.length ?
                   <div>
-                    {((this.props.title != undefined) || (this.props.enableOrganizerView && this.props.enableDownloadAsCSV)) &&
+                    {((this.props.title != undefined && this.props.title != '') || (this.props.enableOrganizerView && this.props.enableDownloadAsCSV)) &&
                       <div className="ms-Grid-row">
                         <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
                           <WebPartTitle
