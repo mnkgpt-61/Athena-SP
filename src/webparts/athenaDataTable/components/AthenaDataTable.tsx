@@ -819,60 +819,64 @@ export default class AthenaDataTable extends React.Component<IAthenaDataTablePro
 
                 {list && fields && fields.length ?
                   <div>
+                    {((this.props.title != undefined && this.props.title != '') || (this.props.enableOrganizerView && this.props.enableDownloadAsCSV)) &&
+                      <div className="ms-Grid-row">
+                        <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
+                          <WebPartTitle
+                            title={title}
+                            displayMode={DisplayMode.Read}
+                            updateProperty={() => { }}>
+                          </WebPartTitle>
+
+                        </div>
+                        <div className={`ms-Grid-col ms-sm12 ms-xl2`} style={{ marginTop: "10px" }}>
+                          {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
+                            ? <ExportListItemsToCSV
+                              columnHeader={columns.map(c => c.name)}
+                              listName={list}
+                              description={title}
+                              dataSource={() => this.exportDataFormatter(fields, filteredItems, csvCellFormatter)}
+                            /> : <></>}
+                        </div>
+                      </div>
+                    }
+                    {(this.props.enableColumnFilter || this.props.enableOrganizerView || enableSearching) &&
                     <div className="ms-Grid-row">
-                      <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
-                        <WebPartTitle
-                          title={title}
-                          displayMode={DisplayMode.Read}
-                          updateProperty={() => { }}>
-                        </WebPartTitle>
-
+                      <div className={`ms-Grid-col ms-sm12 ms-xl10`}>
+                        {this.props.enableColumnFilter &&
+                          <i className="ms-Icon ms-Icon--ClearFilter"
+                            aria-hidden="false"
+                            role="button"
+                            title='Reset All '
+                            onClick={this.onResetFiltersClicked}
+                            style={{ minWidth: '250px', float: 'right', fontSize: '18px' }} >
+                          </i>
+                        }
                       </div>
-                      <div className={`ms-Grid-col ms-sm12 ms-xl2`} style={{ marginTop: "10px" }}>
-                        {(this.props.enableOrganizerView && this.props.enableDownloadAsCSV)
-                          ? <ExportListItemsToCSV
-                            columnHeader={columns.map(c => c.name)}
+
+                      <div className={`ms-Grid-col ms-sm12`}>
+                        {this.props.enableOrganizerView &&
+                          <OrganizerView
                             listName={list}
-                            description={title}
-                            dataSource={() => this.exportDataFormatter(fields, filteredItems, csvCellFormatter)}
-                          /> : <></>}
+                            webUrl={this.props.webUrl}
+                            selectedItem={this._selection.getSelection()[0]}
+                            context={this.props.context}
+                            callback={this.callBackFromOrganizerView}
+                          />
+                        }
+                      </div>
+
+                      <div className={`ms-Grid-col ms-sm12 ms-xl6`} style={{ marginTop: "10px" }}>
+                        {enableSearching ?
+                          <TextField
+                            onChange={this.handleSearch.bind(this)}
+                            placeholder="Search"
+                            className={styles.txtSearchBox}
+                          />
+                          : <></>}
                       </div>
                     </div>
-                  <div className="ms-Grid-row">
-                    <div className={`ms-Grid-col ms-sm12 ms-xl10`}>
-                      {this.props.enableColumnFilter &&
-                        <i className="ms-Icon ms-Icon--ClearFilter"
-                          aria-hidden="false"
-                          role="button"
-                          title='Reset All '
-                          onClick={this.onResetFiltersClicked}
-                          style={{ minWidth: '250px', float: 'right', fontSize: '18px' }} >
-                        </i>
-                      }
-                    </div>
-
-                    <div className={`ms-Grid-col ms-sm12`}>
-                      {this.props.enableOrganizerView &&
-                        <OrganizerView
-                          listName={list}
-                          webUrl={this.props.webUrl}
-                          selectedItem={this._selection.getSelection()[0]}
-                          context={this.props.context}
-                          callback={this.callBackFromOrganizerView}
-                        />
-                      }
-                    </div>
-
-                    <div className={`ms-Grid-col ms-sm12 ms-xl6`} style={{ marginTop: "10px" }}>
-                      {enableSearching ?
-                        <TextField
-                          onChange={this.handleSearch.bind(this)}
-                          placeholder="Search"
-                          className={styles.txtSearchBox}
-                        />
-                        : <></>}
-                    </div>
-                  </div>
+                  }
                     <div className="ms-Grid-row">
                       <div className={`ms-Grid-col ms-sm12 ms-xl12`}>
                         <div id="generateTable" >
