@@ -156,9 +156,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         }
     }
+    
+    public openInNewTab = () => {
+        const newWindow = window.open("https://app.fabric.microsoft.com/reportEmbed?reportId=fe10d08b-69b0-4133-81fe-4640635cb51e&autoAuth=true&ctid=656793e6-d51d-4bb2-b5fa-c66ddd181a40", '_blank', 'noopener,noreferrer')
+        if (newWindow) newWindow.opener = null
+    }
 
     public async render(currentPage?: string) {
         userID= await this.getUserDetails();
+        this.openInNewTab();
         console.log("Upgrade to 1.18.2");
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
