@@ -17,7 +17,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   FieldLabelTilesByDashboardId: string;
   FieldLabelVisualSearch: string;
   FieldLabelReportVisualDropdown: string;
-  
+
   // Report size configuration
   FieldLabelVisualHeight: string;
   FieldLabelVisualWidth: string;
@@ -40,7 +40,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   NoAccessLinkTextDefault: string;
   ErrorPreText: string;
 
-  
+
   // Communication setup
   PropertyPaneGroupCommunication: string;
   FieldLabelNotAuthorizedMessageSwitch: string;
@@ -58,6 +58,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   PropertyPaneGroupAdvancedConfiguration: string;
   FieldLabelEnableFullScreen: string;
   FieldLabelEnableResetFilter: string;
+  FieldLabelShowDetails:string;
   FieldLabelEnableHideOnMobile: string;
   FieldLabelEnablePageNavigationDesktop: string;
   FieldLabelEnableFilterPaneDesktop: string;

@@ -40,7 +40,7 @@ define([], function () {
     "NoAccessLinkDefault": "https://pandora.service-now.com/pandoraassist?id=sc_cat_item_form&sys_id=596e5f17db30c01082f89c44db9619b1&sysparm_category=13f02601db658c5079f33acc7c96190f",
     "NoAccessLinkTextDefault": "Request access to the Dashboard",
     "ErrorPreText": "Report error: ",
-    
+
     // Communication setup
     "PropertyPaneGroupCommunication": "Communication",
     "FieldLabelNotAuthorizedMessageSwitch": "Show message if end user is missing access",
@@ -52,11 +52,12 @@ define([], function () {
     "PropertyPaneGroupLink": "Configure click on report",
     "FieldLabelEnableReportClickLink": "Enable link when click on report",
     "FieldLabelReportClickLinkUrl": "Link url",
-    
+
     // Advanced Configuration
     "PropertyPaneGroupAdvancedConfiguration": "Advanced setup",
     "FieldLabelEnableFullScreen": "Enable Full Screen Option - desktop",
     "FieldLabelEnableResetFilter": "Enable Reset Filter Option",
+    "FieldLabelShowDetails" : "Show or Hide PBI Visual details",
     "FieldLabelEnableHideOnMobile": "Hide on mobile devices",
     "FieldLabelEnablePageNavigationDesktop": "Show Page Navigation",
     "FieldLabelEnableFilterPaneDesktop": "Show Filter Pane - desktop",
@@ -66,6 +67,6 @@ define([], function () {
     "FieldLabelEnableBookmarksPane":"Enable Bookmarks Pane",
     // Filter Webparts
     "filterWebpartGroupName": "Filter WebPart Connection",
-    
+
   }
 });
