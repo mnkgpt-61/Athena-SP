@@ -145,6 +145,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         this._appInsightsReportLog = new ApplicationInsights({ config: { connectionString: aiReportLogConnectionstring } });
         this._appInsightsReportLog.loadAppInsights();
+        if(this.properties.showDetails==undefined){
+            this.properties.showDetails =true;
+        }
         return super.onInit();
     }
     public async updateToken() {
@@ -1363,7 +1366,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelShowDetails,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: this.properties.showDetails === true
+                                    checked: this.properties.showDetails ==undefined?true:this.properties.showDetails
                                 }),
                                 PropertyPaneToggle("hideOnMobile", {
                                     label: strings.FieldLabelEnableHideOnMobile,
