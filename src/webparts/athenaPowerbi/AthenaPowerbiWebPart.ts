@@ -479,9 +479,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             document.querySelector("head").appendChild(styleOnHover);
         }
         if (this.properties.showDetails) {
+            let embeddedID ;
+
+            if (this.properties.reportId) embeddedID="Report ID : "+this.properties.reportId
+            else if (this.properties.sharedReportId) embeddedID="Report ID : "+this.properties.sharedReportId
+            else if (this.properties.dashboardId) embeddedID="Dashboard ID : "+this.properties.dashboardId
+            else if (this.properties.tileId) embeddedID="Tile ID : "+this.properties.tileId
+            else embeddedID="ID : -"
+
             detailsBtn = document.createElement("button");
             detailsBtn.setAttribute("id", "detailsPowerBiBtn");
-            detailsBtn.setAttribute("title","Embedded Workspace ID : " + this.properties.groupId +"\nEmbedded Report ID : "+this.properties.reportId );
+            detailsBtn.setAttribute("title","Embedded Workspace ID : " + this.properties.groupId +"\nEmbedded "+embeddedID );
             buttonContainer.appendChild(detailsBtn);
 
             let detailsBtnImag=document.createElement("img");
