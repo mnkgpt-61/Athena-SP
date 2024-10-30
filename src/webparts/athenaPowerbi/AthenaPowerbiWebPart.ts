@@ -145,6 +145,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         this._appInsightsReportLog = new ApplicationInsights({ config: { connectionString: aiReportLogConnectionstring } });
         this._appInsightsReportLog.loadAppInsights();
+        if(this.properties.showDetails==undefined){
+            this.properties.showDetails =true;
+        }
         return super.onInit();
     }
     public async updateToken() {
@@ -476,9 +479,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             document.querySelector("head").appendChild(styleOnHover);
         }
         if (this.properties.showDetails) {
+            let embeddedID ;
+
+            if (this.properties.reportId) embeddedID="Report ID : "+this.properties.reportId
+            else if (this.properties.sharedReportId) embeddedID="Report ID : "+this.properties.sharedReportId
+            else if (this.properties.dashboardId) embeddedID="Dashboard ID : "+this.properties.dashboardId
+            else if (this.properties.tileId) embeddedID="Tile ID : "+this.properties.tileId
+            else embeddedID="ID : -"
+
             detailsBtn = document.createElement("button");
             detailsBtn.setAttribute("id", "detailsPowerBiBtn");
-            detailsBtn.setAttribute("title","Embedded Workspace ID : " + this.properties.groupId +"\nEmbedded Report ID : "+this.properties.reportId );
+            detailsBtn.setAttribute("title","Embedded Workspace ID : " + this.properties.groupId +"\nEmbedded "+embeddedID );
             buttonContainer.appendChild(detailsBtn);
 
             let detailsBtnImag=document.createElement("img");
@@ -1363,7 +1374,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelShowDetails,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: this.properties.showDetails === true
+                                    checked: this.properties.showDetails ==undefined?true:this.properties.showDetails
                                 }),
                                 PropertyPaneToggle("hideOnMobile", {
                                     label: strings.FieldLabelEnableHideOnMobile,
