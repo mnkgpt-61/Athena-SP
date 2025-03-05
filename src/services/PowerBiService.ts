@@ -12,6 +12,7 @@ export class PowerBiService {
   private static restAPIBaseUrlGroups = "https://api.powerbi.com/v1.0/myorg/groups/";
   private static restAPIBaseUrlReports = "https://api.powerbi.com/v1.0/myorg/reports/";
   private static restAPIBaseUrlDashboards = "https://api.powerbi.com/v1.0/myorg/dashboards/";
+  private static restAPIBASEUrlFabric="https://api.fabric.microsoft.com/v1/workspaces/";
 
   public static GetWorkspaces = (serviceScope: ServiceScope): Promise<PowerBiWorkspace[]> => {
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
@@ -59,7 +60,9 @@ export class PowerBiService {
       console.warn("PBISVC: GetSharedReport() - ReportId not provided");
       throw "PBISVC: Error: ReportId not provided";
     }
-    let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
+    //let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
+    let reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";
+
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     reqHeaders.append("Accept", "*");
@@ -262,5 +265,25 @@ export class PowerBiService {
       console.error("PBISVC: [ERROR] Token provider is null or undefined");
       return null;
     }
+  }
+
+
+  public static async RefreshPermission(serviceScope: ServiceScope): Promise<any> {
+
+    try {
+      let reportUrl = "https://api.powerbi.com/v1.0/myorg/RefreshUserPermissions";
+      let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
+      var reqHeaders: HeadersInit = new Headers();
+      reqHeaders.append("Accept", "*");
+      return pbiClient.post(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
+        .then((response: HttpClientResponse): Promise<any> => {
+          return response.json();
+        });
+    }
+    catch (error) {
+      console.error("PBISVC: [ERROR] Error while Refreshing permission: [" + error + "]");
+      return null;
+    }
+
   }
 }

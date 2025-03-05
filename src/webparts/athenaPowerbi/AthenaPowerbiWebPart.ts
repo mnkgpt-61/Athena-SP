@@ -93,6 +93,7 @@ let userID:string;
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
+    private static refreshURL="https://api.powerbi.com/v1.0/myorg/RefreshUserPermissions";
     private containerId: string = "PowerBIContainer_";
     private loadingId: string = "PowerBIContainerLoading_";
     private intervalTimerId: any = null;
@@ -158,12 +159,14 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
     
     public openInNewTab = () => {
-        const newWindow = window.open("https://app.fabric.microsoft.com/reportEmbed?reportId=fe10d08b-69b0-4133-81fe-4640635cb51e&autoAuth=true&ctid=656793e6-d51d-4bb2-b5fa-c66ddd181a40", '_blank', 'noopener,noreferrer')
+        const newWindow = window.open("https://app.powerbi.com/reportEmbed?reportId=4498048f-9ca8-4563-91da-450a644ea618", '_blank', 'noopener,noreferrer')
         if (newWindow) newWindow.opener = null
     }
 
     public async render(currentPage?: string) {
         userID= await this.getUserDetails();
+     //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
+       // console.log("success"+success);
         this.openInNewTab();
         console.log("Upgrade to 1.18.2");
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
