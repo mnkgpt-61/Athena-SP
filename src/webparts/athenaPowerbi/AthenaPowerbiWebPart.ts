@@ -59,6 +59,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     notAuthorizedMessage: string;
     notAuthorizedMessageLink: string;
     notAuthorizedMessageLinkText: string;
+    serviceNowMessageLink:string;
+    serviceNowMessageLinkText:string;
 
     // Link configuration
     reportClickLinkEnabled: boolean;
@@ -268,6 +270,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 //Dashboard
                 else if (this.properties.pbiVisual == pbiVisuals.Dashboard) {
                     dashboard = await this.getDashboardFromPowerBI(azureAccessToken);
+                    debugger;
                     if (dashboard !== undefined && dashboard !== null) {
                         embeddedreport = await this.embedDashboard(dashboard);
                     }
@@ -1340,6 +1343,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     disabled: !this.properties.notAuthorizedMessageSwitch,
                                     description: "Default text: " + strings.NoAccessLinkTextDefault
                                 }),
+                                 PropertyPaneTextField("serviceNowMessageLink", {
+                                    label: strings.FieldLabelserviceNowMessageLink,
+                                    disabled: !this.properties.notAuthorizedMessageSwitch,
+                                    description: "Default link: " + strings.NoAccessLinkDefault
+                                }),
+                                PropertyPaneTextField("serviceNowMessageLinkText", {
+                                    label: strings.FieldLabelserviceNowMessageLinkText,
+                                    disabled: !this.properties.notAuthorizedMessageSwitch,
+                                    description: "Default text: " + strings.NoAccessLinkTextDefault
+                                })
                             ],
                         },
                         {

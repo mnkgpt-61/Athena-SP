@@ -32,6 +32,10 @@
         "resource": "Power BI Service",
         "scope": "Dashboard.Read.All"
       },
+       {
+        "resource": "Power BI Service",
+        "scope": "Dashboard.ReadWrite.All"
+      },
       {
         "resource": "Power BI Service",
         "scope": "UserState.ReadWrite.All"
