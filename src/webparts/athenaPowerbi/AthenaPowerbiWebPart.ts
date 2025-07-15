@@ -59,8 +59,8 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     notAuthorizedMessage: string;
     notAuthorizedMessageLink: string;
     notAuthorizedMessageLinkText: string;
-    serviceNowMessageLink:string;
-    serviceNowMessageLinkText:string;
+    serviceNowMessageLink: string;
+    serviceNowMessageLinkText: string;
 
     // Link configuration
     reportClickLinkEnabled: boolean;
@@ -68,7 +68,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // Advanced Configuration
     enableFullScreen: boolean;
     enableResetFilter: boolean;
-    showDetails:boolean;
+    showDetails: boolean;
     hideOnMobile: boolean;
     showPageNavigationDesktop: boolean;
     showFilterPaneDesktop: boolean;
@@ -91,7 +91,7 @@ const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
 const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
-let userID:string;
+let userID: string;
 
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
@@ -106,12 +106,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private webpartName = "AthenaPowerBI";
     private _graphClient: MSGraphClientV3;
     protected GetGraphClient(): Promise<MSGraphClientV3> {
-      return this._graphClient ? Promise.resolve(this._graphClient) :
-        this.context.msGraphClientFactory.getClient("3")
-          .then(graphClient => {
-            this._graphClient = graphClient;
-            return graphClient;
-          });
+        return this._graphClient ? Promise.resolve(this._graphClient) :
+            this.context.msGraphClientFactory.getClient("3")
+                .then(graphClient => {
+                    this._graphClient = graphClient;
+                    return graphClient;
+                });
     }
     // private dataService: ListService.ListService;
     // @ts-ignore
@@ -147,8 +147,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
         this._appInsightsReportLog = new ApplicationInsights({ config: { connectionString: aiReportLogConnectionstring } });
         this._appInsightsReportLog.loadAppInsights();
-        if(this.properties.showDetails==undefined){
-            this.properties.showDetails =true;
+        if (this.properties.showDetails == undefined) {
+            this.properties.showDetails = true;
         }
         return super.onInit();
     }
@@ -164,9 +164,9 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
     public async render(currentPage?: string) {
-        userID= await this.getUserDetails();
+        userID = await this.getUserDetails();
         console.log("Upgrade to 1.18.2");
-        this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
+        this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -371,11 +371,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             });
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email == '') {
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID: userID, email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         }
                         else
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
@@ -384,10 +384,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("dataSelected");
                     // report.on will add an event listener.
                     embeddedreport.on("dataSelected", (event: any) => {
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email == '') {
+                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID: userID, email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                         }
-                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                     });
                 });
 
@@ -427,20 +427,20 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
     private async getUserDetails(): Promise<any> {
         return this.GetGraphClient()
-        .then(graphClient => {
-            return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
-                .then(response => {
-                    return response.id;
+            .then(graphClient => {
+                return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
+                    .then(response => {
+                        return response.id;
+                    });
             });
-    });
 
 
-      }
+    }
     private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
         let buttonContainer = document.createElement("div");
         buttonContainer.setAttribute("class", "ButtonContainer");
-        buttonContainer.style.alignContent='baseline';
-        buttonContainer.style.display='grid';
+        buttonContainer.style.alignContent = 'baseline';
+        buttonContainer.style.display = 'grid';
 
         let fullScreenBtn;
         let resetFilterBtn;
@@ -482,22 +482,22 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             document.querySelector("head").appendChild(styleOnHover);
         }
         if (this.properties.showDetails) {
-            let embeddedID ;
+            let embeddedID;
 
-            if (this.properties.reportId) embeddedID="Report ID : "+this.properties.reportId
-            else if (this.properties.sharedReportId) embeddedID="Report ID : "+this.properties.sharedReportId
-            else if (this.properties.dashboardId) embeddedID="Dashboard ID : "+this.properties.dashboardId
-            else if (this.properties.tileId) embeddedID="Tile ID : "+this.properties.tileId
-            else embeddedID="ID : -"
+            if (this.properties.reportId) embeddedID = "Report ID : " + this.properties.reportId
+            else if (this.properties.sharedReportId) embeddedID = "Report ID : " + this.properties.sharedReportId
+            else if (this.properties.dashboardId) embeddedID = "Dashboard ID : " + this.properties.dashboardId
+            else if (this.properties.tileId) embeddedID = "Tile ID : " + this.properties.tileId
+            else embeddedID = "ID : -"
 
             detailsBtn = document.createElement("button");
             detailsBtn.setAttribute("id", "detailsPowerBiBtn");
-            detailsBtn.setAttribute("title","Embedded Workspace ID : " + this.properties.groupId +"\nEmbedded "+embeddedID );
+            detailsBtn.setAttribute("title", "Embedded Workspace ID : " + this.properties.groupId + "\nEmbedded " + embeddedID);
             buttonContainer.appendChild(detailsBtn);
 
-            let detailsBtnImag=document.createElement("img");
+            let detailsBtnImag = document.createElement("img");
             detailsBtnImag.setAttribute("src", this.context.pageContext.web.absoluteUrl + "/SiteAssets/Icons/PowerBI%20Logo.png");
-            detailsBtnImag.setAttribute("height",'16px');
+            detailsBtnImag.setAttribute("height", '16px');
             detailsBtn.append(detailsBtnImag);
 
             let styleOnHover = document.createElement("style");
@@ -666,15 +666,13 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let errLink: string = `${encodeURI(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessageLink) ? this.properties.notAuthorizedMessageLink : strings.NoAccessLinkDefault)}`;
             let errMessageText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessage) ? this.properties.notAuthorizedMessage : strings.NoAccessMessage)}`;
             let errCodeText: string = (error !== undefined && error !== null && error.toString().indexOf("[401]") < 0) ? '<div class="' + styles.athenapowerbiplaceholdertexterror + '">' + strings.ErrorPreText + error + "</div>" : "";
-          
-
 
             let serviceNowText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.serviceNowMessageLinkText) ? this.properties.serviceNowMessageLinkText : null)}`;
             let serviceNowMessageLink: string = `${encodeURI(Utilities.IsNotNullOrEmpty(this.properties.serviceNowMessageLink) ? this.properties.notAuthorizedMessageLink : null)}`;
-            if(serviceNowMessageLink!=null)
-             this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}</div><a href="${serviceNowMessageLink}" target="_blank">${serviceNowText}</a></div></div>`;
+            if (serviceNowMessageLink != null)
+                this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}<div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${serviceNowMessageLink}" target="_blank">${serviceNowText}</a></div></div></div></div>`;
             else
-                  this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}</div>`;
+                this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}</div>`;
         }
         else {
             this.domElement.innerHTML = "";
@@ -1351,15 +1349,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     disabled: !this.properties.notAuthorizedMessageSwitch,
                                     description: "Default text: " + strings.NoAccessLinkTextDefault
                                 }),
-                                 PropertyPaneTextField("serviceNowMessageLink", {
+                                PropertyPaneTextField("serviceNowMessageLink", {
                                     label: strings.FieldLabelserviceNowMessageLink,
                                     disabled: !this.properties.notAuthorizedMessageSwitch,
-                                    description: "Additional Link" 
+                                    description: "Additional Link"
                                 }),
                                 PropertyPaneTextField("serviceNowMessageLinkText", {
                                     label: strings.FieldLabelserviceNowMessageLinkText,
                                     disabled: !this.properties.notAuthorizedMessageSwitch,
-                                    description: "Additional Link Text " 
+                                    description: "Additional Link Text "
                                 })
                             ],
                         },
@@ -1395,7 +1393,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     label: strings.FieldLabelShowDetails,
                                     onText: "Yes",
                                     offText: "No",
-                                    checked: this.properties.showDetails ==undefined?true:this.properties.showDetails
+                                    checked: this.properties.showDetails == undefined ? true : this.properties.showDetails
                                 }),
                                 PropertyPaneToggle("hideOnMobile", {
                                     label: strings.FieldLabelEnableHideOnMobile,
