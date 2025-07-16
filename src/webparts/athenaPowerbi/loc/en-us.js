@@ -47,8 +47,8 @@ define([], function () {
     "FieldLabelNotAuthorizedMessage": "Message displayed to the end user if access is denied (clear for default text)",
     "FieldLabelNotAuthorizedMessageLink": "Authorization error link reference (clear for default link)",
     "FieldLabelNotAuthorizedMessageLinkText": "Error link description text (clear for default text)",
-    "FieldLabelserviceNowMessageLink": "Second link reference",
-    "FieldLabelserviceNowMessageLinkText": "Second Link",
+    "FieldLabelserviceNowMessageLink": "Second link URL",
+    "FieldLabelserviceNowMessageLinkText": "Second Link Text",
 
     // Link configuration
     "PropertyPaneGroupLink": "Configure click on report",
