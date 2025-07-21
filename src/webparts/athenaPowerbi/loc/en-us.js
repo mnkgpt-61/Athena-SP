@@ -36,8 +36,8 @@ define([], function () {
     "FieldLabelReportFixedBackgroundColor": "Placeholder background color",
 
     // Error handling
-    "NoAccessMessage": "You do not have access to the report, or something is not working.Please contact BI_PaaS_INSIGHTS_Support@pandora.net for support and troubleshooting.To request access to the dashboard please use the below link",
-    "NoAccessLinkDefault": "https://pandora.service-now.com/pandoraassist?id=sc_cat_item_form&sys_id=596e5f17db30c01082f89c44db9619b1&sysparm_category=13f02601db658c5079f33acc7c96190f",
+    "NoAccessMessage": "You do not have access to the report, or something is not working.Please contact BI_PaaS_INSIGHTS_Support@pandora.net for support and troubleshooting.To request access to the dashboard please use the below links",
+    "NoAccessLinkDefault": "https://pandora.service-now.com/esc?id=sc_cat_item_form&sys_id=596e5f17db30c01082f89c44db9619b1&sysparm_category=13f02601db658c5079f33acc7c96190f",
     "NoAccessLinkTextDefault": "Request access to the Dashboard",
     "ErrorPreText": "Report error: ",
 
@@ -47,6 +47,8 @@ define([], function () {
     "FieldLabelNotAuthorizedMessage": "Message displayed to the end user if access is denied (clear for default text)",
     "FieldLabelNotAuthorizedMessageLink": "Authorization error link reference (clear for default link)",
     "FieldLabelNotAuthorizedMessageLinkText": "Error link description text (clear for default text)",
+    "FieldLabelserviceNowMessageLink": "Second link URL",
+    "FieldLabelserviceNowMessageLinkText": "Second Link Text",
 
     // Link configuration
     "PropertyPaneGroupLink": "Configure click on report",
