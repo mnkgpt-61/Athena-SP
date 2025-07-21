@@ -1,5 +1,7 @@
 /* istanbul ignore file */
 declare interface IAthenaPowerbiWebPartStrings {
+  FieldLabelserviceNowMessageLinkText: string;
+  FieldLabelserviceNowMessageLink: string;
   PropertyPaneDescription: string;
 
   // PowerBI Report reference
