@@ -667,7 +667,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             let errMessageText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.notAuthorizedMessage) ? this.properties.notAuthorizedMessage : strings.NoAccessMessage)}`;
             let errCodeText: string = (error !== undefined && error !== null && error.toString().indexOf("[401]") < 0) ? '<div class="' + styles.athenapowerbiplaceholdertexterror + '">' + strings.ErrorPreText + error + "</div>" : "";
             let serviceNowText: string = `${Utilities.SimpleEncode(Utilities.IsNotNullOrEmpty(this.properties.serviceNowMessageLinkText) ? this.properties.serviceNowMessageLinkText : "")}`;
-            let serviceNowMessageLink: string = `${encodeURI(Utilities.IsNotNullOrEmpty(this.properties.serviceNowMessageLink) ? this.properties.notAuthorizedMessageLink : "")}`;
+            let serviceNowMessageLink: string = `${encodeURI(Utilities.IsNotNullOrEmpty(this.properties.serviceNowMessageLink) ? this.properties.serviceNowMessageLink : "")}`;
             if (serviceNowMessageLink != null)
                 this.domElement.innerHTML = `<div class="${styles.athenapowerbiplaceholder}"><div class="${styles.athenapowerbiplaceholdertext}">${errMessageText}</div><div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${errLink}" target="_blank">${errLinkText}</a></div>${errCodeText}<div class="${styles.athenapowerbiplaceholdertextlink}"><a href="${serviceNowMessageLink}" target="_blank">${serviceNowText}</a></div></div></div></div>`;
             else
