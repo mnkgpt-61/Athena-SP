@@ -26,6 +26,8 @@ import { LocalStorageCache } from "../../framework/cache/LocalStorageCache";
 import * as ListService from '../../services/ListService';
 import { Constants } from "../../framework/Constants";
 import { MSGraphClientV3 } from '@microsoft/sp-http';
+import SpaAuthService from './../../services/SpaAuthService';
+import MSALWrapper from "./../../services/MSALWrapper";
 export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     // PowerBI Report reference
     pbiVisual: string;
@@ -91,7 +93,10 @@ const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
 let userID:string;
 
 
+
+
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
+
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
     private static refreshURL="https://api.powerbi.com/v1.0/myorg/RefreshUserPermissions";
     private containerId: string = "PowerBIContainer_";
@@ -162,13 +167,28 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         const newWindow = window.open("https://app.powerbi.com/reportEmbed?reportId=4498048f-9ca8-4563-91da-450a644ea618", '_blank', 'noopener,noreferrer')
         if (newWindow) newWindow.opener = null
     }
+  
+   
 
     public async render(currentPage?: string) {
         userID= await this.getUserDetails();
+       const MSALWrapperInstance = new MSALWrapper("6f78c513-0e8e-46a8-a327-d77fe4f4bc41", "https://login.microsoftonline.com/656793e6-d51d-4bb2-b5fa-c66ddd181a40");
+
+        // Trying to get token if user is already signed-in
+        let responseToken = await MSALWrapperInstance.handleLoggedInUser(this.context.pageContext.user.email);
+         debugger;
+        if (!responseToken) {
+            // Trying to get token if user is not signed-in
+            responseToken = await MSALWrapperInstance.acquireAccessToken(this.context.pageContext.user.email);
+        }
+
+        const token = responseToken?.accessToken || null;
+       debugger
      //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
        // console.log("success"+success);
-        this.openInNewTab();
+        //this.openInNewTab();
         console.log("Upgrade to 1.18.2");
+        
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
@@ -742,6 +762,17 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         powerbi.reset(iFrameContainer);
         return <pbi.Report>powerbi.bootstrap(iFrameContainer, configuration);
     }
+
+
+    
+     private async getToken(): Promise<any> {
+        return this.GetGraphClient()
+        .then(graphClient => {
+            return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
+                .then(response => {
+                    return response.id;
+            });
+    });}
 
     private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Report> {
         if (tile === undefined || tile === null) {
