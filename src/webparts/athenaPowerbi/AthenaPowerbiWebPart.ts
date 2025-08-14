@@ -183,7 +183,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         }
 
         const token = responseToken?.accessToken || null;
-       debugger
+        console.log("MSAL Token :",token);
+    
      //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
        // console.log("success"+success);
         //this.openInNewTab();
