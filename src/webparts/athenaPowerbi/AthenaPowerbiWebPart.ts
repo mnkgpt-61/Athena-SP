@@ -210,8 +210,8 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             })
             .then(async (data: any) => {
                 console.log('External API Data:', data);
-                debugger;
-                embeddedreport = await this.embedReport(data);
+               
+              //  embeddedreport = await this.embedReport(data);
             })
             .catch((error: any) => {
                 console.error('An error occurred with external API call:', error);
