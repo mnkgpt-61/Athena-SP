@@ -15,7 +15,7 @@ import { BrowserUtilities } from '../../framework/BrowserUtilities';
 import * as models from "powerbi-models";
 import * as pbi from "powerbi-client";
 import { INavigationDataReturn } from '../../models/INavigationDataReturn';
-import { AadTokenProvider } from "@microsoft/sp-http";
+import { AadTokenProvider, HttpClient, HttpClientResponse, IHttpClientOptions } from "@microsoft/sp-http";
 import { PowerBiDashboard, PowerBiDashboardTile, PowerBiReport, PowerBiReportVisual, PowerBiPage } from "./../../models/PowerBiModels";
 import { PowerBiService } from "./../../services/PowerBiService";
 import { ApplicationInsights, SeverityLevel } from "@microsoft/applicationinsights-web";
@@ -80,6 +80,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
 }
 
 var azureAccessToken: string;
+var tokenMSAL:string;
 var enableFixedHeightField: boolean;
 var enableFixedWidthField: boolean;
 var enableFixedBackgroundColor: boolean;
@@ -90,7 +91,7 @@ const MINUTES_BEFORE_EXPIRATION = 10;
 const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
 const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
-let userID:string;
+let userID: string;
 
 
 
@@ -98,7 +99,7 @@ let userID:string;
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
 
     private static powerbiApiResourceId = "https://analysis.windows.net/powerbi/api";
-    private static refreshURL="https://api.powerbi.com/v1.0/myorg/RefreshUserPermissions";
+    private static refreshURL = "https://api.powerbi.com/v1.0/myorg/RefreshUserPermissions";
     private containerId: string = "PowerBIContainer_";
     private loadingId: string = "PowerBIContainerLoading_";
     private intervalTimerId: any = null;
@@ -109,12 +110,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     private webpartName = "AthenaPowerBI";
     private _graphClient: MSGraphClientV3;
     protected GetGraphClient(): Promise<MSGraphClientV3> {
-      return this._graphClient ? Promise.resolve(this._graphClient) :
-        this.context.msGraphClientFactory.getClient("3")
-          .then(graphClient => {
-            this._graphClient = graphClient;
-            return graphClient;
-          });
+        return this._graphClient ? Promise.resolve(this._graphClient) :
+            this.context.msGraphClientFactory.getClient("3")
+                .then(graphClient => {
+                    this._graphClient = graphClient;
+                    return graphClient;
+                });
     }
     // private dataService: ListService.ListService;
     // @ts-ignore
@@ -162,35 +163,66 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             }
         }
     }
-    
+
     public openInNewTab = () => {
         const newWindow = window.open("https://app.powerbi.com/reportEmbed?reportId=4498048f-9ca8-4563-91da-450a644ea618", '_blank', 'noopener,noreferrer')
         if (newWindow) newWindow.opener = null
     }
-  
-   
+
+
 
     public async render(currentPage?: string) {
-        userID= await this.getUserDetails();
-       const MSALWrapperInstance = new MSALWrapper("6f78c513-0e8e-46a8-a327-d77fe4f4bc41", "https://login.microsoftonline.com/656793e6-d51d-4bb2-b5fa-c66ddd181a40");
+        userID = await this.getUserDetails();
+        const MSALWrapperInstance = new MSALWrapper("6f78c513-0e8e-46a8-a327-d77fe4f4bc41", "https://login.microsoftonline.com/656793e6-d51d-4bb2-b5fa-c66ddd181a40");
 
         // Trying to get token if user is already signed-in
         let responseToken = await MSALWrapperInstance.handleLoggedInUser(this.context.pageContext.user.email);
-         debugger;
+
         if (!responseToken) {
             // Trying to get token if user is not signed-in
             responseToken = await MSALWrapperInstance.acquireAccessToken(this.context.pageContext.user.email);
         }
 
-        const token = responseToken?.accessToken || null;
-        console.log("MSAL Token :",token);
-    
-     //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
-       // console.log("success"+success);
+        tokenMSAL = responseToken?.accessToken || null;
+        console.log("MSAL Token :", tokenMSAL);
+        let embeddedreport: pbi.Report;
+        const bearerToken = tokenMSAL; // Obtain your bearer token
+        const requestHeaders: Headers = new Headers();
+        requestHeaders.append('Authorization', `Bearer ${bearerToken}`);
+
+        const httpClientOptions: IHttpClientOptions = {
+            headers: requestHeaders
+        };
+
+        this.context.httpClient.get(
+            'https://api.powerbi.com/v1.0/myorg/groups/361cbb1e-6166-4d17-8f96-3e86a10b7417/reports/89d92d32-1ccf-47af-a160-61c1885a0d0d',
+            HttpClient.configurations.v1,
+            httpClientOptions
+        )
+            .then((response: HttpClientResponse) => {
+                if (response.ok) {
+
+                    return response.json();
+                } else {
+                    console.error('Error fetching external data:', response.statusText);
+                    throw new Error(response.statusText);
+                }
+            })
+            .then(async (data: any) => {
+                console.log('External API Data:', data);
+                debugger;
+                embeddedreport = await this.embedReport(data);
+            })
+            .catch((error: any) => {
+                console.error('An error occurred with external API call:', error);
+            });
+
+        //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
+        // console.log("success"+success);
         //this.openInNewTab();
         console.log("Upgrade to 1.18.2");
-        
-        this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
+
+        this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
             let userFilterArray: INavigationDataReturn = JSON.parse(userFilterString);
@@ -278,7 +310,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 let embeddedreport: pbi.Report;
 
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
-                    report = await this.getReportFromPowerBI(azureAccessToken);
+                    report = await this.getReportFromPowerBI(tokenMSAL);
                     if (report !== undefined && report !== null) {
                         reportName = report.name;
                         if (this.properties.reportPage != null) {
@@ -388,11 +420,11 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                             });
                         this.properties.reportPage = page.name;
                         this.properties.reportPagesByReportId = page.displayName;
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email == '') {
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID: userID, email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         }
                         else
-                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
+                            this._appInsightsReportLog.trackEvent({ name: 'Page Change', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, "PageName": page.displayName, "Page GUID": page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName } });
                         this.context.propertyPane.refresh();
                         embeddedreport.off("loaded");
                         embeddedreport.off("rendered");
@@ -401,10 +433,10 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                     embeddedreport.off("dataSelected");
                     // report.on will add an event listener.
                     embeddedreport.on("dataSelected", (event: any) => {
-                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email =='') {
-                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        if (this.context.pageContext.user.email == undefined || this.context.pageContext.user.email == null || this.context.pageContext.user.email == '') {
+                            this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID: userID, email: this.context.pageContext.user.displayName, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                         }
-                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID:userID,email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
+                        else this._appInsightsReportLog.trackEvent({ name: 'Visual Visited', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, "PageName": event.detail.page.displayName, "Page GUID": event.detail.page.name, "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId, "ReportName": reportName, "Visual": event.detail.visual.title } });
                     });
                 });
 
@@ -444,15 +476,15 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
     private async getUserDetails(): Promise<any> {
         return this.GetGraphClient()
-        .then(graphClient => {
-            return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
-                .then(response => {
-                    return response.id;
+            .then(graphClient => {
+                return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
+                    .then(response => {
+                        return response.id;
+                    });
             });
-    });
-    
-      
-      }
+
+
+    }
     private setBtnContainer(embeddedreport: pbi.Embed): HTMLElement {
         let buttonContainer = document.createElement("div");
         buttonContainer.setAttribute("class", "ButtonContainer");
@@ -765,15 +797,16 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
     }
 
 
-    
-     private async getToken(): Promise<any> {
+
+    private async getToken(): Promise<any> {
         return this.GetGraphClient()
-        .then(graphClient => {
-            return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
-                .then(response => {
-                    return response.id;
+            .then(graphClient => {
+                return graphClient.api('https://graph.microsoft.com/v1.0/me').get()
+                    .then(response => {
+                        return response.id;
+                    });
             });
-    });}
+    }
 
     private async embedTile(tile: PowerBiDashboardTile): Promise<pbi.Report> {
         if (tile === undefined || tile === null) {
@@ -1023,7 +1056,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private async getReportsByGroupId(): Promise<PowerBiReport[]> {
         if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
-            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
+            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, tokenMSAL).catch((err) => { throw err; });
         }
     }
     private async getDashboardsByGroupId(): Promise<PowerBiDashboard[]> {
