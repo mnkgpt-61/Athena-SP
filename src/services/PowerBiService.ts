@@ -32,7 +32,8 @@ export class PowerBiService {
     let reportsUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
-    reqHeaders.append("Accept", "*");
+   // reqHeaders.append("Accept", "*");
+    reqHeaders.append('Authorization', `Bearer ${accessToken}`);
     return pbiClient.get(reportsUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         return response.json();
@@ -65,7 +66,9 @@ export class PowerBiService {
 
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
-    reqHeaders.append("Accept", "*");
+    debugger;
+    //reqHeaders.append("Accept", "*");
+    reqHeaders.append('Authorization', `Bearer ${accessToken}`);
     return pbiClient.get(reportUrl, AadHttpClient.configurations.v1, { headers: reqHeaders })
       .then((response: HttpClientResponse): Promise<any> => {
         if (response.status !== 200) {
