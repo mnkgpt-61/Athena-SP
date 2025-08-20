@@ -173,7 +173,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
         userID = await this.getUserDetails();
-        const MSALWrapperInstance = new MSALWrapper("6f78c513-0e8e-46a8-a327-d77fe4f4bc41", "https://login.microsoftonline.com/656793e6-d51d-4bb2-b5fa-c66ddd181a40");
+       /* const MSALWrapperInstance = new MSALWrapper("6f78c513-0e8e-46a8-a327-d77fe4f4bc41", "https://login.microsoftonline.com/656793e6-d51d-4bb2-b5fa-c66ddd181a40");
 
         // Trying to get token if user is already signed-in
         let responseToken = await MSALWrapperInstance.handleLoggedInUser(this.context.pageContext.user.email);
@@ -216,7 +216,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
             .catch((error: any) => {
                 console.error('An error occurred with external API call:', error);
             });
-
+*/
         //   let success = await PowerBiService.RefreshPermission(this.context.serviceScope).catch((err) => { throw err; });
         // console.log("success"+success);
         //this.openInNewTab();
@@ -310,7 +310,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                 let embeddedreport: pbi.Report;
 
                 if (this.properties.pbiVisual === undefined || this.properties.pbiVisual == pbiVisuals.Report || this.properties.pbiVisual == pbiVisuals.SharedReport) {
-                    report = await this.getReportFromPowerBI(tokenMSAL);
+                    report = await this.getReportFromPowerBI(azureAccessToken);
                     if (report !== undefined && report !== null) {
                         reportName = report.name;
                         if (this.properties.reportPage != null) {
@@ -1056,7 +1056,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     private async getReportsByGroupId(): Promise<PowerBiReport[]> {
         if (Utilities.IsNotNullOrEmpty(this.properties.groupId)) {
-            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, tokenMSAL).catch((err) => { throw err; });
+            return await PowerBiService.GetReports(this.context.serviceScope, this.properties.groupId, azureAccessToken).catch((err) => { throw err; });
         }
     }
     private async getDashboardsByGroupId(): Promise<PowerBiDashboard[]> {
