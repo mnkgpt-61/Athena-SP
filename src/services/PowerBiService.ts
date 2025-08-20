@@ -61,8 +61,8 @@ export class PowerBiService {
       console.warn("PBISVC: GetSharedReport() - ReportId not provided");
       throw "PBISVC: Error: ReportId not provided";
     }
-    //let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
-    let reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";
+     let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
+    //let reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";
 
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
