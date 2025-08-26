@@ -52,7 +52,7 @@ export class PowerBiService {
       });
   }
 
-  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string): Promise<PowerBiReport> => {
+  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string,isFabricURL:boolean): Promise<PowerBiReport> => {
     if (Utilities.IsNullOrEmpty(groupId)) {
       console.warn("PBISVC: GetSharedReport() - GroupId not provided");
       throw "PBISVC: Error: GroupId not provided";
@@ -61,8 +61,12 @@ export class PowerBiService {
       console.warn("PBISVC: GetSharedReport() - ReportId not provided");
       throw "PBISVC: Error: ReportId not provided";
     }
-    //let reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
-    let reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";
+    let reportUrl: string;
+    if(isFabricURL)
+      {console.log("Using fabric url");
+      reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";}
+    else
+      reportUrl = PowerBiService.restAPIBaseUrlGroups + groupId + "/reports/" + reportId + "/";
     let pbiClient: AadHttpClient = new AadHttpClient(serviceScope, PowerBiService.powerbiApiResourceId);
     var reqHeaders: HeadersInit = new Headers();
     //reqHeaders.append("Accept", "*");

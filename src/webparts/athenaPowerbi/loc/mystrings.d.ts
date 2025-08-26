@@ -68,6 +68,7 @@ declare interface IAthenaPowerbiWebPartStrings {
   FieldLabelEnableTransparentBackgrounDesktop: string;
   FieldLabelEnableTransparentBackgrounMobile: string;
   FieldLabelEnableBookmarksPane: string;
+  FieldLabelUseFabricURL:string;
 
   // Filter web part
   UserFilterWebPartLabel: string;

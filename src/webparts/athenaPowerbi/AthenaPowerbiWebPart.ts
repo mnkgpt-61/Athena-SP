@@ -76,6 +76,7 @@ export interface IAthenaPowerbiWebPartProps extends IAthenaBaseProperties {
     showtransparentBackgroundOnDesktop: boolean;
     showtransparentBackgroundOnMobile: boolean;
     showBookmarksPane: boolean;
+    useFabricURL:boolean;
 
     userFilter: DynamicProperty<string>;
 }
@@ -641,7 +642,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
             return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
-            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken).catch((err) => { throw err; });
+            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken,this.properties.useFabricURL).catch((err) => { throw err; });
         }
     }
 
@@ -1435,6 +1436,12 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
                                     onText: "Yes",
                                     offText: "No",
                                     checked: this.properties.showBookmarksPane === true
+                                }),
+                                 PropertyPaneToggle("useFabricURL", {
+                                    label: strings.FieldLabelUseFabricURL,
+                                    onText: "Yes",
+                                    offText: "No",
+                                    checked: this.properties.useFabricURL === true
                                 }),
 
                             ],
