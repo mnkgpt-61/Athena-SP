@@ -52,7 +52,7 @@ export class PowerBiService {
       });
   }
 
-  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string,isFabricURL:boolean): Promise<PowerBiReport> => {
+  public static GetReport = (serviceScope: ServiceScope, groupId: string, reportId: string, accessToken: string,isFabricURL:boolean,isGuestUser:boolean): Promise<PowerBiReport> => {
     if (Utilities.IsNullOrEmpty(groupId)) {
       console.warn("PBISVC: GetSharedReport() - GroupId not provided");
       throw "PBISVC: Error: GroupId not provided";
@@ -62,7 +62,7 @@ export class PowerBiService {
       throw "PBISVC: Error: ReportId not provided";
     }
     let reportUrl: string;
-    if(isFabricURL)
+    if(isFabricURL && isGuestUser)
       {console.log("Using fabric url");
       reportUrl =PowerBiService.restAPIBASEUrlFabric+ groupId + "/reports/" + reportId + "/";}
     else

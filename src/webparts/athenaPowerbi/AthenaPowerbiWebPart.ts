@@ -166,7 +166,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
         userID = await this.getUserDetails();
-        console.log("Upgrade to 1.18.2");
+        console.log("guest user",this.context.pageContext.user.isExternalGuestUser);
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
@@ -642,7 +642,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
             return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
-            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken,this.properties.useFabricURL).catch((err) => { throw err; });
+            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken,this.properties.useFabricURL,this.context.pageContext.user.isExternalGuestUser).catch((err) => { throw err; });
         }
     }
 
