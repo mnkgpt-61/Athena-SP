@@ -93,6 +93,7 @@ const INTERVAL_TIME = 1000 * 120;
 const enum pbiVisuals { Report = "1", Dashboard = "2", Tile = "3", SharedReport = "4", ReportVisual = "5" }
 const initmql: MediaQueryList = window.matchMedia("(orientation: landscape)");
 let userID: string;
+let isExternalUser:boolean;
 
 
 export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPowerbiWebPartProps> {
@@ -166,7 +167,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
 
     public async render(currentPage?: string) {
         userID = await this.getUserDetails();
-        console.log("guest user",this.context.pageContext.user.isExternalGuestUser);
+        isExternalUser = this.context.pageContext.user.email.includes("pandorastores");
         this._appInsightsReportLog.trackEvent({ name: 'Report Render', properties: { userID: userID, email: this.context.pageContext.user.email, component: this.webpartName, message: "Called From Render Method", "GroupID": this.properties.groupId, "ReportID": this.properties.reportId, "DashBoardID": this.properties.dashboardId } });
         let userFilterString: string = this.properties.userFilter.tryGetValue();
         if ((userFilterString ? userFilterString.length : null) != undefined) {
@@ -642,7 +643,7 @@ export default class AthenaPowerbiWebPart extends AthenaBaseWebPart<IAthenaPower
         if (Utilities.IsNotNullOrEmpty(this.properties.sharedReportId)) {
             return await PowerBiService.GetSharedReport(this.context.serviceScope, this.properties.sharedReportId, azureAccessToken).catch((err) => { throw err; });
         } else {
-            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken,this.properties.useFabricURL,this.context.pageContext.user.isExternalGuestUser).catch((err) => { throw err; });
+            return await PowerBiService.GetReport(this.context.serviceScope, this.properties.groupId, this.properties.reportId, azureAccessToken,this.properties.useFabricURL,isExternalUser).catch((err) => { throw err; });
         }
     }
 
