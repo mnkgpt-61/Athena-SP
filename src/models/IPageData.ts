@@ -9,6 +9,7 @@ export interface ISitePageRecord {
     IsMobileFriendly: boolean;
     IsRetailDocument: boolean;
     IsSustainabilityDocument: boolean;
+    TemplateColor:string;
 }
 
 export interface IWebPageRecord {
