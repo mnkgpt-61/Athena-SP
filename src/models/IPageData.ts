@@ -8,7 +8,6 @@ export interface ISitePageRecord {
     AthenaReportType: string;
     IsMobileFriendly: boolean;
     IsRetailDocument: boolean;
-    IsSustainabilityDocument: boolean;
     TemplateColor:string;
 }
 
