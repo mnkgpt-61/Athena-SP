@@ -101,7 +101,8 @@ export class SharepointPageDataService {
                     Title: s.Title,
                     AthenaReportType: s.AthenaReportType,
                     IsMobileFriendly: s.IsMobileFriendly,
-                    IsRetailDocument: s.IsRetailDocument
+                    IsRetailDocument: s.IsRetailDocument,
+                    TemplateColor:s.TemplateColor
                 }));
             });
     }
