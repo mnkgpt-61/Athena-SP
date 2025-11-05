@@ -7,6 +7,7 @@ import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDr
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];
+  showAll:boolean;
 }
 
 // React Stack Properties and Elements
@@ -26,34 +27,6 @@ const stackItemStyles: IStackItemStyles = {
 };
 
 // React Stack Properties and Elements
-const stackItemStylesHorizontal: IStackItemStyles = {
-  root: {
-    alignItems: 'center',
-    display: 'flex',
-    width: '100%',
-    justifyContent: 'center',
-    border: 0
-  },
-};
-
-// React Stack Properties and Elements
-const stackItemStylesLabel: IStackItemStyles = {
-  root: {
-    alignItems: 'center',
-    display: 'flex',
-    justifyContent: 'center',
-    paddingLeft: 0,
-    paddingRight: 0,
-    paddingBottom: 0,
-    paddingTop: 0,
-    marginLeft: 12,
-    marginRight: 8,
-    marginBottom: 0,
-    marginTop: 0
-  },
-};
-
-// React Stack Properties and Elements
 const stackTokens: IStackTokens = {
   childrenGap: 2
 };
@@ -62,18 +35,23 @@ const stackTokens: IStackTokens = {
 export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavControlProps, PBIAppNavControlButtonsState> {
   constructor(props, state) {
     super(props);
-    this.state = { ActiveButtons: [] };
+    this.state = { ActiveButtons: [],showAll: false };
   }
 
   public componentDidMount(): void {
     this.setState({ ActiveButtons: [] });
   }
 
+toggleShowAll = () => {
+    this.setState({ showAll: !this.state.showAll });
+  };
+
   public render(): React.ReactElement<IPBIAppNavControlProps> {
+     const visibleItems = this.state.showAll ? this.props.elements : this.props.elements.slice(0, 3);
     return (
       <div>
         <Stack horizontal wrap styles={stackStyles} tokens={stackTokens}>
-          {this.props.elements.map((element, index) => {
+          {visibleItems.map((element, index) => {
             return (
               <Stack.Item styles={stackItemStyles}>
                 <PrimaryButton
@@ -87,7 +65,18 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
                 </PrimaryButton>
               </Stack.Item>
             );
-          })}
+          })
+          
+          }
+          {this.props.elements .length > 3 && (
+          <Stack.Item>
+            <PrimaryButton
+              text={this.state.showAll ? 'Show Less' : 'More Reports'}
+              className={styles.button}
+              onClick={this.toggleShowAll}
+            />
+          </Stack.Item>
+        )}
         </Stack>
       </div>
     );
