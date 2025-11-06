@@ -1,5 +1,23 @@
 @import '~@fluentui/react/dist/sass/References.scss';
 .ListRollupFilter {
+  .navWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.scrollContainer {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  scrollbar-width: none; /* hide scrollbar for Firefox */
+}
+
+.scrollContainer::-webkit-scrollbar {
+  display: none; /* hide scrollbar for Chrome/Safari */
+}
+
   .container {
     margin: 0px auto;
   }
