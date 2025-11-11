@@ -3,11 +3,11 @@ import * as React from 'react';
 // Athena imports
 import { IPBIAppNavControlProps } from './IPBIAppNavControlProps';
 import styles from './PBIAppNav.module.scss';
-import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption } from '@fluentui/react';
+import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption, ActionButton } from '@fluentui/react';
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];
-  showAll:boolean;
+  showAll: boolean;
 }
 
 // React Stack Properties and Elements
@@ -35,19 +35,19 @@ const stackTokens: IStackTokens = {
 export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavControlProps, PBIAppNavControlButtonsState> {
   constructor(props, state) {
     super(props);
-    this.state = { ActiveButtons: [],showAll: false };
+    this.state = { ActiveButtons: [], showAll: false };
   }
 
   public componentDidMount(): void {
     this.setState({ ActiveButtons: [] });
   }
 
-toggleShowAll = () => {
+  toggleShowAll = () => {
     this.setState({ showAll: !this.state.showAll });
   };
 
   public render(): React.ReactElement<IPBIAppNavControlProps> {
-     const visibleItems = this.state.showAll ? this.props.elements : this.props.elements.slice(0, 3);
+    const visibleItems = this.state.showAll ? this.props.elements : this.props.elements.slice(0, 3);
     return (
       <div>
         <Stack horizontal wrap styles={stackStyles} tokens={stackTokens}>
@@ -66,17 +66,21 @@ toggleShowAll = () => {
               </Stack.Item>
             );
           })
-          
+
           }
-          {this.props.elements .length > 3 && (
-          <Stack.Item>
-            <PrimaryButton
-              text={this.state.showAll ? 'Show Less' : 'More Reports'}
-              className={styles.button}
-              onClick={this.toggleShowAll}
-            />
-          </Stack.Item>
-        )}
+          {this.props.elements.length > 3 && (
+            <Stack.Item>
+
+
+              <ActionButton
+                iconProps={{ iconName: this.state.showAll ? 'ChevronUp' : 'ChevronDown' }}
+                text={this.state.showAll ? 'Show Less' : 'More Reports'}
+                className={styles.button}
+                onClick={this.toggleShowAll}
+              />
+
+            </Stack.Item>
+          )}
         </Stack>
       </div>
     );
