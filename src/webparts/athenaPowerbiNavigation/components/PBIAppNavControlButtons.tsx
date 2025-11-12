@@ -3,7 +3,7 @@ import * as React from 'react';
 // Athena imports
 import { IPBIAppNavControlProps } from './IPBIAppNavControlProps';
 import styles from './PBIAppNav.module.scss';
-import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption, ActionButton } from '@fluentui/react';
+import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption, ActionButton, Link, Icon } from '@fluentui/react';
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];
@@ -72,12 +72,14 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
             <Stack.Item>
 
 
-              <ActionButton
-                iconProps={{ iconName: this.state.showAll ? 'ChevronUp' : 'ChevronDown' }}
-                text={this.state.showAll ? 'Show Less' : 'More Reports'}
-                className={styles.button}
+              <Link
                 onClick={this.toggleShowAll}
-              />
+
+              >
+                <Icon iconName={this.state.showAll ? 'ChevronUp' : 'ChevronDown'} styles={{ root: { marginRight: 4 } }} />
+                {this.state.showAll ? 'Show Less' : 'More Reports'}
+              </Link>
+
 
             </Stack.Item>
           )}
