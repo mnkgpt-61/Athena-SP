@@ -68,7 +68,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
           })
 
           }
-          {this.props.elements.length > 3 && (
+          {this.props.elements.length > 5 && (
             <Stack.Item>
 
 
