@@ -98,7 +98,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
   public render(): React.ReactElement<IPBIAppNavControlProps> {
     return (
       <div className={styles.navWrapper}>
-       <Label style={{ marginBottom: '8px' }}>Select a Report:</Label>
+       <Label style={{ marginBottom: '8px',padding:'3px',marginLeft:'50px' }}>Select a Report:</Label>
         <Dropdown
           placeholder="Select option(s)"
           options={this.getDropdownOptions()}
