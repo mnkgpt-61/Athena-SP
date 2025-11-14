@@ -47,7 +47,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
   };
 
   public render(): React.ReactElement<IPBIAppNavControlProps> {
-    const visibleItems = this.state.showAll ? this.props.elements : this.props.elements.slice(0, 3);
+    const visibleItems = this.state.showAll ? this.props.elements : this.props.elements.slice(0, 5);
     return (
       <div>
         <Stack horizontal wrap styles={stackStyles} tokens={stackTokens}>
