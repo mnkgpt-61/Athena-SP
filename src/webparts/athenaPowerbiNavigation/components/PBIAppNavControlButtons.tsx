@@ -7,7 +7,7 @@ import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDr
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];
-  selectedKey?:string;
+  selectedKey?: string;
 }
 
 // React Stack Properties and Elements
@@ -38,7 +38,7 @@ const stackItemStylesHorizontal: IStackItemStyles = {
 };
 
 // React Stack Properties and Elements
-const stackItemStylesLabel: IStackItemStyles = {
+/*const stackItemStylesLabel: IStackItemStyles = {
   root: {
     alignItems: 'center',
     display: 'flex',
@@ -52,7 +52,7 @@ const stackItemStylesLabel: IStackItemStyles = {
     marginBottom: 0,
     marginTop: 0
   },
-};
+};*/
 
 // React Stack Properties and Elements
 const stackTokens: IStackTokens = {
@@ -66,6 +66,11 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
     this.state = {
       ActiveButtons: [],
     };
+  }
+
+  public componentDidMount(): void {
+    console.log("flag"+this.props.orientationOfNavigation)
+    this.setState({ ActiveButtons: [] });
   }
 
   private getDropdownOptions(): IDropdownOption[] {
@@ -97,17 +102,40 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
 
   public render(): React.ReactElement<IPBIAppNavControlProps> {
     return (
-      <div className={styles.navWrapper}>
-       <Label style={{ marginBottom: '8px',padding:'3px',marginLeft:'50px' }}>Select a Report:</Label>
-        <Dropdown
-          placeholder="Select option(s)"
-          options={this.getDropdownOptions()}
-          selectedKey={this.state.ActiveButtons[0]}
-          onChange={this.onDropdownChange}
-          styles={{
-            dropdown: { minWidth: 220,margin:'5px' },
-          }}
-        />
+      <div>
+        {this.props.orientationOfNavigation ? (
+          <div className={styles.navWrapper}>
+            <Label style={{ marginBottom: '8px', padding: '3px', marginLeft: '50px' }}>Select a Report:</Label>
+            <Dropdown
+              placeholder="Select option(s)"
+              options={this.getDropdownOptions()}
+              selectedKey={this.state.ActiveButtons[0]}
+              onChange={this.onDropdownChange}
+              styles={{
+                dropdown: { minWidth: 220, margin: '5px' },
+              }}
+            />
+          </div>) : (
+          <div>
+            <Stack horizontal wrap styles={stackStyles} tokens={stackTokens}>
+              {this.props.elements.map((element, index) => {
+                return (
+                  <Stack.Item styles={stackItemStyles}>
+                    <PrimaryButton
+                      id={element.key}
+                      disabled={false}
+                      title={element.controlTooltip}
+                      checked={this.state.ActiveButtons.indexOf(element.key) >= 0}
+                      onClick={(e) => { this.onClick(e, element, element.key); }}
+                      className={this.state.ActiveButtons.indexOf(element.key) >= 0 ? styles.buttonSelected : styles.button}>
+                      {element.title}
+                    </PrimaryButton>
+                  </Stack.Item>
+                );
+              })}
+            </Stack>
+          </div>
+        )}
       </div>
     );
   }

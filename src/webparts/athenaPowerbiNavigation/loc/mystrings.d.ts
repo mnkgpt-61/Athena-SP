@@ -53,6 +53,7 @@ declare interface IPBIAppNavWebPartStrings {
   NavigationOptionPanelOptionReportPageColumnLabel: string;
   NavigationOptionPanelOptionVisualNameColumnLabel: string;
 
+  FieldLabelOrientationOfNavigation:string;
   // PropertiesPanelOptionReportIdLabel: string;
   // PropertiesPanelOptionGroupIdLabel: string;
   // PropertiesPanelOptionDashboardIdLabel: string;
