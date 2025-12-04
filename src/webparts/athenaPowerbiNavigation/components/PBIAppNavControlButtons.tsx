@@ -69,8 +69,13 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
   }
 
   public componentDidMount(): void {
-    console.log("flag"+this.props.orientationOfNavigation)
-    this.setState({ ActiveButtons: [] });
+    
+    const firstKey = this.props.elements?.[0]?.key;
+  this.setState({
+    ActiveButtons: [],
+    selectedKey: firstKey, // default select first item
+  });
+
   }
 
   private getDropdownOptions(): IDropdownOption[] {
@@ -110,6 +115,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
               placeholder="Select Report"
               options={this.getDropdownOptions()}
               selectedKey={this.state.ActiveButtons[0]}
+              defaultSelectedKey={this.state.selectedKey}
               onChange={this.onDropdownChange}
               styles={{
                 dropdown: { minWidth: 220, margin: '5px' },
