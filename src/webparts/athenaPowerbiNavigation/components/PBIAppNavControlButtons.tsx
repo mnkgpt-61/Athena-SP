@@ -77,7 +77,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
     return this.props.elements.map((el) => ({
       key: el.key,
       text: el.text,
-      title: el.controlTooltip,
+      title: el.text,
     }));
   }
 
@@ -105,9 +105,9 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
       <div>
         {this.props.orientationOfNavigation ? (
           <div className={styles.navWrapper}>
-            <Label style={{ marginBottom: '8px', padding: '3px', marginLeft: '50px' }}>Select a Report:</Label>
-            <Dropdown
-              placeholder="Select option(s)"
+             <Dropdown
+              label="Select Report"
+              placeholder="Select Report"
               options={this.getDropdownOptions()}
               selectedKey={this.state.ActiveButtons[0]}
               onChange={this.onDropdownChange}
