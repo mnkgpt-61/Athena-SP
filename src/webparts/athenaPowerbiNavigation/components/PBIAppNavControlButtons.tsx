@@ -71,6 +71,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
   public componentDidMount(): void {
     
     const firstKey = this.props.elements?.[0]?.key;
+    console.log("first key :"+firstKey)
   this.setState({
     ActiveButtons: [],
     selectedKey: firstKey, // default select first item
@@ -114,7 +115,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
               label="Select Report"
               placeholder="Select Report"
               options={this.getDropdownOptions()}
-              defaultSelectedKey={this.state.selectedKey}
+              selectedKey={this.state.selectedKey}
               onChange={this.onDropdownChange}
               styles={{
                 dropdown: { minWidth: 220, margin: '5px' },
