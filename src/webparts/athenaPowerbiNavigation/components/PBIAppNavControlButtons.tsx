@@ -114,7 +114,6 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
               label="Select Report"
               placeholder="Select Report"
               options={this.getDropdownOptions()}
-              selectedKey={this.state.ActiveButtons[0]}
               defaultSelectedKey={this.state.selectedKey}
               onChange={this.onDropdownChange}
               styles={{
