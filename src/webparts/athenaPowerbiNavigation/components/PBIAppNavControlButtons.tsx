@@ -3,13 +3,53 @@ import * as React from 'react';
 // Athena imports
 import { IPBIAppNavControlProps } from './IPBIAppNavControlProps';
 import styles from './PBIAppNav.module.scss';
-import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption, IconButton, Dropdown, Label } from '@fluentui/react';
+import { IStackStyles, IStackItemStyles, IStackTokens, Stack, PrimaryButton, IDropdownOption, IconButton, Dropdown, Label, IDropdownStyles } from '@fluentui/react';
 
 export interface PBIAppNavControlButtonsState {
   ActiveButtons: string[];
   selectedKey?: string;
 }
-
+const dropdownStyles: Partial<IDropdownStyles> = {
+  root: {
+    maxWidth: 360,
+  },
+  title: {
+    background: '#f3f3f3',     // light grey like your screenshot
+    border: '1px solid #e5e5e5',
+    borderRadius: 8,
+    height: 44,                 // taller control
+    lineHeight: 42,
+    padding: '0 40px 0 14px',   // room for text and chevron
+    color: '#444',
+    fontSize: 14,
+    fontWeight: 500,
+  },
+  caretDownWrapper: {
+    right: 10,
+  },
+  caretDown: {
+    color: '#6b6b6b',           // chevron color
+    fontSize: 16,
+  },
+  dropdownItem: {
+    fontSize: 14,
+  },
+  dropdownItemSelected: {
+    background: '#efefef',
+  },
+  // Hover / focus states
+  titleIsOpen: {
+    borderColor: '#c8c8c8',
+  },
+  titleIsHovered: {
+    borderColor: '#d0d0d0',
+    background: '#f6f6f6',
+  },
+  titleIsFocused: {
+    borderColor: '#0078d4',     // Fluent blue for focus
+    boxShadow: '0 0 0 2px rgba(0,120,212,0.2)',
+  },
+};
 // React Stack Properties and Elements
 const stackStyles: IStackStyles = {
   root: {
@@ -37,22 +77,7 @@ const stackItemStylesHorizontal: IStackItemStyles = {
   },
 };
 
-// React Stack Properties and Elements
-/*const stackItemStylesLabel: IStackItemStyles = {
-  root: {
-    alignItems: 'center',
-    display: 'flex',
-    justifyContent: 'center',
-    paddingLeft: 0,
-    paddingRight: 0,
-    paddingBottom: 0,
-    paddingTop: 0,
-    marginLeft: 12,
-    marginRight: 8,
-    marginBottom: 0,
-    marginTop: 0
-  },
-};*/
+
 
 // React Stack Properties and Elements
 const stackTokens: IStackTokens = {
@@ -122,9 +147,7 @@ export default class PBIAppNavControlButtons extends React.Component<IPBIAppNavC
               defaultSelectedKey={this.getDefaultSelection()}
               selectedKey={this.state.selectedKey}
               onChange={this.onDropdownChange}
-              styles={{
-                dropdown: { minWidth: 220},
-              }}
+              styles={dropdownStyles}
             />
           </div>) : (
           <div>
