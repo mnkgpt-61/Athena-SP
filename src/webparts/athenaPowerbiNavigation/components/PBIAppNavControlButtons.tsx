@@ -11,8 +11,15 @@ export interface PBIAppNavControlButtonsState {
 }
 const dropdownStyles: Partial<IDropdownStyles> = {
   root: {
-    maxWidth: 360,
+   minWidth: 220
   },
+  
+ label: {
+    fontWeight: 600,   // bold
+    fontSize: 20,
+    marginBottom:5
+  },
+
   title: {
     background: '#f3f3f3',     // light grey like your screenshot
     border: '1px solid #e5e5e5',
