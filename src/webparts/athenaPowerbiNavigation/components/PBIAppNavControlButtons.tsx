@@ -37,18 +37,7 @@ const dropdownStyles: Partial<IDropdownStyles> = {
   dropdownItemSelected: {
     background: '#efefef',
   },
-  // Hover / focus states
-  titleIsOpen: {
-    borderColor: '#c8c8c8',
-  },
-  titleIsHovered: {
-    borderColor: '#d0d0d0',
-    background: '#f6f6f6',
-  },
-  titleIsFocused: {
-    borderColor: '#0078d4',     // Fluent blue for focus
-    boxShadow: '0 0 0 2px rgba(0,120,212,0.2)',
-  },
+ 
 };
 // React Stack Properties and Elements
 const stackStyles: IStackStyles = {
