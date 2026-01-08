@@ -18,17 +18,19 @@ export interface IPBIAppNavProps {
   onEventSelected: (event: any) => void;
   doConfigure: boolean;
   onConfigure: () => void;
+  orientationOfNavigation:boolean
 }
 
 export interface IPBIAppNavState {
   navigationItemsSelected: IFilterSelected[];
   navigationItemControls: IPBIAppNavControlOptions[];
+  orientationOfNavigation:boolean
 }
 
 export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppNavState> {
   constructor(props, state) {
     super(props);
-    this.state = { navigationItemsSelected: [], navigationItemControls: [] };
+    this.state = { navigationItemsSelected: [], navigationItemControls: [],orientationOfNavigation:this.props.orientationOfNavigation };
   }
 
   public componentDidMount(): void {
@@ -37,13 +39,16 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
       let navigationItemControls: IPBIAppNavControlOptions[] = [];
       if (this.props.navigationItems && this.props.navigationItems.length > 0) {
         this.props.navigationItems.forEach((button) => {
-          navigationItemControls.push({ key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0] ,controlTooltip:button.ButtonDescription});
+          navigationItemControls.push({
+            key: button.uniqueId, title: regex.exec(button.NavigationTitle)[0], controlTooltip: button.ButtonDescription,
+            text: regex.exec(button.NavigationTitle)[0]
+          });
         });
       }
       this.setState({ navigationItemsSelected: [], navigationItemControls: navigationItemControls });
     }
     catch (err) {
-      this.state = { navigationItemsSelected: [], navigationItemControls: [] };
+      this.state = { navigationItemsSelected: [], navigationItemControls: [],orientationOfNavigation:this.props.orientationOfNavigation };
       throw err;
     }
   }
@@ -61,7 +66,7 @@ export default class PBIAppNav extends React.Component<IPBIAppNavProps, IPBIAppN
         {!this.props.doConfigure &&
           <div className={styles.container}>
             <div className={styles.row}>
-              {<PBIAppNavControlButtons elements={this.state.navigationItemControls} onChange={this.onButtonClicked}></PBIAppNavControlButtons>}
+              {<PBIAppNavControlButtons elements={this.state.navigationItemControls} orientationOfNavigation={this.state.orientationOfNavigation}  onChange={this.onButtonClicked} ></PBIAppNavControlButtons>}
             </div>
           </div>
         }
