@@ -1,6 +1,6 @@
 // SPFx imports
 import { Version } from '@microsoft/sp-core-library';
-import { IPropertyPaneConfiguration, PropertyPaneDropdown } from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneDropdown, PropertyPaneToggle } from '@microsoft/sp-property-pane';
 
 // https://docs.microsoft.com/en-us/sharepoint/dev/spfx/dynamic-data
 //Imports For Dynamic Data
@@ -28,15 +28,16 @@ import { Utilities } from '../../framework/Utilities';
 import { PowerBiService } from "./../../services/PowerBiService";
 //
 export interface IPBINavigationWebPartProps extends IAthenaBaseProperties {
+  orientationOfNavigation: boolean;
   event: DynamicProperty<any>;
   eventNavigationChange: DynamicProperty<any>;
   navigationItems: any[];
   navigationItemsConfig: any;
   navigationItemsSelected: any;
-  context:WebPartContext;
+  context: WebPartContext;
 }
 var azureAccessToken: string;
-var isDDBind=false;
+var isDDBind = false;
 
 export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IPBINavigationWebPartProps> implements IDynamicDataCallables {
   private _selectedEvent: string[];
@@ -59,7 +60,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
 
   // List of dynamic data properties returned by this dynamic data source
   public getPropertyDefinitions(): ReadonlyArray<IDynamicDataPropertyDefinition> {
-     return [
+    return [
       {
         id: 'eventNavigationChange',
         title: 'Navigation Changes'
@@ -72,7 +73,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
   * @param propertyId ID of the dynamic data set to retrieve the value for
   */
   public getPropertyValue(propertyId: string): any {
-   switch (propertyId) {
+    switch (propertyId) {
       case 'eventNavigationChange':
         return JSON.stringify(this._selectedEvent);
     }
@@ -92,18 +93,19 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
         onEventSelected: this._eventSelected,
         doConfigure: doConfigure,
         onConfigure: this._onConfigure,
-        context:this.context
+        context: this.context,
+        orientationOfNavigation:this.properties.orientationOfNavigation
       }
     );
 
     ReactDom.render(element, this.domElement);
     let appNavigationElement = document.querySelector("[class^='ListRollupFilter']");
     if (appNavigationElement) {
-        const allButtons = appNavigationElement.getElementsByTagName("button");
-        if (allButtons && allButtons[0]) {
-            allButtons[0].click();
-            console.log("Button clicked2: ");
-        }
+      const allButtons = appNavigationElement.getElementsByTagName("button");
+      if (allButtons && allButtons[0]) {
+        allButtons[0].click();
+        console.log("Button clicked2: ");
+      }
     }
   }
 
@@ -165,8 +167,8 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                             field, // "field": { "id": "Configuration", "title": "Configuration", "type": 7 }
                             navigationItemsConfig: this.properties.navigationItemsConfig,
                             token: azureAccessToken,
-                            serviceScope:this.context.serviceScope,
-                            isDropDownBind:isDDBind,
+                            serviceScope: this.context.serviceScope,
+                            isDropDownBind: isDDBind,
                             callback: this.callBackfromFilterModal,
                             onChange: (event: React.FormEvent<HTMLInputElement>) => {
                               onUpdate(field.id, event.currentTarget.value);
@@ -195,6 +197,15 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
                 })
               ]
             },
+            {
+              groupName: strings.PropertyPaneGroupCommunication,
+              groupFields: [
+                PropertyPaneToggle('orientationOfNavigation', {
+                  label: strings.FieldLabelOrientationOfNavigation,
+                  checked: false
+                }),
+              ],
+            },
           ]
         }
       ]
@@ -218,7 +229,7 @@ export default class AthenaPowerbiNavigationWebPart extends AthenaBaseWebPart<IP
 
   private async getTokenProvider(): Promise<AadTokenProvider> {
     return this.context.aadTokenProviderFactory.getTokenProvider();
-}
+  }
 
   //callback function from ManageOptions.tsx file
   private callBackfromFilterModal = (navigationItemsConfig: any) => {

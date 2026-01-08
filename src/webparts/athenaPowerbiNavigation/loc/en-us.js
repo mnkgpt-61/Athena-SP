@@ -59,7 +59,8 @@ define([], function () {
     "PropertiesPanelOptionHeightLabel": "height(px)",
     "PropertiesPanelOptionTileIdLabel": "tile id",
     "PropertiesPanelOptionReportpageLabel": "report page",
-    "PropertiesPanelOptionVisualNameLabel": "visual name"
+    "PropertiesPanelOptionVisualNameLabel": "visual name",
+    "FieldLabelOrientationOfNavigation":"Dropdown Orientation of Report Name"
 
   }
 });
