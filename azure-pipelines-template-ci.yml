@@ -24,7 +24,7 @@ jobs:
   - task: NodeTool@0
     displayName: 'Install Node.js'
     inputs:
-      versionSpec: '14.18.1'
+      versionSpec: 'v22.21.1'
 
   - task: PowerShell@2
     displayName: 'Set SPFx manifest version according to BuildID'
