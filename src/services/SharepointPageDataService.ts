@@ -43,8 +43,10 @@ export class SharepointPageDataService {
     }
 
     public GetFavoriteEntries(): Promise<Array<string>> {
+        
         return this.GetGrafClient()
         .then(graphClient => {
+            console.log("In get Fav entries");
             return graphClient.api('/sites/' + this.siteId + '/lists/'+ "MyFavorites" +'/items?expand=fields')
             .header('Content-Type','application/json')
             .version("v1.0")
@@ -55,7 +57,9 @@ export class SharepointPageDataService {
                 .map(page => page.fields.AthenaPageUrl);
                 return filteredPages;
             });
-    });
+    }) .catch((err) => {
+              console.error("ERROR Get FavoriteEntries: " + err);
+            });
     }
 
     public GetSavedForLaterPages(): Promise<Array<IPageData>> {
