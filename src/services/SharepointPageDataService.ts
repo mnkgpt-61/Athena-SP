@@ -21,8 +21,8 @@ export class SharepointPageDataService {
     public GetAllPages(): Promise<Array<IPageData>> {
         return Promise.all([
             this.GetAllPageAdapters(),
-            this.GetExternalAPIData()
-        ]).then(([pageAdapters, externalAPIData]) => {
+           // this.GetExternalAPIData()
+        ]).then(([pageAdapters]) => {
             return Promise.all(pageAdapters.map(pageAdapter => {
                 let pageData = pageAdapter as IPageData;
                 pageData.ServerUrl = pageData.webUrl.split(".com")[1];
