@@ -38,7 +38,6 @@ export class SharepointPageDataService {
             this.GetFavoriteEntries(),
             this.GetAllPages()
         ]).then(([favoriteUrls, allPages]) => {
-            console.log("all pages");
             return allPages.filter(p => favoriteUrls.some(f => p.webUrl.toLowerCase().includes(f.toLowerCase())));
         });
     }
@@ -47,13 +46,11 @@ export class SharepointPageDataService {
         
         return this.GetGrafClient()
         .then(graphClient => {
-            console.log("In get Fav entries");
             return graphClient.api('/sites/' + this.siteId + '/lists/'+ "MyFavorites" +'/items?expand=fields')
             .header('Content-Type','application/json')
             .version("v1.0")
             .get()
             .then(favoritePages => {
-                console.log("fav pages :"+favoritePages);
                 let filteredPages = favoritePages.value
                 .filter(page => page.fields.AthenaUser == this.userId.toLocaleLowerCase())
                 .map(page => page.fields.AthenaPageUrl);
