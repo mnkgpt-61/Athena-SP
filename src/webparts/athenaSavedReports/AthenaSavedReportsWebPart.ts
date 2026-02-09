@@ -33,6 +33,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
 
       dataService.GetFavoritePages()
       .then((resultdata: any) => {
+        console.log("result data"+resultdata)
           this.transformTemplate(resultdata, this.context.pageContext.web.absoluteUrl + "/" + this._templateFolder + "/" + this.properties.templateName)
             .then((value: string) => {
               this.context.statusRenderer.clearLoadingIndicator(this.domElement);
@@ -205,6 +206,7 @@ export default class AthenaSavedReportsWebPart extends AthenaBaseHandlebarWebPar
               reject(console.log("Failed to get the item"));
             }
             if(success){
+              console.log("In getSavedInsight")
               resolve(result);
             }
           });
