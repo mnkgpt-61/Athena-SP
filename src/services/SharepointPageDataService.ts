@@ -21,8 +21,8 @@ export class SharepointPageDataService {
     public GetAllPages(): Promise<Array<IPageData>> {
         return Promise.all([
             this.GetAllPageAdapters(),
-            this.GetExternalAPIData()
-        ]).then(([pageAdapters, externalAPIData]) => {
+           // this.GetExternalAPIData()
+        ]).then(([pageAdapters]) => {
             return Promise.all(pageAdapters.map(pageAdapter => {
                 let pageData = pageAdapter as IPageData;
                 pageData.ServerUrl = pageData.webUrl.split(".com")[1];
@@ -43,6 +43,7 @@ export class SharepointPageDataService {
     }
 
     public GetFavoriteEntries(): Promise<Array<string>> {
+        
         return this.GetGrafClient()
         .then(graphClient => {
             return graphClient.api('/sites/' + this.siteId + '/lists/'+ "MyFavorites" +'/items?expand=fields')
@@ -55,7 +56,9 @@ export class SharepointPageDataService {
                 .map(page => page.fields.AthenaPageUrl);
                 return filteredPages;
             });
-    });
+    }) .catch((err) => {
+              console.error("ERROR Get FavoriteEntries: " + err);
+            });
     }
 
     public GetSavedForLaterPages(): Promise<Array<IPageData>> {
